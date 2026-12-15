@@ -15,4 +15,20 @@
     <item name="sound_volume_slider" type="id" />
     <item name="haptic_switch" type="id" />
     <item name="language_button" type="id" />
+    <item name="settings_scroll" type="id" />
+    <item name="sensitivity_button" type="id" />
+    <item name="control_size_button" type="id" />
+    <item name="control_hand_button" type="id" />
+    <item name="raised_controls_switch" type="id" />
+    <item name="theme_button" type="id" />
+    <item name="control_preview" type="id" />
+    <item name="turn_sound_switch" type="id" />
+    <item name="mode_button" type="id" />
+    <item name="result_score" type="id" />
+    <item name="result_play_again" type="id" />
+    <item name="result_history" type="id" />
+    <item name="history_total" type="id" />
+    <item name="history_mode_filter" type="id" />
+    <item name="history_speed_filter" type="id" />
+    <item name="history_entries" type="id" />
 </resources>

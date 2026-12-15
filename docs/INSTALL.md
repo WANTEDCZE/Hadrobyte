@@ -11,7 +11,9 @@ Hadrobyte podporuje telefony a tablety s **Androidem 11 a novějším**.
 
 ## Aktualizace a uložené hry
 
-Novější oficiální APK instaluj přes stávající aplikaci. Aktualizace používají stejný identifikátor `cz.belohoubek.hadrobyte` a podpis. Odinstalování nebo vymazání dat odstraní místní rekordy, nastavení i rozehranou hru.
+Novější oficiální APK instaluj přes stávající aplikaci. Aktualizace používají stejný identifikátor `cz.belohoubek.hadrobyte` a podpis. Odinstalování nebo vymazání dat odstraní místní rekordy, historii, nastavení i rozehranou hru.
+
+Verze 1.2.0 zachová data z Hadrobyte 1.1.0. Nová historie se začne plnit dokončenými partiemi po aktualizaci. U hry rozehrané ve starší verzi nebude uveden úplný čas, protože jej tehdy aplikace neměřila.
 
 Hadrobyte a původní Snake Retro jsou samostatné aplikace a mohou být nainstalované současně. Rekordy a rozehraná hra zůstávají v původní aplikaci; automatický přenos do Hadrobyte není k dispozici.
 
@@ -25,6 +27,7 @@ Hadrobyte a původní Snake Retro jsou samostatné aplikace a mohou být nainsta
 | Není slyšet zvuk | Zapni zvuk ve hře a zkontroluj herní hlasitost, hlasitost médií telefonu a aktivní audio výstup. |
 | Had po návratu stojí | Hra se při přerušení pozastaví. Stiskni **POKRAČOVAT**. |
 | Zatáčky mají jiné tempo | V Nastavení zvol **Rychlou odezvu**, nebo ji vypni pro klasické pravidelné kroky. |
+| Krátké tahy se hůře rozpoznávají | V Nastavení zvyš citlivost tahu a vyzkoušej náhled ovládání. |
 | Vibrace nejsou cítit | Zkontroluj hmatovou odezvu ve hře a systémové nastavení vibrací. |
 
 Při hlášení chyby v GitHub Issues uveď verzi hry, model telefonu, verzi Androidu a postup, kterým lze problém zopakovat.

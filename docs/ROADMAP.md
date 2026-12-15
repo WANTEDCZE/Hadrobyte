@@ -1,14 +1,12 @@
 # Další vývoj
 
-Náměty pro další verze Hadrobyte:
-
-| Oblast | Plánované zlepšení |
+| Oblast | Námět pro další verze |
 | --- | --- |
-| Ovládání a přístupnost | Nastavitelná velikost a poloha tlačítek, kontrastní motivy a lepší podpora čteček obrazovky. |
-| Nové herní režimy | Překážky a malé labyrinty se samostatnými rekordy. |
-| Místní výzvy | Krátké cíle zaměřené na délku hada, počet soust nebo skóre. |
-| Historie her | Přehled posledních výsledků a vlastního zlepšování. |
-| Opakování hry | Záznam průběhu hry a možnost znovu si prohlédnout zajímavé situace. |
-| Výkon | Další ladění odezvy, zvuků a spotřeby na různých telefonech. |
+| Arény | Několik pečlivě navržených map s pevnými překážkami a vlastními rekordy. |
+| Místní úkoly | Krátké cíle zaměřené na délku hada, počet soust nebo skóre. |
+| Opakování partie | Záznam a přehrání zajímavé hry. |
+| Sdílení výsledku | Obrázek se skóre, motivem a pravidly dokončené partie. |
+| Záloha | Export a import místních rekordů a nastavení. |
+| Přístupnost a výkon | Další ověřování čitelnosti, ovládání a odezvy na různých telefonech. |
 
-Návrhy a připomínky lze přidávat přes formulář pro nové funkce v GitHub Issues. Aktuálně dostupné funkce popisuje [README](../README.md).
+Aktuální funkce popisuje [README](../README.md). Náměty a připomínky jsou vítané v GitHub Issues.

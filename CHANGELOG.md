@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0 — 2026-12-15
+
+### Novinky
+
+- Tři citlivosti tahů, tři velikosti směrových tlačítek, poloha pro levou nebo pravou ruku a vyšší umístění ovladače.
+- Samostatný náhled pro vyzkoušení ovládání v nastavení.
+- Zelený, jantarový a tmavý kontrastní motiv pro celé rozhraní.
+- Výsledek partie se skóre, počtem soust, délkou hada, časem a tlačítkem pro opakování stejného režimu a rychlosti.
+- Historie posledních 20 dokončených her, filtrování a souhrnné statistiky.
+- Samostatné vypnutí zvuku zatáčení a nový zvuk osobního rekordu.
+
+### Ukládání a sestavení
+
+- Zachování rekordů, nastavení a rozehraných her z verze 1.1.0.
+- Časování partií bez pauzy, odpočtu a času na pozadí; ochrana proti duplicitnímu zápisu výsledku.
+- Cílové Android API 36 při zachování podpory Androidu 11+.
+- APK i Android App Bundle a automatické testy historie a časování.
+- CI s instrumentačními testy na Androidu 11 a 16.
+
 ## 1.1.0 — 2026-12-15
 
 ### Novinky

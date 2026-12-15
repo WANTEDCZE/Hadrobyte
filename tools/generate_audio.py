@@ -69,6 +69,7 @@ def main():
         'pause': melody([(659.25, .055), (440, .085)], gap=.008),
         'game_over': note(293.66, .34, end_frequency=73.42, noise=.075),
         'win': melody([(587.33, .075), (739.99, .075), (880, .075), (1174.66, .21)]),
+        'record': melody([(783.99, .07), (987.77, .07), (1567.98, .16)], gap=.014),
         'countdown': note(587.33, .045, gain=.42),
         'turn': note(1200, .028, gain=.34, end_frequency=760),
     }

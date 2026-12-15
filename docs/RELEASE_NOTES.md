@@ -1,23 +1,22 @@
-# Hadrobyte 1.1.0
+# Hadrobyte 1.2.0
 
-Retro had pro Android 11 a novější od Martina Bělohoubka. Zelený pixelový displej, dva režimy okrajů a devět rychlostí pro krátké hry i překonávání vlastních rekordů.
+Retro had pro Android 11 a novější od Martina Bělohoubka. Hraj offline, přizpůsob si ovládání a překonávej vlastní rekordy.
 
 ## Novinky
 
-- Nový název Hadrobyte a vlastní pixelová ikona.
-- Spolehlivější rychlé tahy prstem a navazující zatáčky.
-- Volitelná rychlá odezva ovládání.
-- Sedm retro zvuků s nastavitelnou hlasitostí.
+- Tři citlivosti tahů a tři velikosti směrových tlačítek.
+- Poloha ovladače uprostřed nebo pro levou či pravou ruku, volitelně výš.
+- Náhled pro vyzkoušení gest a tlačítek v nastavení.
+- Tři sladěné motivy: zelený LCD, jantarový displej a tmavý kontrastní.
+- Přehled po dohrání se skóre, sousty, délkou hada, časem a tlačítkem **HRÁT ZNOVU**.
+- Historie posledních 20 her s filtrováním a souhrnnými statistikami.
+- Samostatné vypnutí zvuku zatáčení a zvuk nového osobního rekordu.
 
-## Funkce
+Dva režimy okrajů, devět rychlostí, 18 místních rekordů, uložení rozehrané hry a čeština s angličtinou. Bez reklam a účtu.
 
-Směrová tlačítka i tahy prstem, průchozí nebo pevné okraje, 18 místních rekordů, uložení rozehrané hry a čeština s angličtinou. Hra funguje offline, bez reklam a bez účtu.
+## Instalace a aktualizace
 
-## Instalace
-
-V části **Assets** stáhni `Hadrobyte-1.1.0-Android11.apk` a otevři ho na telefonu s Androidem 11 nebo novějším.
-
-Hadrobyte je samostatná aplikace. Původní Snake Retro může zůstat nainstalovaný; jeho rekordy a rozehraná hra se automaticky nepřenášejí.
+V části **Assets** stáhni `Hadrobyte-1.2.0-Android11.apk` a otevři ho na telefonu s Androidem 11 nebo novějším. Aktualizaci instaluj přes předchozí Hadrobyte; rekordy, nastavení a rozehraná hra zůstávají zachované.
 
 **Autor:** Martin Bělohoubek. Vyvinuto s pomocí AI při programování a tvorbě grafiky.  
 **Licence:** MIT.
@@ -26,10 +25,10 @@ Hadrobyte je samostatná aplikace. Původní Snake Retro může zůstat nainstal
 
 ## English
 
-Hadrobyte is a retro Snake game for Android 11 and later, created by Martin Bělohoubek. Eat, grow and beat your high score on a green pixel display.
+Hadrobyte 1.2.0 is a retro Snake game for Android 11 and later, created by Martin Bělohoubek.
 
-Version 1.1.0 introduces the Hadrobyte name and icon, more reliable swipe controls, optional responsive turns, and seven retro sound effects with adjustable volume. The game includes two edge modes, nine starting speeds, local high scores, saved games, and Czech and English interfaces. It works offline without ads or accounts.
+This update adds adjustable swipe sensitivity, button size and control placement, an isolated control preview, green LCD/amber/dark themes, a detailed game-result screen, one-tap replay and a filterable history of your latest 20 games. Turn sounds can be muted separately, and personal bests have their own sound effect.
 
-Download the APK from **Assets** and open it on your Android device. Hadrobyte installs separately from Snake Retro; previous scores and saved games are not imported automatically.
+Play offline with two edge modes, nine starting speeds, local records and saved games. No ads or account required. Install the APK over the previous official version to preserve your data.
 
-Developed with the assistance of AI for programming and graphics. Released under the MIT license.
+Developed with AI assistance for programming and artwork. Released under the MIT license.

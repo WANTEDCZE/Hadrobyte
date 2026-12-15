@@ -11,8 +11,10 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
@@ -24,6 +26,9 @@ import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Switch;
 
 import java.lang.reflect.Field;
@@ -32,8 +37,12 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import cz.belohoubek.hadrobyte.game.SnakeEngine;
+import cz.belohoubek.hadrobyte.game.GameHistory;
+import cz.belohoubek.hadrobyte.game.SessionStats;
 
 /**
  * Dependency-free device smoke test. Run only on a disposable emulator/test
@@ -236,8 +245,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(row != null && row.isShown(), "Settings menu row is not visible");
             check(list.performItemClick(row, 2, list.getAdapter().getItemId(2)), "Settings menu item did not handle click");
         });
-        await("Czech settings dialog", () -> findDialogButton("Jazyk:") != null
-                && findDialogButton("Jazyk:").isLaidOut());
+        await("Czech settings dialog", () -> dialogView(R.id.language_button) != null
+                && dialogView(R.id.language_button).isLaidOut());
         ui(() -> {
             Switch responsive = dialog().findViewById(R.id.responsive_switch);
             check(responsive != null && responsive.isChecked(), "Responsive input should default ON");
@@ -257,15 +266,16 @@ public final class SmokeInstrumentation extends Instrumentation {
         });
         pass("Settings exposes responsive/classic timing and the new sound volume control");
         ui(() -> {
-            Button language = findDialogButton("Jazyk:");
+            Button language = (Button) dialogView(R.id.language_button);
             check(language != null, "Czech language toggle is missing");
             language.requestRectangleOnScreen(new Rect(0, 0, language.getWidth(), language.getHeight()), true);
         });
-        await("language toggle scrolled into view", () -> fullyVisible(findDialogButton("Jazyk:")));
-        ui(() -> check(findDialogButton("Jazyk:").performClick(), "Language toggle did not handle click"));
+        await("language toggle scrolled into view", () -> fullyVisible(dialogView(R.id.language_button)));
+        ui(() -> check(dialogView(R.id.language_button).performClick(), "Language toggle did not handle click"));
         await("English settings rebuilt", () -> !field("czech", Boolean.class)
                 && "en".equals(preferences.getString("language", ""))
-                && findDialogButton("Language: English") != null
+                && dialogView(R.id.language_button) instanceof Button
+                && ((Button) dialogView(R.id.language_button)).getText().toString().startsWith("English")
                 && dialog().getButton(AlertDialog.BUTTON_POSITIVE) != null
                 && "Done".contentEquals(dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText()));
         ui(() -> {
@@ -308,6 +318,391 @@ public final class SmokeInstrumentation extends Instrumentation {
             assertLayout("final portrait");
         });
         pass("portrait preserves the paused game and safe ≥48dp controls");
+
+        settingsAndThemeChecks();
+        configurableLayoutChecks();
+        activeTimeChecks();
+        resultAndHistoryChecks();
+        menuRouteChecks();
+        legacySessionChecks();
+    }
+
+    /** New preferences must reach the actual views, survive reopening, and leave the game untouched. */
+    private void settingsAndThemeChecks() throws Exception {
+        final SharedPreferences preferences = preferences();
+        final String originalGame = onUi(() -> game().serialize());
+        openMenuItem(2, "Settings");
+        await("new control settings", () -> dialogView(R.id.sensitivity_button) != null);
+        for (int expected : new int[]{2, 0, 1, 2}) {
+            tapDialog(R.id.sensitivity_button);
+            ui(() -> {
+                check(field("swipeSensitivity", Integer.class) == expected, "Sensitivity button did not cycle its setting");
+                check(preferences.getInt("swipe_sensitivity", -1) == expected, "Sensitivity was not persisted");
+                check(((GameBoardView) activity.findViewById(R.id.game_board)).getSwipeSensitivity() == expected,
+                        "Sensitivity did not reach the live game board");
+            });
+        }
+        ui(() -> {
+            GestureFixture low = new GestureFixture();
+            low.view.setSwipeSensitivity(0);
+            low.simple(MotionEvent.ACTION_DOWN, 120, 120);
+            low.simple(MotionEvent.ACTION_UP, 120, 104);
+            check(low.accepted.isEmpty(), "Low sensitivity accepted a short 16dp stroke");
+            GestureFixture medium = new GestureFixture();
+            medium.view.setSwipeSensitivity(1);
+            medium.simple(MotionEvent.ACTION_DOWN, 120, 120);
+            medium.simple(MotionEvent.ACTION_UP, 120, 104);
+            check(medium.accepted.size() == 1 && medium.accepted.get(0) == SnakeEngine.Direction.UP,
+                    "Medium sensitivity did not accept a deliberate 16dp stroke");
+            GestureFixture high = new GestureFixture();
+            high.view.setSwipeSensitivity(2);
+            high.simple(MotionEvent.ACTION_DOWN, 120, 120);
+            high.simple(MotionEvent.ACTION_UP, 120, 112);
+            check(high.accepted.size() == 1 && high.accepted.get(0) == SnakeEngine.Direction.UP,
+                    "High sensitivity did not accept an 8dp stroke");
+        });
+        pass("three sensitivity settings reach the real board and distinguish short native strokes");
+
+        tapDialog(R.id.control_size_button); // Standard -> large.
+        tapDialog(R.id.control_hand_button); // Center -> left.
+        tapDialog(R.id.raised_controls_switch);
+        ui(() -> {
+            check(field("controlSize", Integer.class) == 2 && preferences.getInt("control_size", -1) == 2,
+                    "Large control size was not applied and persisted");
+            check(field("controlHand", Integer.class) == 1 && preferences.getInt("control_hand", -1) == 1,
+                    "Left-hand controls were not applied and persisted");
+            check(field("raisedControls", Boolean.class) && preferences.getBoolean("raised_controls", false),
+                    "Raised controls were not applied and persisted");
+        });
+
+        for (GameTheme expected : GameTheme.values()) {
+            if (expected != GameTheme.CLASSIC) {
+                revealDialogView(R.id.theme_button);
+                final int oldScroll = onUi(() -> ((ScrollView) dialogView(R.id.settings_scroll)).getScrollY());
+                tapDialog(R.id.theme_button);
+                await("theme dialog rebuilt with previous scroll", () -> field("theme", GameTheme.class) == expected
+                        && dialogView(R.id.control_preview) != null && dialogView(R.id.control_preview).isLaidOut()
+                        && Math.abs(((ScrollView) dialogView(R.id.settings_scroll)).getScrollY() - oldScroll) <= 2);
+            }
+            ui(() -> {
+                check(field("theme", GameTheme.class) == expected, "Wrong selected theme");
+                check(expected.id.equals(preferences.getString("theme", "classic")), "Theme preference mismatch");
+                RetroLayout layout = field("layout", RetroLayout.class);
+                check(layout.getBackground() instanceof ColorDrawable
+                                && ((ColorDrawable) layout.getBackground()).getColor() == expected.background,
+                        "Theme did not repaint the main background");
+                check(objectField(activity.findViewById(R.id.game_board), "theme", GameTheme.class) == expected,
+                        "Theme did not reach the LCD board");
+                ControlPreviewView preview = (ControlPreviewView) dialogView(R.id.control_preview);
+                check(objectField(preview, "theme", GameTheme.class) == expected, "Preview uses a different palette");
+                String historyBefore = history().serialize();
+                long sessionBefore = stats().getSessionId();
+                check(preview.turn(SnakeEngine.Direction.UP), "Practice UP was rejected");
+                check(preview.turn(SnakeEngine.Direction.LEFT), "Practice LEFT was rejected");
+                check(originalGame.equals(game().serialize()), "Practice altered the real game");
+                check(historyBefore.equals(history().serialize()) && sessionBefore == stats().getSessionId(),
+                        "Practice altered the results or session identity");
+                check(game().getState() == SnakeEngine.State.PAUSED, "Practice resumed the real game");
+            });
+        }
+        pass("all three themes update the main views and isolated preview; theme changes retain settings scroll");
+
+        revealDialogView(R.id.control_preview);
+        final String beforeGesture = onUi(() -> game().serialize());
+        ui(() -> {
+            ControlPreviewView preview = (ControlPreviewView) dialogView(R.id.control_preview);
+            preview.reset();
+            SnakeEngine demo = objectField(preview, "engine", SnakeEngine.class);
+            SnakeEngine.Cell before = demo.getSnake().get(0);
+            float density = activity.getResources().getDisplayMetrics().density;
+            long time = SystemClock.uptimeMillis();
+            MotionEvent down = MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, 100 * density, 140 * density, 0);
+            MotionEvent up = MotionEvent.obtain(time, time + 20, MotionEvent.ACTION_UP, 100 * density, 80 * density, 0);
+            try {
+                check(preview.onTouchEvent(down) && preview.onTouchEvent(up), "Preview rejected native swipe input");
+            } finally { down.recycle(); up.recycle(); }
+            check(demo.getDirection() == SnakeEngine.Direction.UP && !before.equals(demo.getSnake().get(0)),
+                    "Preview swipe did not move its demo snake");
+            check(beforeGesture.equals(game().serialize()), "Preview swipe leaked into the real game");
+        });
+        pass("native DOWN→UP gesture moves only the isolated control preview");
+
+        tapDialog(R.id.turn_sound_switch); // Mute TURN only.
+        long beforeMuted = audioTurnTime();
+        ui(() -> {
+            check(!field("turnSounds", Boolean.class) && !preferences.getBoolean("turn_sounds", true),
+                    "Per-turn mute did not persist");
+            check(field("sound", Boolean.class) && sounds().isEnabled(), "Per-turn mute disabled all audio");
+            invokeCue(SoundEffects.Cue.TURN);
+        });
+        check(audioTurnTime() == beforeMuted, "Muted TURN was submitted to the audio player");
+        tapDialog(R.id.turn_sound_switch);
+        SystemClock.sleep(40); // Outside the UI thread and beyond TURN's retrigger interval.
+        ui(() -> invokeCue(SoundEffects.Cue.TURN));
+        awaitAudioTurnAfter(beforeMuted);
+        tapDialog(R.id.turn_sound_switch); // Leave the selected preference muted for relaunch.
+        pass("per-turn sound mute suppresses TURN while global sound remains enabled; unmute reaches audio thread");
+
+        closePositiveDialog();
+        restartActivity();
+        ui(() -> {
+            check(field("theme", GameTheme.class) == GameTheme.DARK, "Theme did not survive relaunch");
+            check(field("controlSize", Integer.class) == 2 && field("controlHand", Integer.class) == 1
+                            && field("raisedControls", Boolean.class), "Control layout did not survive relaunch");
+            check(field("swipeSensitivity", Integer.class) == 2
+                            && ((GameBoardView) activity.findViewById(R.id.game_board)).getSwipeSensitivity() == 2,
+                    "Sensitivity did not survive relaunch");
+            check(!field("turnSounds", Boolean.class) && field("sound", Boolean.class),
+                    "Independent audio preferences did not survive relaunch");
+            check(originalGame.equals(game().serialize()), "Settings/relaunch changed the paused session");
+            check(!field("czech", Boolean.class), "Language did not survive relaunch");
+            assertLayout("saved dark, large, left, raised portrait");
+        });
+        await("audio samples after relaunch", () -> sounds().isReady());
+        pass("control, theme, audio and language preferences survive a real Activity relaunch");
+    }
+
+    /** Test geometry properties on the actual device after each layout, for every setting combination. */
+    private void configurableLayoutChecks() throws Exception {
+        final String savedGame = onUi(() -> game().serialize());
+        for (int orientation : new int[]{Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE}) {
+            ui(() -> activity.setRequestedOrientation(orientation == Configuration.ORIENTATION_PORTRAIT
+                    ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+            await("configurable control orientation", () -> orientationReady(orientation));
+            for (int size = 0; size < 3; size++) {
+                for (int hand = 0; hand < 3; hand++) {
+                    final int selectedSize = size, selectedHand = hand;
+                    int normalY = 0;
+                    for (boolean raised : new boolean[]{false, true}) {
+                        ui(() -> {
+                            setField("controlSize", selectedSize);
+                            setField("controlHand", selectedHand);
+                            setField("raisedControls", raised);
+                            invoke("applyControlSettings");
+                        });
+                        await("configured control layout", () -> orientationReady(orientation)
+                                && !field("layout", RetroLayout.class).isLayoutRequested());
+                        final int referenceY = normalY;
+                        int y = onUi(() -> {
+                            String description = (orientation == Configuration.ORIENTATION_PORTRAIT ? "portrait" : "landscape")
+                                    + " size=" + selectedSize + " hand=" + selectedHand + " raised=" + raised;
+                            assertLayout(description);
+                            RetroLayout layout = field("layout", RetroLayout.class);
+                            int[] padLocation = new int[2]; layout.pad.getLocationOnScreen(padLocation);
+                            if (raised) check(padLocation[1] <= referenceY + 1, "Raised controls moved downward");
+                            if (selectedHand != 0) {
+                                int[] boardLocation = new int[2]; layout.board.getLocationOnScreen(boardLocation);
+                                float padCenter = padLocation[0] + layout.pad.getWidth() / 2f;
+                                float boardCenter = boardLocation[0] + layout.board.getWidth() / 2f;
+                                check(selectedHand == 1 ? padCenter < boardCenter : padCenter > boardCenter,
+                                        "Hand preference placed controls on the wrong side");
+                            }
+                            check(savedGame.equals(game().serialize()), "Control layout changed the saved game");
+                            return padLocation[1];
+                        });
+                        if (!raised) normalY = y;
+                    }
+                }
+            }
+            pass((orientation == Configuration.ORIENTATION_PORTRAIT ? "portrait" : "landscape")
+                    + ": all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls");
+        }
+        ui(() -> {
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            setField("controlSize", 2); setField("controlHand", 1); setField("raisedControls", true);
+            invoke("applyControlSettings");
+        });
+        await("portrait after layout matrix", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT));
+    }
+
+    private void activeTimeChecks() throws Exception {
+        ui(() -> {
+            prepareFreshGame(SnakeEngine.Mode.WRAP, 1);
+            check(stats().isDurationKnown() && stats().elapsedMillis(SystemClock.uptimeMillis()) == 0,
+                    "A fresh game's duration must start at zero");
+            click(R.id.action_button);
+        });
+        SystemClock.sleep(350);
+        ui(() -> check(countdown() > 0 && !stats().isRunning()
+                        && stats().elapsedMillis(SystemClock.uptimeMillis()) == 0,
+                "Initial countdown was included in play time"));
+        await("timed game started after countdown", () -> countdown() == 0 && stats().isRunning());
+        SystemClock.sleep(220);
+        long elapsed = onUi(() -> {
+            click(R.id.action_button);
+            check(game().getState() == SnakeEngine.State.PAUSED && !stats().isRunning(), "Pause did not stop active-time tracking");
+            long value = stats().elapsedMillis(SystemClock.uptimeMillis());
+            check(value >= 150, "Running gameplay did not accumulate time");
+            return value;
+        });
+        SystemClock.sleep(300);
+        ui(() -> {
+            check(stats().elapsedMillis(SystemClock.uptimeMillis()) == elapsed, "Paused time was counted");
+            click(R.id.action_button);
+        });
+        SystemClock.sleep(300);
+        ui(() -> {
+            check(countdown() > 0 && !stats().isRunning(), "Resume countdown started the timer too early");
+            check(stats().elapsedMillis(SystemClock.uptimeMillis()) == elapsed, "Resume countdown was counted as play time");
+            click(R.id.action_button); // Cancel the countdown through the real pause action.
+        });
+        long session = onUi(() -> stats().getSessionId());
+        restartActivity();
+        ui(() -> {
+            check(stats().getSessionId() == session && stats().elapsedMillis(SystemClock.uptimeMillis()) == elapsed,
+                    "Relaunch lost or extended the recorded active time");
+            check(!stats().isRunning() && game().getState() == SnakeEngine.State.PAUSED,
+                    "Relaunch resumed the timer or game without player input");
+        });
+        pass("active duration counts running play only; pause, initial/resume countdowns and relaunch are excluded");
+    }
+
+    private void resultAndHistoryChecks() throws Exception {
+        ui(() -> check(history().totalGames() == 0, "Unfinished test sessions were counted as completed games"));
+        final long firstSession = onUi(() -> {
+            preferences().edit().putInt("best_CLASSIC_4", 40).apply();
+            prepareFreshGame(SnakeEngine.Mode.CLASSIC, 4);
+            check(game().restore("SNAKE1|24|24|CLASSIC|PAUSED|4|40|1|RIGHT|23,12|22,12;21,12;20,12;19,12"),
+                    "Could not prepare food-then-wall position");
+            invoke("saveSession"); invoke("refresh");
+            // Future settings intentionally differ; result replay must use the finished game's rules.
+            setField("nextMode", SnakeEngine.Mode.WRAP); setField("nextLevel", 9); invoke("saveSettings");
+            long id = stats().getSessionId();
+            click(R.id.action_button);
+            return id;
+        });
+        await("food then crash opens result", () -> game().getState() == SnakeEngine.State.GAME_OVER
+                && dialogView(R.id.result_score) != null && dialogView(R.id.result_score).isLaidOut());
+        ui(() -> {
+            check(history().totalGames() == 1 && history().size() == 1, "Completion was not counted exactly once");
+            GameHistory.Entry entry = history().find(firstSession);
+            check(entry != null && entry.score == 80 && entry.foods == 2 && entry.length == 5,
+                    "Result did not capture score, food and length from the finished game");
+            check(entry.mode == SnakeEngine.Mode.CLASSIC && entry.level == 4 && !entry.won,
+                    "Result lost the finished game's rules or outcome");
+            check(entry.priorBest == 40 && entry.isNewRecord() && preferences().getInt("best_CLASSIC_4", 0) == 80,
+                    "New personal best did not retain the old record and update the best score");
+            check(entry.durationKnown && entry.activeDurationMillis == stats().elapsedMillis(SystemClock.uptimeMillis())
+                            && !stats().isRunning(), "Finished duration did not stop with the game");
+            check("80".contentEquals(((TextView) dialogView(R.id.result_score)).getText()), "Result score is not rendered");
+            check(dialogText().contains("NEW PERSONAL BEST") && dialogText().contains("Previous best: 40"),
+                    "Result screen omitted its record comparison");
+            invoke("maybeShowResult"); invoke("saveSession"); invoke("maybeShowResult");
+            check(history().totalGames() == 1, "Result presentation or saving counted completion again");
+        });
+        pass("real gameplay completion records one result, stops time, updates the best and displays the result summary");
+
+        tapDialog(R.id.result_play_again);
+        await("same-rules replay countdown", () -> dialog() == null && countdown() > 0);
+        ui(() -> {
+            check(game().getMode() == SnakeEngine.Mode.CLASSIC && game().getLevel() == 4,
+                    "PLAY AGAIN used future settings instead of the completed game's rules");
+            check(stats().getSessionId() != firstSession && game().getScore() == 0,
+                    "PLAY AGAIN did not create a fresh session");
+            check(history().totalGames() == 1 && history().totalFoods() == 2,
+                    "Replay altered the completed-game count or accumulated food");
+            check(history().size() == 1 && history().find(firstSession) != null,
+                    "Replay removed or duplicated the previous result");
+            click(R.id.action_button);
+        });
+        pass("result PLAY AGAIN starts a new session with the same mode and speed without counting an unfinished replay");
+
+        completeFixture(SnakeEngine.Mode.WRAP, 2,
+                "SNAKE1|24|24|WRAP|PAUSED|2|80|4|RIGHT|0,0|5,5;4,5;4,4;5,4;6,4;6,5;7,5", 80);
+        closeNegativeDialog();
+        completeFixture(SnakeEngine.Mode.CLASSIC, 5,
+                "SNAKE1|24|24|CLASSIC|PAUSED|5|0|0|RIGHT|0,0|23,12;22,12;21,12", 0);
+        closeNegativeDialog();
+        final String completed = onUi(() -> {
+            check(history().totalGames() == 3 && history().size() == 3, "Three completed games must produce three results");
+            check(history().totalFoods() == 6 && history().longestSnake() == 7,
+                    "Aggregate food and length statistics are incorrect");
+            return history().serialize();
+        });
+        restartActivity();
+        ui(() -> {
+            invoke("maybeShowResult");
+            check(completed.equals(history().serialize()), "Activity relaunch altered completed games or totals");
+            check(dialog() == null, "A previously presented result was opened again on relaunch");
+        });
+        pass("finished results and aggregate counts survive relaunch without duplicate completion or repeated result popup");
+
+        openMenuItem(4, "Game history");
+        await("history cards", () -> dialogView(R.id.history_entries) instanceof LinearLayout);
+        ui(() -> {
+            check(historyCardCount() == 3, "History did not render all three recent games");
+            check(((TextView) dialogView(R.id.history_total)).getText().toString().contains("3"), "History total is missing");
+        });
+        tapDialog(R.id.history_mode_filter); // All -> WRAP.
+        ui(() -> check(historyCardCount() == 1 && historyText().contains("Open edges") && historyText().contains("Speed 2"),
+                "Mode filter did not select the wrap result"));
+        tapDialog(R.id.history_speed_filter); // All -> 1.
+        ui(() -> check(historyCardCount() == 0 && historyText().contains("No results match"),
+                "Empty combined filter does not show the no-results state"));
+        tapDialog(R.id.history_speed_filter); // 1 -> 2.
+        ui(() -> check(historyCardCount() == 1 && historyText().contains("Speed 2"), "Speed 2 result was not selected"));
+        tapDialog(R.id.history_mode_filter); // WRAP -> CLASSIC.
+        ui(() -> check(historyCardCount() == 0, "Combined mode and speed filters leaked a result from another mode"));
+        tapDialog(R.id.history_speed_filter); // 2 -> 3.
+        tapDialog(R.id.history_speed_filter); // 3 -> 4.
+        ui(() -> check(historyCardCount() == 1 && historyText().contains("Speed 4") && historyText().contains("80 points"),
+                "Classic speed 4 filter did not show the expected finished game"));
+        tapDialog(R.id.history_speed_filter); // 4 -> 5.
+        ui(() -> check(historyCardCount() == 1 && historyText().contains("Speed 5") && historyText().contains("0 points"),
+                "Classic speed 5 filter did not show the expected finished game"));
+        for (int i = 0; i < 5; i++) tapDialog(R.id.history_speed_filter); // 5 -> all.
+        ui(() -> check(historyCardCount() == 2, "All-speed Classic filter did not retain both games"));
+        tapDialog(R.id.history_mode_filter); // CLASSIC -> all.
+        ui(() -> check(historyCardCount() == 3, "Clearing both filters did not restore all recent games"));
+        closePositiveDialog();
+        pass("history mode/speed filters render the expected cards and a distinct empty state, then restore all results");
+    }
+
+    private void menuRouteChecks() throws Exception {
+        openMenuItem(5, "How to play");
+        await("help route", () -> dialog() != null && dialogText().contains("Eat food and grow your snake"));
+        closePositiveDialog();
+        openMenuItem(6, "About & licenses");
+        await("about route", () -> dialog() != null && dialogText().contains("HADROBYTE 1.2.0")
+                && dialogText().contains("Martin Bělohoubek") && dialogText().contains("MIT License"));
+        closePositiveDialog();
+        ui(() -> click(R.id.menu_button));
+        await("complete menu", () -> dialog() != null && dialog().getListView() != null);
+        ui(() -> {
+            ListView list = dialog().getListView();
+            check(list.getAdapter().getCount() == 8, "Menu item count is incorrect");
+            check("Game history".equals(String.valueOf(list.getAdapter().getItem(4)))
+                            && "How to play".equals(String.valueOf(list.getAdapter().getItem(5)))
+                            && "About & licenses".equals(String.valueOf(list.getAdapter().getItem(6)))
+                            && "Exit".equals(String.valueOf(list.getAdapter().getItem(7))),
+                    "History insertion displaced a menu route incorrectly");
+        });
+        closeNegativeDialog();
+        pass("history/help/about/exit menu positions remain correct and help/about open their intended content");
+    }
+
+    private void legacySessionChecks() throws Exception {
+        String historyBefore = onUi(() -> history().serialize());
+        finishActivity();
+        SharedPreferences preferences = preferences();
+        String legacy = "SNAKE1|24|24|CLASSIC|PAUSED|4|40|1|RIGHT|23,12|22,12;21,12;20,12;19,12";
+        check(preferences.edit().putString("session_v1", legacy).remove("session_stats_v1").commit(),
+                "Could not prepare a legacy un-timed saved game");
+        launchActivity();
+        ui(() -> {
+            check(legacy.equals(game().serialize()) && game().getState() == SnakeEngine.State.PAUSED,
+                    "Legacy game state was not preserved");
+            check(!stats().isDurationKnown() && !stats().isRunning(), "Missing legacy timing was invented as a measured duration");
+            check(history().totalGames() == 3 && history().size() == 3 && history().totalFoods() == 6,
+                    "Legacy-session recovery discarded existing results");
+            check(preferences.getInt("best_CLASSIC_4", 0) == 80, "Legacy-session recovery replaced a higher existing record");
+            String historyAfter = history().serialize();
+            check(historyBefore.substring(historyBefore.indexOf('\n') + 1)
+                            .equals(historyAfter.substring(historyAfter.indexOf('\n') + 1)),
+                    "Legacy-session recovery changed a completed result");
+            check(dialog() == null, "Legacy paused game unexpectedly opened a result");
+        });
+        pass("older saved games without timing metadata resume paused, retain scores/history and mark duration as unknown");
     }
 
     /** Regressions for Android event batching and multitouch, using real MotionEvent objects. */
@@ -533,6 +928,187 @@ public final class SmokeInstrumentation extends Instrumentation {
         }
     }
 
+    private SharedPreferences preferences() {
+        return getTargetContext().getSharedPreferences("snake_retro", Context.MODE_PRIVATE);
+    }
+
+    private GameHistory history() throws Exception { return field("history", GameHistory.class); }
+    private SessionStats stats() throws Exception { return field("sessionStats", SessionStats.class); }
+
+    private static <T> T objectField(Object instance, String name, Class<T> type) throws Exception {
+        Field member = instance.getClass().getDeclaredField(name);
+        member.setAccessible(true);
+        return type.cast(member.get(instance));
+    }
+
+    private View dialogView(int id) throws Exception {
+        AlertDialog current = dialog();
+        return current != null && current.isShowing() ? current.findViewById(id) : null;
+    }
+
+    private String dialogText() throws Exception {
+        AlertDialog current = dialog();
+        return current == null || current.getWindow() == null ? "" : textTree(current.getWindow().getDecorView());
+    }
+
+    private String textTree(View root) {
+        StringBuilder text = new StringBuilder();
+        appendText(root, text);
+        return text.toString();
+    }
+
+    private void appendText(View view, StringBuilder text) {
+        if (view instanceof TextView) text.append(((TextView) view).getText()).append('\n');
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) appendText(group.getChildAt(i), text);
+        }
+    }
+
+    private String historyText() throws Exception { return textTree(dialogView(R.id.history_entries)); }
+
+    private int historyCardCount() throws Exception {
+        LinearLayout entries = (LinearLayout) dialogView(R.id.history_entries);
+        int count = 0;
+        for (int i = 0; i < entries.getChildCount(); i++) if (entries.getChildAt(i) instanceof LinearLayout) count++;
+        return count;
+    }
+
+    private void revealDialogView(int id) throws Exception {
+        await("dialog control laid out " + id, () -> dialogView(id) != null && dialogView(id).isLaidOut());
+        ui(() -> {
+            View view = dialogView(id);
+            view.requestRectangleOnScreen(new Rect(0, 0, view.getWidth(), view.getHeight()), true);
+        });
+        await("dialog control visible " + id, () -> fullyVisible(dialogView(id)));
+    }
+
+    private void tapDialog(int id) throws Exception {
+        revealDialogView(id);
+        ui(() -> {
+            View view = dialogView(id);
+            check(view != null && view.isEnabled() && view.isClickable(), "Dialog control is not interactive: " + id);
+            boolean handled = view.performClick();
+            // Switches report OnClickListener handling separately from checked-state listeners.
+            if (!(view instanceof Switch)) check(handled, "Dialog control did not handle click: " + id);
+        });
+    }
+
+    private void openMenuItem(int index, String expected) throws Exception {
+        ui(() -> {
+            check(dialog() == null, "Cannot open menu over another dialog");
+            click(R.id.menu_button);
+        });
+        await("menu list for " + expected, () -> dialog() != null && dialog().getListView() != null);
+        ui(() -> {
+            ListView list = dialog().getListView();
+            check(index < list.getAdapter().getCount()
+                            && expected.equals(String.valueOf(list.getAdapter().getItem(index))),
+                    "Menu item " + index + " does not lead to " + expected);
+            list.setSelection(index);
+        });
+        await("visible menu item " + expected, () -> {
+            ListView list = dialog().getListView();
+            View row = list.getChildAt(index - list.getFirstVisiblePosition());
+            return row != null && fullyVisible(row);
+        });
+        ui(() -> {
+            ListView list = dialog().getListView();
+            View row = list.getChildAt(index - list.getFirstVisiblePosition());
+            check(list.performItemClick(row, index, list.getAdapter().getItemId(index)), "Menu route did not handle click");
+        });
+    }
+
+    private void closePositiveDialog() throws Exception { closeDialogButton(AlertDialog.BUTTON_POSITIVE); }
+    private void closeNegativeDialog() throws Exception { closeDialogButton(AlertDialog.BUTTON_NEGATIVE); }
+
+    private void closeDialogButton(int which) throws Exception {
+        ui(() -> {
+            AlertDialog current = dialog();
+            check(current != null && current.getButton(which) != null && current.getButton(which).performClick(),
+                    "Dialog close action is missing");
+        });
+        await("dialog closed", () -> dialog() == null && activity.hasWindowFocus());
+    }
+
+    private void finishActivity() throws Exception {
+        MainActivity previous = activity;
+        ui(() -> {
+            if (dialog() != null) dialog().dismiss();
+            previous.finish();
+        });
+        await("old Activity destroyed", previous::isDestroyed);
+    }
+
+    private void launchActivity() throws Exception {
+        Intent launch = new Intent(getTargetContext(), MainActivity.class)
+                .setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Activity launched = startActivitySync(launch);
+        check(launched instanceof MainActivity, "Relaunch did not return MainActivity");
+        activity = (MainActivity) launched;
+        ui(() -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        await("relaunched focused portrait", () -> activity.hasWindowFocus() && foreground()
+                && orientationReady(Configuration.ORIENTATION_PORTRAIT));
+    }
+
+    private void restartActivity() throws Exception { finishActivity(); launchActivity(); }
+
+    /** Test fixtures use the real reset/save paths; only a reproducible engine position is injected. */
+    private void prepareFreshGame(SnakeEngine.Mode mode, int level) throws Exception {
+        check(dialog() == null, "Fresh fixture must not run under a dialog");
+        invoke("pauseGame");
+        setField("nextMode", mode); setField("nextLevel", level);
+        invoke("saveSettings"); invoke("resetGame");
+    }
+
+    private void completeFixture(SnakeEngine.Mode mode, int level, String saved, int existingBest) throws Exception {
+        long session = onUi(() -> {
+            preferences().edit().putInt("best_" + mode.name() + "_" + level, existingBest).apply();
+            prepareFreshGame(mode, level);
+            check(game().restore(saved), "Completed-game test position is invalid");
+            invoke("saveSession"); invoke("refresh");
+            long id = stats().getSessionId();
+            click(R.id.action_button);
+            return id;
+        });
+        await("fixture completion and result", () -> game().getState() == SnakeEngine.State.GAME_OVER
+                && dialogView(R.id.result_score) != null);
+        ui(() -> check(history().find(session) != null, "Finished fixture was not inserted into history"));
+    }
+
+    private void invokeCue(SoundEffects.Cue cue) throws Exception {
+        Method method = MainActivity.class.getDeclaredMethod("playSound", SoundEffects.Cue.class);
+        method.setAccessible(true);
+        method.invoke(activity, cue);
+    }
+
+    /** Read audio-owned diagnostics on its Handler; never block or inspect those fields on the UI thread. */
+    private long audioTurnTime() throws Exception {
+        SoundEffects player = onUi(this::sounds);
+        Handler audio = objectField(player, "audio", Handler.class);
+        long[] time = new long[1];
+        Throwable[] failure = new Throwable[1];
+        CountDownLatch completed = new CountDownLatch(1);
+        check(audio.post(() -> {
+            try { time[0] = objectField(player, "lastTurnAt", Long.class); }
+            catch (Throwable error) { failure[0] = error; }
+            finally { completed.countDown(); }
+        }), "Audio diagnostic task was rejected");
+        check(completed.await(UI_TIMEOUT, TimeUnit.MILLISECONDS), "Audio diagnostic task timed out");
+        if (failure[0] != null) throw new AssertionError(failure[0]);
+        return time[0];
+    }
+
+    private void awaitAudioTurnAfter(long previous) throws Exception {
+        long deadline = SystemClock.uptimeMillis() + UI_TIMEOUT;
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (audioTurnTime() > previous) return;
+            SystemClock.sleep(40);
+        }
+        throw new AssertionError("Enabled TURN never reached the ready audio player");
+    }
+
     private boolean orientationReady(int orientation) {
         View decor = activity.getWindow().getDecorView();
         View board = activity.findViewById(R.id.game_board);
@@ -619,8 +1195,15 @@ public final class SmokeInstrumentation extends Instrumentation {
             setField("czech", true);
             setField("sound", true);
             setField("haptics", true);
+            setField("responsiveTurns", true); setField("turnSounds", true);
+            setField("raisedControls", false); setField("swipeSensitivity", 1);
+            setField("controlSize", 1); setField("controlHand", 0); setField("theme", GameTheme.CLASSIC);
+            setField("soundVolume", 70); setField("resultShownSession", 0L);
+            check(history().restore(new GameHistory().serialize()), "Could not reset disposable test history");
+            sounds().setEnabled(true); sounds().setVolume(.70f);
             setField("nextLevel", 3);
             setField("nextMode", SnakeEngine.Mode.WRAP);
+            invoke("saveSettings");
             invoke("resetGame");
             invoke("buildInterface");
         });

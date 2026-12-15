@@ -3,12 +3,12 @@ package cz.belohoubek.hadrobyte;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.os.Trace;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -26,9 +26,6 @@ public final class GameBoardView extends View {
         void primaryAction();
     }
 
-    private static final int INK = Color.rgb(35, 53, 34);
-    private static final int SOFT_INK = Color.rgb(73, 94, 49);
-    private static final int LCD = Color.rgb(174, 195, 126);
     private static final Typeface MONO = Typeface.create("monospace", Typeface.NORMAL);
     private static final Typeface MONO_BOLD = Typeface.create("monospace", Typeface.BOLD);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -36,7 +33,9 @@ public final class GameBoardView extends View {
     private final SnakeEngine engine;
     private final Controls controls;
     private final float density;
-    private final SwipeTracker swipe;
+    private SwipeTracker swipe;
+    private int swipeSensitivity = 1;
+    private GameTheme theme = GameTheme.CLASSIC;
     private boolean czech = true;
     private int best;
     private int countdown;
@@ -60,6 +59,31 @@ public final class GameBoardView extends View {
         setSoundEffectsEnabled(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         updateAccessibility();
+    }
+
+    public void setTheme(GameTheme theme) {
+        GameTheme next = theme == null ? GameTheme.CLASSIC : theme;
+        if (this.theme == next) return;
+        this.theme = next;
+        updateGradient();
+        invalidate();
+    }
+
+    /** Low/normal/high sensitivity: a smaller stroke is enough at a higher setting. */
+    public void setSwipeSensitivity(int sensitivity) {
+        int next = Math.max(0, Math.min(2, sensitivity));
+        if (swipeSensitivity == next) return;
+        swipeSensitivity = next;
+        swipe = new SwipeTracker(thresholdDp(next) * density);
+        pointerId = -1;
+        gestureTurned = true;
+        disallowParentIntercept(false);
+    }
+
+    public int getSwipeSensitivity() { return swipeSensitivity; }
+
+    static float thresholdDp(int sensitivity) {
+        return sensitivity == 0 ? 20 : sensitivity == 2 ? 7 : 12;
     }
 
     public void update(boolean czech, int best, int countdown, boolean newRecord) {
@@ -91,21 +115,32 @@ public final class GameBoardView extends View {
 
     @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
-        screenGradient = new LinearGradient(0, 0, 0, Math.max(1, height),
-                Color.rgb(185, 204, 139), Color.rgb(161, 185, 116), Shader.TileMode.CLAMP);
+        updateGradient();
+    }
+
+    private void updateGradient() {
+        screenGradient = new LinearGradient(0, 0, 0, Math.max(1, getHeight()),
+                theme.lcdTop, theme.lcdBottom, Shader.TileMode.CLAMP);
     }
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        Trace.beginSection("Hadrobyte.draw");
+        try { drawBoard(canvas); }
+        finally { Trace.endSection(); }
+    }
+
+    private void drawBoard(Canvas canvas) {
         float w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
         float unit = Math.min(w / 330f, h / 386f);
         float rim = 10 * unit;
 
         paint.setShader(null);
-        paint.setColor(Color.rgb(4, 10, 14));
+        paint.setColor(theme.lcdRim);
         rect.set(0, 0, w, h);
         canvas.drawRoundRect(rect, 24 * unit, 24 * unit, paint);
+        paint.setColor(theme.lcdBackground);
         paint.setShader(screenGradient);
         rect.set(rim, rim, w - rim, h - rim);
         canvas.drawRoundRect(rect, 15 * unit, 15 * unit, paint);
@@ -121,17 +156,17 @@ public final class GameBoardView extends View {
         float bottom = y0 + cell * engine.getRows();
 
         text(canvas, tr("SKÓRE", "SCORE"), left, rim + 14 * unit,
-                9 * unit, SOFT_INK, Paint.Align.LEFT, true);
+                9 * unit, theme.lcdMuted, Paint.Align.LEFT, true);
         text(canvas, scoreText, left,
-                rim + 33 * unit, 21 * unit, INK, Paint.Align.LEFT, true);
+                rim + 33 * unit, 21 * unit, theme.lcdInk, Paint.Align.LEFT, true);
         text(canvas, tr("REKORD", "BEST"), right, rim + 14 * unit,
-                9 * unit, SOFT_INK, Paint.Align.RIGHT, true);
+                9 * unit, theme.lcdMuted, Paint.Align.RIGHT, true);
         text(canvas, bestText, right,
-                rim + 33 * unit, 21 * unit, INK, Paint.Align.RIGHT, true);
+                rim + 33 * unit, 21 * unit, theme.lcdInk, Paint.Align.RIGHT, true);
         text(canvas, "HADROBYTE", w / 2f, rim + 28 * unit,
-                9 * unit, SOFT_INK, Paint.Align.CENTER, true);
+                9 * unit, theme.lcdMuted, Paint.Align.CENTER, true);
 
-        paint.setColor(Color.argb(26, 35, 53, 34));
+        paint.setColor(theme.lcdGrid);
         paint.setStrokeWidth(Math.max(1f, 0.6f * unit));
         for (int i = 0; i <= engine.getColumns(); i++) {
             canvas.drawLine(x0 + cell * i, y0, x0 + cell * i, bottom, paint);
@@ -140,7 +175,7 @@ public final class GameBoardView extends View {
             canvas.drawLine(x0, y0 + cell * j, x0 + boardSize, y0 + cell * j, paint);
         }
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(SOFT_INK);
+        paint.setColor(theme.lcdMuted);
         paint.setStrokeWidth(Math.max(1f, unit));
         rect.set(x0 - unit, y0 - unit, x0 + boardSize + unit, bottom + unit);
         canvas.drawRect(rect, paint);
@@ -153,12 +188,12 @@ public final class GameBoardView extends View {
             SnakeEngine.Cell point = snake.get(i);
             float cx = x0 + point.x * cell;
             float cy = y0 + point.y * cell;
-            paint.setColor(INK);
+            paint.setColor(theme.lcdInk);
             rect.set(Math.round(cx + gap), Math.round(cy + gap),
                     Math.round(cx + cell - gap), Math.round(cy + cell - gap));
             canvas.drawRect(rect, paint);
             if (i > 0) {
-                paint.setColor(Color.argb(82, 174, 195, 126));
+                paint.setColor((theme.lcdBackground & 0x00ffffff) | 0x52000000);
                 float d = Math.max(1, cell * .20f);
                 canvas.drawRect(cx + cell * .35f, cy + cell * .35f,
                         cx + cell * .35f + d, cy + cell * .35f + d, paint);
@@ -169,12 +204,12 @@ public final class GameBoardView extends View {
         SnakeEngine.Cell food = engine.getFood();
         if (food != null) {
             float fx = x0 + food.x * cell, fy = y0 + food.y * cell;
-            paint.setColor(INK);
+            paint.setColor(theme.lcdInk);
             canvas.drawRect(fx + cell * .25f, fy + cell * .08f,
                     fx + cell * .75f, fy + cell * .92f, paint);
             canvas.drawRect(fx + cell * .08f, fy + cell * .25f,
                     fx + cell * .92f, fy + cell * .75f, paint);
-            paint.setColor(LCD);
+            paint.setColor(theme.lcdBackground);
             canvas.drawRect(fx + cell * .3f, fy + cell * .3f,
                     fx + cell * .48f, fy + cell * .48f, paint);
         }
@@ -182,57 +217,57 @@ public final class GameBoardView extends View {
         String mode = engine.getMode() == SnakeEngine.Mode.WRAP
                 ? tr("PRŮCHOZÍ OKRAJE", "OPEN EDGES") : tr("PEVNÉ OKRAJE", "SOLID WALLS");
         text(canvas, mode, left, h - rim - 12 * unit,
-                9 * unit, SOFT_INK, Paint.Align.LEFT, true);
+                9 * unit, theme.lcdMuted, Paint.Align.LEFT, true);
         text(canvas, tr("RYCHLOST ", "SPEED ") + engine.getLevel(), right,
-                h - rim - 12 * unit, 9 * unit, SOFT_INK, Paint.Align.RIGHT, true);
+                h - rim - 12 * unit, 9 * unit, theme.lcdMuted, Paint.Align.RIGHT, true);
 
         SnakeEngine.State state = engine.getState();
         if (state != SnakeEngine.State.RUNNING || countdown > 0) {
             float overlayHeight = 126 * unit;
             float midY = y0 + boardSize / 2f;
-            paint.setColor(Color.argb(239, 177, 198, 129));
+            paint.setColor(theme.lcdOverlay);
             rect.set(x0 + 5 * unit, midY - overlayHeight / 2,
                     x0 + boardSize - 5 * unit, midY + overlayHeight / 2);
             canvas.drawRect(rect, paint);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(INK);
+            paint.setColor(theme.lcdInk);
             paint.setStrokeWidth(Math.max(1f, unit));
             canvas.drawRect(rect, paint);
             paint.setStyle(Paint.Style.FILL);
 
             if (countdown > 0) {
                 text(canvas, Integer.toString(countdown), w / 2, midY + 13 * unit,
-                        54 * unit, INK, Paint.Align.CENTER, true);
+                        54 * unit, theme.lcdInk, Paint.Align.CENTER, true);
                 text(canvas, tr("PŘIPRAV SE", "GET READY"), w / 2,
-                        midY + 43 * unit, 10 * unit, INK, Paint.Align.CENTER, true);
+                        midY + 43 * unit, 10 * unit, theme.lcdInk, Paint.Align.CENTER, true);
             } else if (state == SnakeEngine.State.READY) {
                 drawPixelTitle(canvas, w / 2, midY - 38 * unit, unit);
                 text(canvas, tr("Ještě jeden pokus.", "One more try."), w / 2,
-                        midY + 17 * unit, 12 * unit, INK, Paint.Align.CENTER, false);
+                        midY + 17 * unit, 12 * unit, theme.lcdInk, Paint.Align.CENTER, false);
                 text(canvas, tr("STISKNI START", "PRESS START"), w / 2,
-                        midY + 43 * unit, 10 * unit, INK, Paint.Align.CENTER, true);
+                        midY + 43 * unit, 10 * unit, theme.lcdInk, Paint.Align.CENTER, true);
             } else if (state == SnakeEngine.State.PAUSED) {
                 text(canvas, tr("PAUZA", "PAUSED"), w / 2, midY - 12 * unit,
-                        25 * unit, INK, Paint.Align.CENTER, true);
+                        25 * unit, theme.lcdInk, Paint.Align.CENTER, true);
                 text(canvas, tr("Had na tebe počká.", "Your snake can wait."), w / 2,
-                        midY + 14 * unit, 11 * unit, INK, Paint.Align.CENTER, false);
+                        midY + 14 * unit, 11 * unit, theme.lcdInk, Paint.Align.CENTER, false);
                 text(canvas, tr("STISKNI POKRAČOVAT", "PRESS RESUME"), w / 2,
-                        midY + 41 * unit, 9 * unit, INK, Paint.Align.CENTER, true);
+                        midY + 41 * unit, 9 * unit, theme.lcdInk, Paint.Align.CENTER, true);
             } else {
                 text(canvas, state == SnakeEngine.State.WON ? tr("VÝHRA!", "YOU WIN!")
                                 : tr("KONEC HRY", "GAME OVER"), w / 2, midY - 16 * unit,
-                        23 * unit, INK, Paint.Align.CENTER, true);
+                        23 * unit, theme.lcdInk, Paint.Align.CENTER, true);
                 text(canvas, (newRecord ? tr("NOVÝ REKORD · ", "NEW BEST · ")
                         : tr("SKÓRE · ", "SCORE · ")) + engine.getScore(), w / 2,
-                        midY + 13 * unit, 12 * unit, INK, Paint.Align.CENTER, true);
+                        midY + 13 * unit, 12 * unit, theme.lcdInk, Paint.Align.CENTER, true);
                 text(canvas, tr("DÁME SI JEŠTĚ JEDNU?", "ONE MORE ROUND?"), w / 2,
-                        midY + 40 * unit, 9 * unit, INK, Paint.Align.CENTER, true);
+                        midY + 40 * unit, 9 * unit, theme.lcdInk, Paint.Align.CENTER, true);
             }
         }
     }
 
     private void drawEyes(Canvas canvas, float x, float y, float c) {
-        paint.setColor(LCD);
+        paint.setColor(theme.lcdBackground);
         float d = Math.max(1.2f, c * .17f);
         float ax, ay, bx, by;
         switch (engine.getDirection()) {
@@ -259,7 +294,7 @@ public final class GameBoardView extends View {
         };
         float dot = 3.8f * scale;
         float x = centerX - ((glyphs.length * 6 - 1) * dot) / 2;
-        paint.setColor(INK);
+        paint.setColor(theme.lcdInk);
         for (int letter = 0; letter < glyphs.length; letter++) {
             for (int row = 0; row < 7; row++) {
                 for (int col = 0; col < 5; col++) {
@@ -283,6 +318,8 @@ public final class GameBoardView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
+        Trace.beginSection("Hadrobyte.input");
+        try {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 pointerId = event.getPointerId(0);
@@ -328,6 +365,7 @@ public final class GameBoardView extends View {
                 return true;
             default: return true;
         }
+        } finally { Trace.endSection(); }
     }
 
     private void processSamples(MotionEvent event, int index) {

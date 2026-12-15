@@ -1,9 +1,110 @@
-HADROBYTE 1.1.0 — signed release APK, Android 11 / API 30 emulator
-Runner: cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation
-Final result below; duplicate streamed progress lines omitted.
+INSTRUMENTATION_STATUS: stream=PASS fresh native launch, Czech defaults, visible safe controls
 
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS gesture regression: final UP coordinates are processed without a MOVE event
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS gesture regression: historical MOVE samples retain both turns of a continuous corner
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS gesture regression: a rejected full-queue turn can be accepted while the same stroke continues
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS gesture regression: active pointer transfers safely to the remaining finger
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS gesture regression: cancellation is inert and a small tap remains accessible
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS original sound samples preload; mute/unmute updates the player and saved preference
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS START countdown completes and the game runs
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS UP direction button changes the moving snake's heading
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS PAUSE freezes the board and ignores movement input
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS RESUME countdown retains a buffered LEFT turn
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS injected touchscreen down/move/up swipe turns the moving snake DOWN
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS injected DOWN→UP without MOVE steers RIGHT instead of losing the swipe
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS Android HOME pauses automatically; reopening preserves the paused game
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS Settings exposes responsive/classic timing and the new sound volume control
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS MENU → Settings → language toggle updates English UI and saved preference
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS Space pauses/resumes globally even while MENU has keyboard focus
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS landscape preserves the paused game and safe ≥48dp controls
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS portrait preserves the paused game and safe ≥48dp controls
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS three sensitivity settings reach the real board and distinguish short native strokes
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS all three themes update the main views and isolated preview; theme changes retain settings scroll
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS native DOWN→UP gesture moves only the isolated control preview
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS per-turn sound mute suppresses TURN while global sound remains enabled; unmute reaches audio thread
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS control, theme, audio and language preferences survive a real Activity relaunch
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS portrait: all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS landscape: all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS active duration counts running play only; pause, initial/resume countdowns and relaunch are excluded
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS real gameplay completion records one result, stops time, updates the best and displays the result summary
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS result PLAY AGAIN starts a new session with the same mode and speed without counting an unfinished replay
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS finished results and aggregate counts survive relaunch without duplicate completion or repeated result popup
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS history mode/speed filters render the expected cards and a distinct empty state, then restore all results
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS history/help/about/exit menu positions remain correct and help/about open their intended content
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=PASS older saved games without timing metadata resume paused, retain scores/history and mark duration as unknown
+
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_RESULT: assertions=3296
+INSTRUMENTATION_RESULT: cases=33
+INSTRUMENTATION_RESULT: device=Android SDK built for x86_64; Android API 30
+INSTRUMENTATION_RESULT: passed=true
+INSTRUMENTATION_RESULT: screenshot_ready=true
+INSTRUMENTATION_RESULT: stream=
 PASS: Hadrobyte Android smoke test
-  initial portrait: 720×1280px; board 447×523px; minimum control 96px
+  initial portrait: 720×1280px; board 417×488px; minimum control 96px
 PASS fresh native launch, Czech defaults, visible safe controls
 PASS gesture regression: final UP coordinates are processed without a MOVE event
 PASS gesture regression: historical MOVE samples retain both turns of a continuous corner
@@ -21,10 +122,63 @@ PASS Android HOME pauses automatically; reopening preserves the paused game
 PASS Settings exposes responsive/classic timing and the new sound volume control
 PASS MENU → Settings → language toggle updates English UI and saved preference
 PASS Space pauses/resumes globally even while MENU has keyboard focus
-  landscape: 1280×720px; board 468×548px; minimum control 96px
+  landscape: 1280×720px; board 470×550px; minimum control 96px
 PASS landscape preserves the paused game and safe ≥48dp controls
-  final portrait: 720×1280px; board 447×523px; minimum control 96px
+  final portrait: 720×1280px; board 417×488px; minimum control 96px
 PASS portrait preserves the paused game and safe ≥48dp controls
-Passed 19 cases; 330 assertions.
+PASS three sensitivity settings reach the real board and distinguish short native strokes
+PASS all three themes update the main views and isolated preview; theme changes retain settings scroll
+PASS native DOWN→UP gesture moves only the isolated control preview
+PASS per-turn sound mute suppresses TURN while global sound remains enabled; unmute reaches audio thread
+  saved dark, large, left, raised portrait: 720×1280px; board 300×351px; minimum control 96px
+PASS control, theme, audio and language preferences survive a real Activity relaunch
+  portrait size=0 hand=0 raised=false: 720×1280px; board 464×543px; minimum control 96px
+  portrait size=0 hand=0 raised=true: 720×1280px; board 410×480px; minimum control 96px
+  portrait size=0 hand=1 raised=false: 720×1280px; board 464×543px; minimum control 96px
+  portrait size=0 hand=1 raised=true: 720×1280px; board 410×480px; minimum control 96px
+  portrait size=0 hand=2 raised=false: 720×1280px; board 464×543px; minimum control 96px
+  portrait size=0 hand=2 raised=true: 720×1280px; board 410×480px; minimum control 96px
+  portrait size=1 hand=0 raised=false: 720×1280px; board 417×488px; minimum control 96px
+  portrait size=1 hand=0 raised=true: 720×1280px; board 362×424px; minimum control 96px
+  portrait size=1 hand=1 raised=false: 720×1280px; board 417×488px; minimum control 96px
+  portrait size=1 hand=1 raised=true: 720×1280px; board 362×424px; minimum control 96px
+  portrait size=1 hand=2 raised=false: 720×1280px; board 417×488px; minimum control 96px
+  portrait size=1 hand=2 raised=true: 720×1280px; board 362×424px; minimum control 96px
+  portrait size=2 hand=0 raised=false: 720×1280px; board 355×415px; minimum control 96px
+  portrait size=2 hand=0 raised=true: 720×1280px; board 300×351px; minimum control 96px
+  portrait size=2 hand=1 raised=false: 720×1280px; board 355×415px; minimum control 96px
+  portrait size=2 hand=1 raised=true: 720×1280px; board 300×351px; minimum control 96px
+  portrait size=2 hand=2 raised=false: 720×1280px; board 355×415px; minimum control 96px
+  portrait size=2 hand=2 raised=true: 720×1280px; board 300×351px; minimum control 96px
+PASS portrait: all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls
+  landscape size=0 hand=0 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=0 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=1 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=1 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=2 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=2 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=0 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=0 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=1 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=1 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=2 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=2 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=0 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=0 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=1 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=1 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=2 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=2 raised=true: 1280×720px; board 470×550px; minimum control 96px
+PASS landscape: all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls
+PASS active duration counts running play only; pause, initial/resume countdowns and relaunch are excluded
+PASS real gameplay completion records one result, stops time, updates the best and displays the result summary
+PASS result PLAY AGAIN starts a new session with the same mode and speed without counting an unfinished replay
+PASS finished results and aggregate counts survive relaunch without duplicate completion or repeated result popup
+PASS history mode/speed filters render the expected cards and a distinct empty state, then restore all results
+PASS history/help/about/exit menu positions remain correct and help/about open their intended content
+PASS older saved games without timing metadata resume paused, retain scores/history and mark duration as unknown
+Passed 33 cases; 3296 assertions.
 Saved screenshot state: Czech, open edges, speed 3, READY.
+
+INSTRUMENTATION_CODE: -1
 

@@ -1,7 +1,7 @@
 # Zásady soukromí Hadrobyte
 
 **Autor a správce projektu:** Martin Bělohoubek  
-**Verze aplikace:** 1.1.0
+**Verze aplikace:** 1.2.0
 
 Hadrobyte je offline hra. Neodesílá osobní ani herní údaje na server, neobsahuje reklamy ani analytické SDK a nevyžaduje uživatelský účet.
 
@@ -10,10 +10,13 @@ Hadrobyte je offline hra. Neodesílá osobní ani herní údaje na server, neobs
 V soukromém prostoru aplikace v telefonu se ukládají:
 
 - jazyk, herní režim a rychlost;
-- nastavení ovládání, zvuků, hlasitosti a hmatové odezvy;
-- rekordy a rozehraná hra.
+- barevný motiv, citlivost tahů, velikost a poloha ovladače;
+- nastavení zvuků, hlasitosti a hmatové odezvy;
+- rekordy a rozehraná hra;
+- posledních 20 dokončených výsledků včetně data, režimu, rychlosti, skóre, soust, délky hada a dostupné doby hraní;
+- souhrnné počty dokončených her, snědených soust a nejdelší dosažený had.
 
-Tyto údaje slouží k zachování nastavení a pokračování ve hře při dalším spuštění. Zůstávají v zařízení do vymazání dat aplikace nebo jejího odinstalování.
+Tyto údaje slouží k zachování nastavení, pokračování ve hře a přehledu vlastních výsledků. Starší jednotlivé výsledky se při překročení limitu 20 her odstraní z historie; souhrnné statistiky zůstávají zachované. Identifikátor partie slouží pouze k místnímu ukládání a zabránění dvojímu započítání výsledku.
 
 Hra nepřistupuje k poloze, kontaktům ani mikrofonu. Zvuky jsou součástí aplikace a přehrávají se místně.
 
@@ -29,4 +32,4 @@ GitHub, Android a distribuční služba zpracovávají vlastní provozní údaje
 
 ## English summary
 
-Hadrobyte is an offline game by **Martin Bělohoubek**. It does not transmit personal or gameplay data, use advertising or analytics SDKs, or require an account. Game preferences, high scores and the saved session remain on the device until the app's data is cleared or the app is uninstalled. Automatic app data backup is disabled. The game does not access location, contacts or the microphone. Privacy questions can be raised through this repository's GitHub Issues.
+Hadrobyte is an offline game by **Martin Bělohoubek**. It does not transmit personal or gameplay data, use advertising or analytics SDKs, or require an account. Settings, high scores, the saved session, the latest 20 results and aggregate gameplay statistics remain on the device. Result details include completion date, game rules, score, food, snake length and available play time. Older individual results leave the history when its 20-game limit is exceeded; aggregates remain. Clearing the app's data or uninstalling it removes its local data. Automatic app data backup is disabled. The game does not access location, contacts or the microphone. Privacy questions can be raised through this repository's GitHub Issues.

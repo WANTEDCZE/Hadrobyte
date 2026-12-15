@@ -1,5 +1,3 @@
-warning: [options] bootstrap class path not set in conjunction with -source 8
-1 warning
   PASS new game and state transitions
   PASS reset clears a previous game
   PASS moving does not grow the snake
@@ -24,3 +22,19 @@ warning: [options] bootstrap class path not set in conjunction with -source 8
   PASS pointer re-anchoring and cancellation prevent phantom turns
   PASS a rejected swipe can retry after the turn queue drains
 PASS: 23 behavioral cases; 65277 assertions.
+  PASS allocating or abandoning a game does not count a result
+  PASS only the last twenty results stay visible
+  PASS completion is idempotent after eviction and restoration
+  PASS filtering and immutable snapshots preserve results
+  PASS every result field survives a versioned round trip
+  PASS invalid histories leave the previous data intact
+  PASS oversized history input is rejected before parsing
+  PASS session timing excludes countdowns, pauses and background
+  PASS running snapshots restore paused without double counting
+  PASS legacy partial time is never presented as a complete duration
+  PASS timing metadata is bound to the exact engine save
+  PASS corrupt timing metadata is rejected safely
+  PASS large elapsed intervals cannot wrap into negative values
+  PASS engine, history and timing snapshots restore together
+  PASS repeated mixed sessions preserve lifetime and visible statistics
+PASS history: 15 behavioral cases; 3087 assertions.

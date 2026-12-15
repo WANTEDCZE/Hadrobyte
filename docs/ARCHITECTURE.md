@@ -1,17 +1,21 @@
 # Architektura
 
-Hadrobyte používá nativní Android Views a Canvas. Herní pravidla jsou oddělená od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny.
+Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.2.0 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
 
 | Součást | Odpovědnost |
 | --- | --- |
-| `MainActivity.java` | Ovládání, nabídky, nastavení, životní cyklus a místní data. |
+| `MainActivity.java` | Ovládání, nastavení, výsledek partie, historie, životní cyklus a ukládání. |
 | `GameBoardView.java` | Vykreslení hrací plochy a příjem dotykových událostí. |
-| `RetroLayout.java` | Rozložení plochy a ovladače podle prostoru okna. |
+| `RetroLayout.java` | Rozložení plochy a ovladače podle prostoru okna a zvolených rozměrů a polohy. |
+| `GameTheme.java` | Palety zeleného LCD, jantarového a tmavého kontrastního motivu. |
+| `ControlPreviewView.java` | Samostatná zkušební plocha pro gesta a tlačítka. |
 | `game/SnakeEngine.java` | Pohyb, potrava, kolize, skóre, fronta zatáček a validace uloženého stavu. |
 | `game/SwipeTracker.java` | Zpracování směrových gest. |
 | `game/StepClock.java` | Plánování herních kroků. |
+| `game/SessionStats.java` | Doba aktivního hraní, identita partie a vazba na uloženou pozici. |
+| `game/GameHistory.java` | Posledních 20 výsledků, filtrování, souhrnné statistiky a ochrana před dvojím započítáním. |
 | `SoundEffects.java` | Načítání a přehrávání zvuků, hlasitost a uvolnění prostředků. |
-| `app/src/main/res/raw/` | Sedm krátkých zvukových efektů. |
+| `app/src/main/res/raw/` | Osm krátkých zvukových efektů včetně oslavy osobního rekordu. |
 | `app/src/androidTest/` | Instrumentační testy pro Android. |
 
 Java zdroje jsou v `app/src/main/java/cz/belohoubek/hadrobyte/`.
@@ -26,18 +30,34 @@ Dotyková vrstva zpracovává průběžný pohyb, historii sloučených událost
 
 Engine blokuje otočení přímo zpět a uchovává nejvýše dvě platné zatáčky.
 
+Tři citlivosti tahu používají práh 20, 12 nebo 7 dp. Zkušební plocha sdílí stejné rozpoznávání gest, ale má vlastní stav; nemění rozehranou hru ani rekordy. Velikost ovladače, jeho poloha a vyvýšení se ukládají do nastavení. Barevný motiv používá společnou paletu pro hrací plochu, tlačítka i dialogy.
+
+Sekce `Hadrobyte.input`, `Hadrobyte.direction`, `Hadrobyte.step` a `Hadrobyte.draw` umožňují sledovat průchod vstupu při systémovém trasování. Samotné časování herních kroků není měřením celkové latence telefonu.
+
 ## Zvuk
 
 Efekty vytváří [generátor zvuků](../tools/generate_audio.py) ve standardním Pythonu 3. WAV soubory mají 44,1 kHz, 16 bitů, jeden kanál a délku 28–483 ms.
 
-`SoundEffects` používá `SoundPool` na samostatném vlákně. Událost s dosud nenačteným vzorkem přeskočí, aby nepozdržela hru. Hlasitost ve hře se kombinuje s hlasitostí médií telefonu; výchozí úroveň je 70 %. Vypnutí zvuku a přechod na pozadí zastaví přehrávání.
+`SoundEffects` používá `SoundPool` na samostatném vlákně. Událost s dosud nenačteným vzorkem nebo starší než 200 ms přeskočí. Hlasitost ve hře se kombinuje s hlasitostí médií telefonu; výchozí úroveň je 70 %. Zvuk zatáčení má samostatný přepínač. Nový rekord má vlastní efekt `RECORD`. Vypnutí zvuku a přechod na pozadí zastaví přehrávání.
 
 ## Uložená data
 
-Identifikátor aplikace i namespace jsou `cz.belohoubek.hadrobyte`. Nastavení používá soubor SharedPreferences `snake_retro`; rozehraná hra má verzovaný textový formát `SNAKE1`.
+Identifikátor aplikace i namespace jsou `cz.belohoubek.hadrobyte`. Nastavení a místní data používají SharedPreferences `snake_retro`.
 
-Při načtení engine ověřuje rozměry plochy, tělo hada, potravu, skóre a konzistenci stavu. Běžící hra se obnoví pozastavená. Uložené nastavení má přednost před výchozími hodnotami nové instalace.
+| Formát | Obsah |
+| --- | --- |
+| `SNAKE1` | Rozehraná pozice, pravidla, skóre a tělo hada; zachovává kompatibilitu s verzí 1.1.0. |
+| `SESSIONSTATS1` | Identita partie, předchozí rekord, aktivní čas, příznak úplnosti času a otisk uložené pozice. |
+| `HISTORY1` | Posledních 20 výsledků, souhrnné statistiky a čítače identit partií. |
 
-Hadrobyte má vlastní datový prostor. Import ze samostatné aplikace Snake Retro není implementovaný.
+Každý výsledek obsahuje datum dokončení, režim, počáteční rychlost, skóre, počet soust, délku hada, aktivní čas a porovnání s předchozím rekordem. Historie uchovává i informaci o vítězství a rychlé odezvě. Souhrnné počty dokončených her, snědených soust a největší délka hada přetrvávají po vyřazení starších řádků. Nové ID se přiděluje při založení partie; do součtů vstoupí až její dokončení. Uložený čítač dokončených ID zabraňuje opakovanému započítání.
+
+Aktivní čas běží od konce odpočtu do pauzy nebo dokončení. Obnovený časovač vždy zůstává zastavený. Metadata se ověřují proti SHA-256 otisku přesného uloženého řetězce enginu. Pozice, časová metadata a historie se zapisují společným editorem SharedPreferences.
+
+Při načtení engine ověřuje rozměry plochy, tělo hada, potravu, skóre a konzistenci stavu. Běžící hra se obnoví pozastavená. Parsování historie je omezené velikostí a při neplatném formátu nemění dosavadní objekt. Uložené nastavení má přednost před výchozími hodnotami nové instalace.
+
+## Aktualizace dat
+
+Verze 1.2.0 zachovává rekordy, nastavení a pozici z Hadrobyte 1.1.0. Starší rozehraná partie nemá změřený úplný čas; po dohrání se jeho hodnota zobrazí jako nedostupná. Dříve dokončené hry se zpětně do nové historie nedoplňují. Hadrobyte a původní Snake Retro mají samostatný datový prostor.
 
 Změna formátu uložení vyžaduje migraci a test starších stavů. Nové režimy a rychlosti musí mít jednoznačné klíče rekordů.

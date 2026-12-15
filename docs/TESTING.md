@@ -1,6 +1,6 @@
 # Testování
 
-Pro sestavení jsou potřeba JDK 17, Android SDK Platform 35 a Build Tools 35.0.0. Příkazy se spouštějí v kořeni projektu.
+Pro sestavení jsou potřeba JDK 17, Android SDK Platform 36 a Build Tools 36.0.0. Příkazy se spouštějí v kořeni projektu.
 
 ## Herní pravidla, gesta a časování
 
@@ -16,31 +16,42 @@ Windows:
 scripts\test-engine.cmd
 ```
 
-Samostatné JVM testy pokrývají herní pravidla, validaci uložených dat, vstupní frontu, gesta a plánování kroků. Nevyžadují emulátor.
+Skripty spouštějí dvě samostatné JVM sady, které nevyžadují emulátor:
+
+| Sada | Ověřené případy | Ověření |
+| --- | --- | --- |
+| `EngineTests` | 23 | 65 277 |
+| `HistoryTests` | 15 | 3 087 |
+
+`EngineTests` pokrývá pravidla hry, validaci pozice, vstupní frontu, gesta a plánování kroků. `HistoryTests` ověřuje omezení na 20 řádků, filtrování, souhrnné statistiky, opakované dokončení stejné partie, verzované formáty, poškozené vstupy a časování přes pauzu a obnovení. Zahrnuje také návaznost na skutečný uložený engine a 1 000 střídavě dokončených nebo opuštěných partií.
 
 ## Android build a lint
 
 ```bash
-./gradlew --no-daemon lintDebug assembleDebug assembleDebugAndroidTest assembleRelease
+./gradlew --no-daemon lintDebug assembleDebug assembleDebugAndroidTest assembleRelease bundleRelease
 ```
 
-Ve Windows použít `gradlew.bat`. Release APK bez podpisových proměnných zůstane nepodepsané; postup podpisu je v [RELEASING.md](RELEASING.md).
+Ve Windows použít `gradlew.bat`. Release APK a AAB bez podpisových proměnných zůstanou nepodepsané; postup podpisu je v [RELEASING.md](RELEASING.md). AAB je distribuční výstup pro Google Play; k přímé instalaci slouží podepsané APK.
 
 ## Instrumentační testy
 
-**Runner na začátku maže nastavení, rekordy a uloženou hru Hadrobyte.** Testy proto patří na vyhrazený emulátor nebo testovací zařízení s Androidem 11+.
+**Runner na začátku maže nastavení, rekordy, historii a uloženou hru Hadrobyte.** Testy proto patří na vyhrazený emulátor nebo testovací zařízení s Androidem 11+.
 
 Aplikace a testovací APK musí mít shodný podpis. Následující příkazy používají debug varianty sestavené na stejném počítači:
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation
+adb shell am instrument -w -r cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation
 ```
 
-Výsledek určuje závěrečný výpis `PASS` nebo `FAIL` a počet dokončených případů; samotný návratový kód `adb` nemusí selhání runneru vyjádřit. Případné pády aplikace ukáže `adb logcat -b crash -d`.
+Úspěch vyžaduje `INSTRUMENTATION_RESULT: passed=true`, závěrečný výpis `PASS`, nenulový počet dokončených případů a ověření a `INSTRUMENTATION_CODE: -1`. Samotný návratový kód `adb` nemusí selhání runneru vyjádřit. Případné pády aplikace ukáže `adb logcat -b crash -d`.
 
-Testy pokrývají start a odpočet, pauzu, návrat z pozadí, tlačítka, vstřikované dotykové události, nastavení, jazyk, klávesnici a obě orientace. Regrese gest zahrnují krátký tah bez MOVE, historii sloučených pohybů, plnou frontu zatáček, změnu aktivního prstu a zrušení dotyku. Zvuková část ověřuje načtení vzorků, vypnutí/zapnutí a životní cyklus přehrávače.
+Runner obsahuje **33 scénářů**. Pokrývá start a odpočet, pauzu, návrat z pozadí, tlačítka, vstřikované dotykové události, nastavení, jazyk, klávesnici a obě orientace. Regrese gest zahrnují krátký tah bez MOVE, historii sloučených pohybů, plnou frontu zatáček, změnu aktivního prstu a zrušení dotyku.
+
+Nové kontroly ověřují tři citlivosti tahu, všechny motivy a zachování polohy posunu v nastavení, oddělený náhled ovládání a uložení voleb po opětovném spuštění aktivity. Celkem **36 rozložení** pokrývá všechny velikosti, polohy a vyšší umístění ovladače v obou orientacích, včetně dotykových ploch alespoň 48 dp a nepřekrývání prvků.
+
+Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledkové obrazovce. Testy ověřují jediný zápis výsledku, opakování se stejnými pravidly, historii a její filtry, čas bez odpočtu a pauzy i převzetí starší uložené partie. Zvuková část kontroluje načtení všech osmi vzorků, samostatné vypnutí zvuku zatáčení a životní cyklus přehrávače.
 
 Debug podpis se liší od distribučního. Pro debug testy použít prostředí bez oficiální release instalace nebo zařízení určené k vývoji.
 
@@ -51,10 +62,14 @@ Tuto kontrolu provést před instrumentací, která data aplikace resetuje:
 1. V předchozí verzi vytvořit známý rekord, upravit nastavení a pozastavit rozehranou hru.
 2. Nainstalovat novou verzi se stejným `applicationId`, distribučním podpisem a vyšším `versionCode`.
 3. Ověřit zachování rekordů a nastavení a obnovení hry v pozastaveném stavu.
-4. Zaznamenat verze a výsledek kontroly.
+4. Při přechodu z 1.1.0 ověřit, že historie začíná prázdná a starší rozehraná partie po dohrání neuvádí vymyšlený úplný čas.
+5. U nových partií ověřit výsledek, rychlé opakování, filtrování historie a zachování údajů po restartu. Dokončení stejné partie nesmí přidat druhý řádek.
+6. Zaznamenat verze a výsledek kontroly.
 
 ## Kontrola na telefonu
 
-Na fyzickém zařízení ověřit zvuk při různých hlasitostech, hmatovou odezvu, rychlé zatáčky, systémová gesta, návrat z pozadí a otočení displeje. Pro změny rozložení zkontrolovat menší displeje, zvětšené písmo a přístupnost ovladačů.
+Na fyzickém zařízení ověřit zvuk při různých hlasitostech, samostatné vypnutí zvuku zatáčení, efekt rekordu, hmatovou odezvu, systémová gesta a návrat z pozadí. Pro všechny tři motivy a polohy ovladače zkontrolovat menší displeje, zvětšené písmo, orientaci na šířku a dostupnost tlačítek. Změny v náhledu ovládání nesmějí změnit skutečnou rozehranou hru.
 
-Výsledky konkrétního vydání jsou v [VERIFICATION.md](VERIFICATION.md). [GitHub CI](CI.md) spouští JVM testy, lint a sestavení; instrumentace běží samostatně na zařízení.
+Při měření odezvy použít systémový záznam s úseky `Hadrobyte.input`, `Hadrobyte.direction`, `Hadrobyte.step` a `Hadrobyte.draw`. Porovnat rychlé dvojice zatáček, krátké tahy a běžné hraní při zapnutých i vypnutých zvucích. Úmyslné tempo pohybu je potřeba odlišit od prodlevy zpracování vstupu a zobrazení.
+
+Výsledky konkrétního vydání a rozsah měření jsou v [VERIFICATION.md](VERIFICATION.md). [GitHub CI](CI.md) má nakonfigurované JVM testy, lint, sestavení APK/AAB a instrumentaci na emulátorech API 30 a 36. Úspěch konkrétního běhu dokládají jeho protokoly.

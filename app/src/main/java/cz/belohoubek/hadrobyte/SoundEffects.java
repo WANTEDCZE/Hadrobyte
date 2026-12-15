@@ -22,6 +22,7 @@ public final class SoundEffects implements AutoCloseable {
         PAUSE(R.raw.hadrobyte_pause, .50f, 2),
         GAME_OVER(R.raw.hadrobyte_game_over, .75f, 3),
         WIN(R.raw.hadrobyte_win, .75f, 3),
+        RECORD(R.raw.hadrobyte_record, .70f, 3),
         COUNTDOWN(R.raw.hadrobyte_countdown, .35f, 1),
         TURN(R.raw.hadrobyte_turn, .22f, 1);
 
@@ -110,7 +111,7 @@ public final class SoundEffects implements AutoCloseable {
             if (cue == Cue.TURN && now - lastTurnAt < 30) return;
             if (cue == Cue.TURN) lastTurnAt = now;
             try {
-                if (cue == Cue.GAME_OVER || cue == Cue.WIN || cue == Cue.PAUSE) stopAll();
+                if (cue == Cue.GAME_OVER || cue == Cue.WIN || cue == Cue.RECORD || cue == Cue.PAUSE) stopAll();
                 float gain = volume * cue.gain;
                 int stream = pool.play(samples[cue.ordinal()], gain, gain, cue.priority, 0, 1f);
                 if (stream != 0) {
