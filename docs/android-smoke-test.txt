@@ -1,0 +1,30 @@
+HADROBYTE 1.1.0 — signed release APK, Android 11 / API 30 emulator
+Runner: cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation
+Final result below; duplicate streamed progress lines omitted.
+
+PASS: Hadrobyte Android smoke test
+  initial portrait: 720×1280px; board 447×523px; minimum control 96px
+PASS fresh native launch, Czech defaults, visible safe controls
+PASS gesture regression: final UP coordinates are processed without a MOVE event
+PASS gesture regression: historical MOVE samples retain both turns of a continuous corner
+PASS gesture regression: a rejected full-queue turn can be accepted while the same stroke continues
+PASS gesture regression: active pointer transfers safely to the remaining finger
+PASS gesture regression: cancellation is inert and a small tap remains accessible
+PASS original sound samples preload; mute/unmute updates the player and saved preference
+PASS START countdown completes and the game runs
+PASS UP direction button changes the moving snake's heading
+PASS PAUSE freezes the board and ignores movement input
+PASS RESUME countdown retains a buffered LEFT turn
+PASS injected touchscreen down/move/up swipe turns the moving snake DOWN
+PASS injected DOWN→UP without MOVE steers RIGHT instead of losing the swipe
+PASS Android HOME pauses automatically; reopening preserves the paused game
+PASS Settings exposes responsive/classic timing and the new sound volume control
+PASS MENU → Settings → language toggle updates English UI and saved preference
+PASS Space pauses/resumes globally even while MENU has keyboard focus
+  landscape: 1280×720px; board 468×548px; minimum control 96px
+PASS landscape preserves the paused game and safe ≥48dp controls
+  final portrait: 720×1280px; board 447×523px; minimum control 96px
+PASS portrait preserves the paused game and safe ≥48dp controls
+Passed 19 cases; 330 assertions.
+Saved screenshot state: Czech, open edges, speed 3, READY.
+

@@ -1,0 +1,26 @@
+warning: [options] bootstrap class path not set in conjunction with -source 8
+1 warning
+  PASS new game and state transitions
+  PASS reset clears a previous game
+  PASS moving does not grow the snake
+  PASS food grows the snake and awards points
+  PASS wall collision stops the game
+  PASS wrap mode crosses every board edge
+  PASS self collision stops the game
+  PASS the vacating tail is a legal destination
+  PASS quick turns and reversal rejection
+  PASS filling the board wins without a food-spawn loop
+  PASS save and resume pause the game
+  PASS corrupt saves are rejected atomically
+  PASS difficulty and gradual acceleration
+  PASS food placement is uniform over the available indices
+  PASS randomized play preserves board invariants
+  PASS public collections and arguments are safe
+  PASS step deadlines do not accumulate frame-work drift
+  PASS late frames never cause burst catch-up
+  PASS responsive turns respect spacing and real snake moves
+  PASS pause and restart discard stale clock deadlines
+  PASS terminal swipe samples and continuous corners
+  PASS pointer re-anchoring and cancellation prevent phantom turns
+  PASS a rejected swipe can retry after the turn queue drains
+PASS: 23 behavioral cases; 65277 assertions.

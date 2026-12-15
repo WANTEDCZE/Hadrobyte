@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Hadrobyte" parent="Theme.Hadrobyte.Base">
+        <item name="android:windowSplashScreenBackground">#101923</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#101923</item>
+    </style>
+</resources>

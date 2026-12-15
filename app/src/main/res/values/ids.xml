@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="game_board" type="id" />
+    <item name="menu_button" type="id" />
+    <item name="action_button" type="id" />
+    <item name="center_button" type="id" />
+    <item name="sound_button" type="id" />
+    <item name="up_button" type="id" />
+    <item name="down_button" type="id" />
+    <item name="left_button" type="id" />
+    <item name="right_button" type="id" />
+    <item name="speed_slider" type="id" />
+    <item name="responsive_switch" type="id" />
+    <item name="sound_switch" type="id" />
+    <item name="sound_volume_slider" type="id" />
+    <item name="haptic_switch" type="id" />
+    <item name="language_button" type="id" />
+</resources>

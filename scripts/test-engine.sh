@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+set -eu
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+classes_dir="$project_dir/build/engine-tests"
+mkdir -p "$classes_dir"
+if [ -n "${JAVA_HOME:-}" ]; then
+    javac_command="$JAVA_HOME/bin/javac"
+    java_command="$JAVA_HOME/bin/java"
+else
+    javac_command=javac
+    java_command=java
+fi
+"$javac_command" -encoding UTF-8 -source 8 -target 8 -d "$classes_dir" \
+    "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SnakeEngine.java" \
+    "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/StepClock.java" \
+    "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SwipeTracker.java" \
+    "$project_dir/tests/EngineTests.java"
+"$java_command" -ea -cp "$classes_dir" cz.belohoubek.hadrobyte.game.EngineTests

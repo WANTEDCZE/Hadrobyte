@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signing material lives outside the repository. Supplying no variables creates
+// an unsigned release; supplying only some of them is an explicit build error.
+def releaseSigning = [
+    storePath: providers.environmentVariable('HADROBYTE_KEYSTORE_PATH').orNull,
+    storePassword: providers.environmentVariable('HADROBYTE_KEYSTORE_PASSWORD').orNull,
+    keyAlias: providers.environmentVariable('HADROBYTE_KEY_ALIAS').orNull,
+    keyPassword: providers.environmentVariable('HADROBYTE_KEY_PASSWORD').orNull
+]
+def suppliedSigningValues = releaseSigning.values().count { it != null && !it.isEmpty() }
+if (suppliedSigningValues != 0 && suppliedSigningValues != releaseSigning.size()) {
+    throw new GradleException('Release signing is incomplete. Set all four HADROBYTE_KEYSTORE_PATH, HADROBYTE_KEYSTORE_PASSWORD, HADROBYTE_KEY_ALIAS and HADROBYTE_KEY_PASSWORD variables, or unset all four for an unsigned release.')
+}
+def hasReleaseSigning = suppliedSigningValues == releaseSigning.size()
+if (hasReleaseSigning && !rootProject.file(releaseSigning.storePath).isFile()) {
+    throw new GradleException('HADROBYTE_KEYSTORE_PATH must point to an existing keystore file outside the repository.')
+}
+
+android {
+    // Independent identity lets the original Snake Retro stay installed with its data.
+    namespace 'cz.belohoubek.hadrobyte'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'cz.belohoubek.hadrobyte'
+        minSdk 30
+        targetSdk 35
+        versionCode 2
+        versionName '1.1.0'
+        testInstrumentationRunner 'cz.belohoubek.hadrobyte.SmokeInstrumentation'
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile rootProject.file(releaseSigning.storePath)
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
