@@ -38,4 +38,19 @@
     <item name="grid_switch" type="id" />
     <item name="history_chart" type="id" />
     <item name="result_records" type="id" />
+    <item name="choose_game" type="id" />
+    <item name="snake_style" type="id" />
+    <item name="board_style" type="id" />
+    <item name="map_wrap" type="id" />
+    <item name="map_classic" type="id" />
+    <item name="map_islands" type="id" />
+    <item name="map_sprint" type="id" />
+    <item name="map_gates" type="id" />
+    <item name="map_maze" type="id" />
+    <item name="map_speed" type="id" />
+    <item name="total_play_time" type="id" />
+    <item name="badge_summary" type="id" />
+    <item name="backup_save" type="id" />
+    <item name="backup_read" type="id" />
+    <item name="result_modes" type="id" />
 </resources>

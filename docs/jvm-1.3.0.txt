@@ -1,0 +1,51 @@
+  PASS new game and state transitions
+  PASS reset clears a previous game
+  PASS moving does not grow the snake
+  PASS food grows the snake and awards points
+  PASS wall collision stops the game
+  PASS wrap mode crosses every board edge
+  PASS self collision stops the game
+  PASS the vacating tail is a legal destination
+  PASS quick turns and reversal rejection
+  PASS filling the board wins without a food-spawn loop
+  PASS save and resume pause the game
+  PASS corrupt saves are rejected atomically
+  PASS difficulty and gradual acceleration
+  PASS food placement is uniform over the available indices
+  PASS randomized play preserves board invariants
+  PASS public collections and arguments are safe
+  PASS step deadlines do not accumulate frame-work drift
+  PASS late frames never cause burst catch-up
+  PASS responsive turns respect spacing and real snake moves
+  PASS pause and restart discard stale clock deadlines
+  PASS terminal swipe samples and continuous corners
+  PASS pointer re-anchoring and cancellation prevent phantom turns
+  PASS a rejected swipe can retry after the turn queue drains
+PASS: 23 behavioral cases; 65277 assertions.
+  PASS allocating or abandoning a game does not count a result
+  PASS only the last twenty results stay visible
+  PASS completion is idempotent after eviction and restoration
+  PASS filtering and immutable snapshots preserve results
+  PASS every result field survives a versioned round trip
+  PASS invalid histories leave the previous data intact
+  PASS oversized history input is rejected before parsing
+  PASS session timing excludes countdowns, pauses and background
+  PASS running snapshots restore paused without double counting
+  PASS legacy partial time is never presented as a complete duration
+  PASS timing metadata is bound to the exact engine save
+  PASS corrupt timing metadata is rejected safely
+  PASS large elapsed intervals cannot wrap into negative values
+  PASS engine, history and timing snapshots restore together
+  PASS repeated mixed sessions preserve lifetime and visible statistics
+PASS history: 15 behavioral cases; 3087 assertions.
+  PASS classic theme ID and text contrast
+  PASS amber theme ID and text contrast
+  PASS dark theme ID and text contrast
+  PASS ice theme ID and text contrast
+PASS palettes: 4 themes; 63 assertions.
+  PASS all six boards connected and 3000 legal starts
+  PASS obstacle collisions and exact 60 s deadline
+  PASS triple scoring, active-time expiry, invalid saves and classic compatibility
+  PASS permanent achievements and stats beyond 20 results
+  PASS backup round trip, 54 records, damaged, oversized and invalid data
+PASS arcade: 5 suites; 16804 assertions.

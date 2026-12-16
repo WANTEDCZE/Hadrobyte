@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 – Arcade Update · 2026-12-16
+
+- Nový výběr her s náhledy map, rychlostí a rekordem.
+- Sprint na 60 sekund a tři mapy s pevnými překážkami. Původní režimy si zachovávají pravidla i rekordy.
+- Diamant na osm sekund za trojnásobek bodů s vlastním zvukem.
+- Osm úspěchů, statistiky času, diamantů a Sprintů. Samostatné rekordy pro všech 54 kombinací režimu a rychlosti.
+- Tři vzhledy hada a tři vzory pozadí s náhledem.
+- Export a obnova nastavení a rekordů s kontrolou souboru a potvrzením před zápisem.
+
 ## 1.2.2 — 2026-12-16
 
 - Opravena volba **Nabídka → Ukončit**. Po zavření hry zmizí i její karta z přehledu posledních aplikací.

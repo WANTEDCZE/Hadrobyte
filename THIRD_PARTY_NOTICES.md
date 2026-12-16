@@ -10,7 +10,7 @@ Herní kód, testy, dokumentace a vlastní prostředky projektu jsou poskytovan�
 
 Barevná ikona byla vytvořena pro Hadrobyte s pomocí AI. Zdrojové obrázky, Android vrstvy a postup exportu jsou popsané v [dokumentaci ikony](docs/icon-assets.md).
 
-Osm zvukových efektů vzniká syntézou v `tools/generate_audio.py`, který používá standardní knihovnu Pythonu. WAV soubory v `app/src/main/res/raw/` lze tímto generátorem znovu vytvořit.
+Devět zvukových efektů vzniká syntézou v `tools/generate_audio.py`, který používá standardní knihovnu Pythonu. WAV soubory v `app/src/main/res/raw/` lze tímto generátorem znovu vytvořit.
 
 Rozhraní používá systémové fonty a Android API Canvas a SoundPool.
 

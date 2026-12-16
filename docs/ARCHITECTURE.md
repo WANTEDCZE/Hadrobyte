@@ -1,6 +1,6 @@
 # Architektura
 
-Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.2.2 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
+Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.3.0 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
 
 | Součást | Odpovědnost |
 | --- | --- |
@@ -12,12 +12,15 @@ Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie 
 | `HistoryChartView.java` | Graf filtrovaných skóre z existující historie. |
 | `ControlPreviewView.java` | Samostatná zkušební plocha pro gesta a tlačítka. |
 | `game/SnakeEngine.java` | Pohyb, potrava, kolize, skóre, fronta zatáček a validace uloženého stavu. |
+| `ModeCard.java` | Výběr režimu a kreslení překážek podle pravidel herního jádra. |
+| `game/ArcadeStats.java` | Postup k úspěchům, souhrnné statistiky a ochrana před dvojím započtením. |
+| `game/Backup.java` | Výběr povolených nastavení, validace rekordů a kontrolního součtu. |
 | `game/SwipeTracker.java` | Zpracování směrových gest. |
 | `game/StepClock.java` | Plánování herních kroků. |
 | `game/SessionStats.java` | Doba aktivního hraní, identita partie a vazba na uloženou pozici. |
 | `game/GameHistory.java` | Posledních 20 výsledků, filtrování, souhrnné statistiky a ochrana před dvojím započítáním. |
 | `SoundEffects.java` | Načítání a přehrávání zvuků, hlasitost a uvolnění prostředků. |
-| `app/src/main/res/raw/` | Osm krátkých zvukových efektů včetně oslavy osobního rekordu. |
+| `app/src/main/res/raw/` | Devět krátkých zvukových efektů včetně oslavy osobního rekordu. |
 | `app/src/androidTest/` | Instrumentační testy pro Android. |
 
 Java zdroje jsou v `app/src/main/java/cz/belohoubek/hadrobyte/`.
@@ -36,6 +39,12 @@ Tři citlivosti tahu používají práh 20, 12 nebo 7 dp. Zkušební plocha sdí
 
 Sekce `Hadrobyte.input`, `Hadrobyte.direction`, `Hadrobyte.step` a `Hadrobyte.draw` umožňují sledovat průchod vstupu při systémovém trasování. Samotné časování herních kroků není měřením celkové latence telefonu.
 
+## Arcade
+
+Šest hodnot `SnakeEngine.Mode` odděluje pravidla, rekordy a historii. Pevné překážky na desce 24 × 24 určuje stejná metoda pro zobrazení, náhled i kolize. Při výběru potravy se z volných polí vyloučí zdi, tělo hada i druhý typ potravy. Vítězství vyžaduje zaplnění všech průchozích polí.
+
+Krok zohledňuje aktivní čas z `SessionStats`. Ve Sprintu má časový limit 60 000 ms přednost před dalším pohybem. Diamant je dostupný do okamžiku vypršení 8 000 ms. Jeho sebrání prodlouží hada o jeden článek a přidá trojnásobek běžných bodů. Počet diamantů lze přesně odvodit z počtu soust, skóre a rychlosti. Záznam do historie proto nevyžaduje nový sloupec.
+
 ## Zvuk
 
 Efekty vytváří [generátor zvuků](../tools/generate_audio.py) ve standardním Pythonu 3. WAV soubory mají 44,1 kHz, 16 bitů, jeden kanál a délku 28–483 ms.
@@ -50,6 +59,9 @@ Identifikátor aplikace i namespace jsou `cz.belohoubek.hadrobyte`. Nastavení a
 | --- | --- |
 | `SNAKE1` | Rozehraná pozice, pravidla, skóre a tělo hada; zachovává kompatibilitu s verzí 1.1.0. |
 | `SESSIONSTATS1` | Identita partie, předchozí rekord, aktivní čas, příznak úplnosti času a otisk uložené pozice. |
+| `ARCADE1` | Herní pozice nových režimů včetně aktivního času, pozice diamantu a jeho expirace. |
+| `STATS1` | Souhrnné počty, poslední započtená partie, překonané mapy a čas přerušených partií. |
+| `HADROBYTE-BACKUP-1` | Uživatelský textový export 18 nastavení a 54 rekordů se SHA-256 pro kontrolu poškození. |
 | `HISTORY1` | Posledních 20 výsledků, souhrnné statistiky a čítače identit partií. |
 
 Každý výsledek obsahuje datum dokončení, režim, počáteční rychlost, skóre, počet soust, délku hada, aktivní čas a porovnání s předchozím rekordem. Historie uchovává i informaci o vítězství a rychlé odezvě. Souhrnné počty dokončených her, snědených soust a největší délka hada přetrvávají po vyřazení starších řádků. Nové ID se přiděluje při založení partie; do součtů vstoupí až její dokončení. Uložený čítač dokončených ID zabraňuje opakovanému započítání.
@@ -61,6 +73,10 @@ Při načtení engine ověřuje rozměry plochy, tělo hada, potravu, skóre a k
 ## Ukončení hry
 
 Při volbě **Nabídka → Ukončit** volá jediná aktivita aplikace `finishAndRemoveTask()`. Otevření nabídky již pozastavilo hru a uložilo stav. Při `onPause()` se zastaví zvuky i herní smyčka, při `onDestroy()` se uvolní přehrávač. Přechod na plochu ani do jiné aplikace úlohu neodebírá.
+
+## Ruční export
+
+Android systémovým výběrem souborů předá URI pro čtení nebo zápis. Vstup a výstup probíhá mimo hlavní vlákno. Import omezuje objem na 16 KiB, kontroluje verzi, otisk, přesnou sadu klíčů, typy a rozsahy. SHA-256 slouží k detekci poškození. Neověřuje původ dat. Teprve po potvrzení uživatelem se nastavení a rekordy zapíší jedním editorem. Export nezahrnuje osobní historii, statistiky ani pozici.
 
 ## Aktualizace dat
 

@@ -1,45 +1,39 @@
-# Hadrobyte 1.2.2 – Oprava ukončení hry a novinky z GUI Update
+# Hadrobyte 1.3.0 – Arcade Update
 
-## 🐛 1.2.2 – Oprava ukončení hry
+Kolik bodů získáš za jednu minutu? Klepni na **HADROBYTE** nad herní plochou nebo otevři **Nabídka → Nová hra a mapy**. Vyber si mapu, nastav rychlost a stiskni **Hrát**.
 
-Po volbě **Nabídka → Ukončit** se hra zavře a její karta zmizí z přehledu posledních aplikací. Tlačítko **Domů** hru pozastaví a ponechá ji v přehledu. V obou případech můžeš později pokračovat ze stejného místa.
+## Co je nového
 
-## 🎨 1.2.1 – GUI Update
+- **Sprint** ti dá 60 sekund čistého času. Okraje jsou průchozí a náraz do vlastního těla ukončí pokus.
+- **Ostrovy, Brány a Labyrint** mají pevné okraje a různé rozmístění překážek. Náhled ukáže mapu ještě před startem.
+- **Diamant** se ve čtyřech nových režimech objeví po každých třech běžných soustech. Na jeho sebrání máš 8 sekund. Dostaneš trojnásobek bodů a uslyšíš nový zvuk.
+- **Osm úspěchů** a přehled statistik ukazují celkový čas ve hře, průměrnou délku partie, nasbírané diamanty i počet dokončených Sprintů.
+- **Tři vzhledy hada a tři vzory plochy** můžeš kombinovat se čtyřmi barevnými motivy. Změny uvidíš přímo v náhledu nastavení.
+- **Záloha a obnova** umožňuje přenést nastavení a rekordy pomocí souboru. Rozehraná hra, historie a úspěchy zůstávají na původním zařízení.
 
-Verze 1.2.2 obsahuje také všechna vylepšení rozhraní z předchozí aktualizace.
+Oba původní režimy si zachovávají pravidla i bodování. Každý ze šesti režimů má samostatný rekord pro každou z devíti rychlostí.
 
-- **Zvuk a zkratky** – klepnutím na reproduktor zapneš nebo vypneš zvuk. Pohár otevře rekordy a ozubené kolo nastavení.
-- **Herní obrazovka** – přehlednější zobrazení skóre a rychlosti, nové ikony pro start, pauzu a opakování hry.
-- **Čtyři barevné motivy** – zelený LCD, jantarový, tmavý a nový ledově modrý.
-- **Hraní na celé obrazovce** – můžeš skrýt směrová tlačítka, hrát pouze gesty a vypnout LCD mřížku.
-- **Nastavení** – rychlé odkazy tě přesunou přímo do vybrané kategorie.
-- **Výsledky** – historie ukazuje vývoj skóre v grafu. Po dohrání hra zvýrazní nový osobní rekord.
+## Aktualizace
 
-## 📲 Instalace
+V části **Assets** stáhni `Hadrobyte-1.3.0-Android11.apk` pro Android 11 a novější. Nainstaluj ho přes předchozí oficiální verzi bez odinstalování. Zůstane ti rozehraná partie, historie, nastavení i rekordy.
 
-V části **Assets** stáhni `Hadrobyte-1.2.2-Android11.apk` pro Android 11 a novější. Aktualizaci nainstaluj přes předchozí oficiální verzi bez odinstalování. Zachováš si tak rozehranou partii, rekordy, historii i nastavení.
+Součástí vydání jsou i změny z **GUI Update 1.2.1** včetně přepínače zvuku, režimu celé obrazovky a grafu skóre. Oprava z **1.2.2** dál odstraňuje kartu hry z přehledu aplikací po volbě **Ukončit**.
 
 ---
 
 ## English
 
-### 🐛 1.2.2 – Exit fix
+Tap **HADROBYTE** above the board or go to **Menu → New game & maps**. Pick a board and speed, then tap **Play**.
 
-**Menu → Exit** now closes Hadrobyte and removes its card from Recents. **Home** pauses the game and keeps it in Recents. Either way, you can pick up where you left off.
+- Race the clock in **Sprint**. You have 60 seconds of active play with open edges. Hitting your tail ends the run.
+- Navigate solid walls on **Islands, Gates and Maze**. Preview each layout before playing.
+- Chase a **diamond** every three regular bites in the four new modes. You have 8 seconds to earn triple points and hear a new sound.
+- Unlock **eight achievements** and track total play time, average game duration, diamonds and completed Sprints.
+- Combine three snake styles, three board patterns and four color themes.
+- Export and restore settings and high scores. Saved games, history and achievements stay on the original device.
 
-### 🎨 1.2.1 – GUI Update
+The original two modes keep their rules and scores. All six modes have independent records at each of nine speeds. The interface improvements from 1.2.1 and the Exit fix from 1.2.2 are included.
 
-Version 1.2.2 also includes all the interface improvements from the previous release.
-
-- **Sound and shortcuts** – tap the speaker to toggle sound, the trophy to view high scores or the gear to open settings.
-- **Game screen** – clearer score and speed indicators, plus new icons for play, pause and replay.
-- **Four themes** – green LCD, amber, dark and the new ice blue.
-- **Full-screen play** – hide the direction pad, play with swipes alone and toggle the LCD grid.
-- **Settings** – jump straight to any category using quick links.
-- **Results** – track your scores on a chart in Game History and see new personal bests highlighted after each game.
-
-### 📲 Installation
-
-Download `Hadrobyte-1.2.2-Android11.apk` from **Assets** for Android 11 or later. Install it over the previous official version to keep your saved game, high scores, history and settings.
+Install the APK from **Assets** over the previous official version to keep your data. Android 11 or later.
 
 Martin Bělohoubek · MIT

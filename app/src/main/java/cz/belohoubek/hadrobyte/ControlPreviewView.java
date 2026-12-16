@@ -129,6 +129,13 @@ public final class ControlPreviewView extends View {
         finally { Trace.endSection(); }
     }
 
+    private int skin, pattern;
+    private boolean gridVisible=true;
+    public void setLook(int skin, int pattern, boolean gridVisible) {
+        this.skin=skin; this.pattern=pattern; this.gridVisible=gridVisible;
+        invalidate();
+    }
+
     private void drawPreview(Canvas canvas) {
         float width = getWidth(), height = getHeight();
         if (width <= 0 || height <= 0) return;
@@ -150,18 +157,33 @@ public final class ControlPreviewView extends View {
         float boardTop = top + Math.max(0, (height - top - bottomPadding - boardHeight) / 2);
         paint.setColor(theme.lcdGrid);
         paint.setStrokeWidth(Math.max(1, density * .5f));
-        for (int x = 0; x <= engine.getColumns(); x++) {
+        if (pattern != 0) {
+            for (int i=0;i<engine.getColumns();i++) for(int j=0;j<engine.getRows();j++) {
+                float x=left+i*cell, y=boardTop+j*cell;
+                if (pattern==1) canvas.drawCircle(x+cell/2,y+cell/2,cell*.095f,paint);
+                else if ((i+j)%2==0) canvas.drawRect(x,y,x+cell,y+cell,paint);
+            }
+        }
+        if (gridVisible) for (int x = 0; x <= engine.getColumns(); x++) {
             canvas.drawLine(left + cell * x, boardTop, left + cell * x, boardTop + boardHeight, paint);
         }
-        for (int y = 0; y <= engine.getRows(); y++) {
+        if (gridVisible) for (int y = 0; y <= engine.getRows(); y++) {
             canvas.drawLine(left, boardTop + cell * y, left + boardWidth, boardTop + cell * y, paint);
         }
         List<SnakeEngine.Cell> body = engine.getSnake();
         float gap = Math.max(1, cell * .12f);
         paint.setColor(theme.lcdInk);
         for (SnakeEngine.Cell point : body) {
-            canvas.drawRect(left + point.x * cell + gap, boardTop + point.y * cell + gap,
-                    left + (point.x + 1) * cell - gap, boardTop + (point.y + 1) * cell - gap, paint);
+            rect.set(left + point.x * cell + gap, boardTop + point.y * cell + gap,
+                    left + (point.x + 1) * cell - gap, boardTop + (point.y + 1) * cell - gap);
+            if (skin == 1) canvas.drawRoundRect(rect,cell*.4f,cell*.4f,paint);
+            else canvas.drawRect(rect,paint);
+            if (skin==2 && point!=body.get(0)) {
+                paint.setColor(theme.lcdBackground);
+                rect.inset(cell*.19f,cell*.19f);
+                canvas.drawRect(rect,paint);
+                paint.setColor(theme.lcdInk);
+            }
         }
         SnakeEngine.Cell head = body.get(0);
         drawEyes(canvas, left + head.x * cell, boardTop + head.y * cell, cell);

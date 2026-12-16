@@ -19,6 +19,7 @@ public final class SoundEffects implements AutoCloseable {
     public enum Cue {
         START(R.raw.hadrobyte_start, .75f, 2),
         EAT(R.raw.hadrobyte_eat, .65f, 2),
+        BONUS(R.raw.hadrobyte_bonus, .72f, 2),
         PAUSE(R.raw.hadrobyte_pause, .50f, 2),
         GAME_OVER(R.raw.hadrobyte_game_over, .75f, 3),
         WIN(R.raw.hadrobyte_win, .75f, 3),

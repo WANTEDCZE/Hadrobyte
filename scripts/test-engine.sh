@@ -16,6 +16,9 @@ fi
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SwipeTracker.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/GameHistory.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SessionStats.java" \
+    "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/Backup.java" \
+    "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/ArcadeStats.java" \
+    "$project_dir/tests/ArcadeTests.java" \
     "$project_dir/tests/EngineTests.java" \
     "$project_dir/tests/HistoryTests.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/GameTheme.java" \
@@ -23,3 +26,4 @@ fi
 "$java_command" -ea -cp "$classes_dir" cz.belohoubek.hadrobyte.game.EngineTests
 "$java_command" -ea -cp "$classes_dir" cz.belohoubek.hadrobyte.game.HistoryTests
 "$java_command" -ea -cp "$classes_dir" cz.belohoubek.hadrobyte.PaletteTests
+"$java_command" -ea -cp "$classes_dir" cz.belohoubek.hadrobyte.game.ArcadeTests

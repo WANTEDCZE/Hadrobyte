@@ -3,30 +3,46 @@
 <img src="branding/hadrobyte-icon-512.png" width="144" height="144" alt="Ikona Hadrobyte: zelený pixelový had se zlatým soustem">
 
 **Retro had pro Android 11 a novější. Offline, bez reklam a bez účtu.**  
-Verze **1.2.2**
+Verze **1.3.0 – Arcade Update**
 
 Sbírej sousta, prodlužuj hada a překonej svůj rekord. Hadrobyte spojuje zelený pixelový displej s dotykovým ovládáním, retro zvuky a možností pokračovat v rozehrané hře.
 
 **Autor: Martin Bělohoubek** · [English](docs/README.en.md) · [Instalace](docs/INSTALL.md) · [Novinky](CHANGELOG.md)
 
-## Vzhled hry
+## Arcade Update
 
-<img src="docs/screenshots/hadrobyte-portrait.png" width="180" alt="Zelený LCD displej"> <img src="docs/screenshots/hadrobyte-amber.png" width="180" alt="Jantarový displej"> <img src="docs/screenshots/hadrobyte-dark.png" width="180" alt="Tmavý motiv"> <img src="docs/screenshots/hadrobyte-ice.png" width="180" alt="Ledově modrý motiv">
+Klepni na **HADROBYTE** nad hrací plochou nebo otevři **Nabídka → Nová hra a mapy**. Vyber mapu a rychlost. Pokud už máš rozehranou hru, můžeš si mapy prohlédnout a vrátit se k ní bez ztráty postupu.
 
-[Výsledek hry](docs/screenshots/hadrobyte-result.png) · [Historie s grafem skóre](docs/screenshots/hadrobyte-history.png)
+<img src="docs/screenshots/hadrobyte-maps.png" width="181" alt="Výběr šesti režimů"> <img src="docs/screenshots/hadrobyte-islands.png" width="181" alt="Ostrovy"> <img src="docs/screenshots/hadrobyte-maze.png" width="181" alt="Ledový Labyrint"> <img src="docs/screenshots/hadrobyte-sprint.png" width="181" alt="Minutový Sprint">
+
+| Režim | Okraje | Jak hrát |
+| --- | --- | --- |
+| Průchozí okraje | Průchozí | Přejeď přes okraj a pokračuj na protější straně. |
+| Pevné okraje | Pevné | Otoč se před hranicí herní plochy. |
+| Sprint | Průchozí | Za 60 sekund nasbírej co nejvíc bodů. Náraz do těla ukončí pokus. |
+| Ostrovy | Pevné | Projeď mezi čtyřmi bloky a nech si místo na otočku. |
+| Brány | Pevné | Při průjezdu úzkými otvory plánuj další zatáčku předem. |
+| Labyrint | Pevné | Najdi cestu kolem dlouhých stěn a krátkých odboček. |
+
+**Diamant za trojnásobek bodů** se objevuje jen ve Sprintu a na mapách s překážkami. Po každých třech běžných soustech máš na jeho sebrání 8 sekund. Proužek dole na displeji ukazuje zbývající čas. Pauza a úvodní odpočet zastaví oba časovače.
+
+[Zelený LCD](docs/screenshots/hadrobyte-portrait.png) · [Jantarový](docs/screenshots/hadrobyte-amber.png) · [Tmavý](docs/screenshots/hadrobyte-dark.png) · [Ledově modrý](docs/screenshots/hadrobyte-ice.png) · [Výsledek](docs/screenshots/hadrobyte-result.png) · [Historie](docs/screenshots/hadrobyte-history.png)
 
 ## Co hra nabízí
 
-- **Dva režimy:** průchozí okraje nebo pevné stěny.
+- **Šest režimů** včetně minutového Sprintu a tří map s překážkami.
 - **Devět rychlostí** a postupné zrychlování během hry.
 - **Tlačítka i tahy prstem**, tři citlivosti tahu a volitelná rychlá odezva zatáčení.
 - **Přizpůsobitelné ovládání:** tři velikosti tlačítek, poloha uprostřed nebo pro levou či pravou ruku a vyšší umístění.
 - **Náhled ovládání** v nastavení pro vyzkoušení gest bez změny rozehrané partie.
 - **Čtyři motivy:** zelený LCD, jantarový displej, tmavý kontrastní vzhled a ledově modrý.
-- **Nové rozhraní:** ikonový přepínač zvuku, rychlé zkratky k nastavení a rekordům, přehlednější skóre a rychlost.
+- **Tři vzhledy hada a tři vzory plochy** s okamžitým náhledem v nastavení.
+- **Osm úspěchů** a statistiky celkového času, průměrné délky partie, diamantů a Sprintů.
+- **Přenos nastavení a rekordů** pomocí souboru.
+- **Rozhraní:** ikonový přepínač zvuku, rychlé zkratky k nastavení a rekordům, přehlednější skóre a rychlost.
 - **Volitelná celá obrazovka, LCD mřížka a režim pouze gesty** bez směrového ovladače.
-- **Osm retro zvuků**, samostatná volba zvuku zatáčení, hlasitost a hmatová odezva.
-- **18 místních rekordů**, zvlášť pro každý režim a počáteční rychlost.
+- **Devět retro zvuků**, samostatná volba zvuku zatáčení, hlasitost a hmatová odezva.
+- **54 místních rekordů**, zvlášť pro každý režim a počáteční rychlost.
 - **Výsledková obrazovka:** skóre, sousta, délka hada, čas a opakování se stejnými pravidly.
 - **Historie posledních 20 her**, graf skóre, filtrování podle režimu a rychlosti a celkové statistiky.
 - **Uložení rozehrané hry** a automatická pauza při opuštění aplikace.
@@ -53,7 +69,7 @@ Stiskni **START** a po odpočtu začni sbírat potravu. Každé sousto hada prod
 
 Směr lze měnit i souvislým tahem bez zvednutí prstu. Otočit se přímo zpět není možné. V nastavení můžeš přepnout mezi rychlou odezvou zatáčení a klasickým pravidelným tempem.
 
-Za každé sousto získáš **10 × počáteční rychlost bodů**. Po každých pěti soustech se hra mírně zrychlí. Zvuk používá hlasitost médií telefonu a úroveň nastavenou ve hře.
+Za každé běžné sousto získáš **10 × počáteční rychlost bodů**. Po každých pěti soustech se hra mírně zrychlí. Zvuk používá hlasitost médií telefonu a úroveň nastavenou ve hře.
 
 ## Pauza a ukončení
 
@@ -67,9 +83,15 @@ Ikona reproduktoru zapíná a vypíná zvuk. Ikona ozubeného kola otevře nasta
 
 Po dohrání můžeš přes **HRÁT ZNOVU** spustit stejný režim a rychlost. Čas hry nezahrnuje odpočet ani pauzu. Výsledky najdeš také v **Nabídka → Historie her**. Při aktualizaci používej oficiální APK se stejným podpisem a neodinstalovávej původní hru.
 
+## Úspěchy a záloha
+
+V **Nabídka → Statistiky a úspěchy** uvidíš, kolik ti chybí k dalšímu úspěchu. Úspěchy získáváš po dohrání partie. Celkový čas zahrnuje i rozehranou hru a od verze 1.3.0 také čas v opuštěných partiích. Průměr počítá pouze dokončené hry se známou dobou hraní.
+
+V **Nabídka → Záloha a obnova** vyber **Uložit zálohu**. Na druhém telefonu zvol **Obnovit ze souboru**. Po potvrzení se nahradí všechna nastavení a rekordy včetně případných vyšších hodnot. Před obnovou si můžeš uložit další kopii. [Ukázka statistik](docs/screenshots/hadrobyte-stats.png) · [Záloha](docs/screenshots/hadrobyte-backup.png)
+
 ## Soukromí
 
-Hadrobyte neobsahuje reklamy, analytiku ani uživatelské účty. Nastavení, rekordy, historie a rozehraná hra zůstávají v telefonu. Podrobnosti jsou v [zásadách soukromí](PRIVACY.md).
+Hadrobyte neobsahuje reklamy, analytiku ani uživatelské účty. Hra ukládá data v telefonu. Při ručním exportu vybereš umístění souboru s rekordy a nastavením. Podrobnosti jsou v [zásadách soukromí](PRIVACY.md).
 
 ## Vývoj a příspěvky
 

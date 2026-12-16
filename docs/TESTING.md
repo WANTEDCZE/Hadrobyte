@@ -16,15 +16,18 @@ Windows:
 scripts\test-engine.cmd
 ```
 
-Skripty spouštějí tři samostatné JVM sady, které nevyžadují emulátor:
+Skripty spouštějí čtyři samostatné JVM sady, které nevyžadují emulátor:
 
 | Sada | Ověřené případy | Ověření |
 | --- | --- | --- |
 | `EngineTests` | 23 | 65 277 |
 | `HistoryTests` | 15 | 3 087 |
 | `PaletteTests` | 4 motivy | 63 |
+| `ArcadeTests` | 5 sad | 16 804 |
 
 `EngineTests` pokrývá pravidla hry, validaci pozice, vstupní frontu, gesta a plánování kroků. `HistoryTests` ověřuje omezení na 20 řádků, filtrování, souhrnné statistiky, opakované dokončení stejné partie, verzované formáty, poškozené vstupy a časování přes pauzu a obnovení. Zahrnuje také návaznost na skutečný uložený engine a 1 000 střídavě dokončených nebo opuštěných partií.
+
+Testy Arcade ověřují souvislost map, 3 000 startů, kolize, časový limit, platnost uložených pozic, bonusy, přetrvání úspěchů, všech 54 rekordů a odmítnutí poškozených i nadměrných záloh.
 
 ## Android build a lint
 
@@ -54,9 +57,11 @@ Nové kontroly ověřují tři citlivosti tahu, všechny motivy a zachování po
 
 Další scénáře ověřují ikonový přepínač reproduktoru, přímé zkratky, čtyři motivy, graf historie, uložení režimu pouze gesty a mřížky, celou obrazovku i návrat k tlačítkům.
 
-Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledkové obrazovce. Testy ověřují jediný zápis výsledku, opakování se stejnými pravidly, historii a její filtry, čas bez odpočtu a pauzy i převzetí starší uložené partie. Zvuková část kontroluje načtení všech osmi vzorků, samostatné vypnutí zvuku zatáčení a životní cyklus přehrávače.
+Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledkové obrazovce. Testy ověřují jediný zápis výsledku, opakování se stejnými pravidly, historii a její filtry, čas bez odpočtu a pauzy i převzetí starší uložené partie. Zvuková část kontroluje načtení všech devíti vzorků, samostatné vypnutí zvuku zatáčení a životní cyklus přehrávače.
 
 Debug podpis se liší od distribučního. Pro debug testy použít prostředí bez oficiální release instalace nebo zařízení určené k vývoji.
+
+Při instrumentaci se také otevře výběr map, ověří se jeho zrušení, skutečný start Sprintu, zastavení hodin při pauze a obnova hry. Připravená pozice s 59 odehranými sekundami prochází přes sebrání diamantu k vypršení limitu s kontrolou výsledku, úspěchu a oddělených rekordů.
 
 ## Ukončení a návrat do hry
 

@@ -31,9 +31,54 @@ public final class SnakeEngine {
         }
     }
 
-    public enum Mode { CLASSIC, WRAP }
+    public static final long SPRINT_MS = 60_000, BONUS_MS = 8_000;
+
+    public enum Mode {
+        WRAP, CLASSIC, SPRINT, ISLANDS, GATES, MAZE;
+
+        public boolean wraps() { return this == WRAP || this == SPRINT; }
+        public boolean arcade() { return this != WRAP && this != CLASSIC; }
+        public boolean hasWalls() { return this == GATES || this == ISLANDS || this == MAZE; }
+
+        /** Shared by collisions, spawning and the actual map miniature in the selector. */
+        public boolean wall(int x, int y) {
+            switch (this) {
+                case ISLANDS:
+                    return (x >= 4 && x <= 6 || x >= 17 && x <= 19)
+                            && (y >= 4 && y <= 6 || y >= 17 && y <= 19);
+                case GATES:
+                    return (x == 6 || x == 17) && (y >= 3 && y <= 9 || y >= 14 && y <= 20)
+                            || (y == 6 || y == 17) && x >= 9 && x <= 14;
+                case MAZE:
+                    return (y == 3 && x <= 17) || (y == 20 && x >= 6)
+                            || (y == 8 && x >= 6) || (y == 15 && x <= 17)
+                            || (x == 3 && y >= 7 && y <= 11) || (x == 20 && y >= 12 && y <= 16);
+                default: return false;
+            }
+        }
+
+        public int obstacles() {
+            if (!hasWalls()) return 0;
+            int count = 0;
+            for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) if (wall(x, y)) count++;
+            return count;
+        }
+
+        public static Mode fromName(String value) {
+            try { return value == null ? WRAP : valueOf(value); }
+            catch (IllegalArgumentException ex) { return WRAP; }
+        }
+    }
+
+    /** A bonus grows the body once but pays three times the normal score. */
+    public static boolean validScore(Mode mode, int level, int foods, int score) {
+        if (level < 1 || level > 9 || foods < 0 || foods > 16381 || score < 0) return false;
+        int extra = score - foods * level * 10;
+        return extra == 0 || (mode.arcade() && extra > 0 && extra % (20 * level) == 0
+                && extra / (20 * level) <= foods / 4);
+    }
     public enum State { READY, RUNNING, PAUSED, GAME_OVER, WON }
-    public enum StepResult { NONE, MOVED, ATE, CRASHED, WON }
+    public enum StepResult { NONE, MOVED, ATE, BONUS, CRASHED, TIME_UP, WON }
 
     /** Immutable board coordinate. (0, 0) is the upper-left cell. */
     public static final class Cell {
@@ -79,6 +124,9 @@ public final class SnakeEngine {
     private int level;
     private int score;
     private int foodsEaten;
+    private Cell bonus;
+    private long elapsed, bonusUntil;
+    private int capacity;
 
     public SnakeEngine(int columns, int rows, Random random) {
         if (columns < 4 || rows < 4 || columns > 128 || rows > 128) {
@@ -95,6 +143,10 @@ public final class SnakeEngine {
     public void reset(Mode mode, int level) {
         if (mode == null) throw new NullPointerException("mode");
         if (level < 1 || level > 9) throw new IllegalArgumentException("Level must be 1..9.");
+        if (mode.arcade() && (columns != 24 || rows != 24)) throw new IllegalArgumentException("Arcade requires 24x24");
+        bonus = null;
+        elapsed = bonusUntil = 0;
+        capacity = columns * rows - mode.obstacles();
         this.mode = mode;
         this.level = level;
         state = State.READY;
@@ -139,14 +191,40 @@ public final class SnakeEngine {
     }
 
     /** Advance by exactly one cell, returning the event for audio and haptics. */
-    public StepResult step() {
+    public StepResult step() { return step(elapsed); }
+
+    /** Active milliseconds since the end of the first countdown, excluding pauses. */
+    public StepResult advanceTime(long playMillis) {
+        if (!mode.arcade() || state != State.RUNNING) return StepResult.NONE;
+        elapsed = Math.max(elapsed, playMillis);
+        if (bonus != null && elapsed >= bonusUntil) clearBonus();
+        if (mode == Mode.SPRINT && elapsed >= SPRINT_MS) {
+            elapsed = SPRINT_MS;
+            state = State.GAME_OVER;
+            turns.clear();
+            clearBonus();
+            return StepResult.TIME_UP;
+        }
+        return StepResult.NONE;
+    }
+
+    private void clearBonus() { bonus = null; bonusUntil = 0; }
+    public Cell getBonus() { return bonus; }
+    public int getBonuses() { return (score / (10 * level) - foodsEaten) / 2; }
+    public long bonusLeft() { return Math.max(0, bonusUntil - elapsed); }
+    public long sprintLeft() { return Math.max(0, SPRINT_MS - elapsed); }
+    public long activeMillis() { return elapsed; }
+    public boolean timeUp() { return mode == Mode.SPRINT && elapsed == SPRINT_MS; }
+
+    public StepResult step(long playMillis) {
+        if (advanceTime(playMillis) == StepResult.TIME_UP) return StepResult.TIME_UP;
         if (state != State.RUNNING) return StepResult.NONE;
         if (!turns.isEmpty()) direction = turns.removeFirst();
 
         Cell head = snake.get(0);
         int nextX = head.x + direction.dx;
         int nextY = head.y + direction.dy;
-        if (mode == Mode.WRAP) {
+        if (mode.wraps()) {
             nextX = (nextX + columns) % columns;
             nextY = (nextY + rows) % rows;
         } else if (!inBounds(nextX, nextY)) {
@@ -154,7 +232,9 @@ public final class SnakeEngine {
         }
 
         Cell next = new Cell(nextX, nextY);
-        boolean grows = next.equals(food);
+        if (mode.wall(nextX, nextY)) return crash();
+        boolean special = next.equals(bonus);
+        boolean grows = next.equals(food) || special;
         // The current tail vacates its cell on a non-growing move.
         int collisionLength = snake.size() - (grows ? 0 : 1);
         for (int i = 0; i < collisionLength; i++) {
@@ -166,18 +246,28 @@ public final class SnakeEngine {
         if (!grows) return StepResult.MOVED;
 
         foodsEaten++;
-        score += level * 10;
-        if (snake.size() == columns * rows) {
+        score += level * (special ? 30 : 10);
+        if (special) {
+            clearBonus();
+            return StepResult.BONUS;
+        }
+        if (snake.size() == capacity) {
             food = null;
             state = State.WON;
             turns.clear();
             return StepResult.WON;
         }
+        if (capacity - snake.size() <= 1) clearBonus();
         placeFood();
+        if (mode.arcade() && (foodsEaten - getBonuses()) % 3 == 0 && capacity - snake.size() > 1) {
+            bonus = randomFree(food);
+            bonusUntil = elapsed + BONUS_MS;
+        }
         return StepResult.ATE;
     }
 
     private StepResult crash() {
+        clearBonus();
         state = State.GAME_OVER;
         turns.clear();
         // Leave the last valid board visible for the game-over screen.
@@ -185,20 +275,18 @@ public final class SnakeEngine {
     }
 
     /** Uniformly choose an empty cell; never retry random occupied positions. */
-    private void placeFood() {
-        int free = columns * rows - snake.size();
-        if (free == 0) {
-            food = null;
-            return;
-        }
+    private void placeFood() { food = randomFree(bonus); }
+
+    private Cell randomFree(Cell excluded) {
+        int free = capacity - snake.size() - (excluded == null ? 0 : 1);
+        if (free <= 0) return null;
         boolean[] occupied = new boolean[columns * rows];
         for (Cell cell : snake) occupied[cell.y * columns + cell.x] = true;
+        if (excluded != null) occupied[excluded.y * columns + excluded.x] = true;
         int selected = random.nextInt(free);
         for (int index = 0; index < occupied.length; index++) {
-            if (!occupied[index] && selected-- == 0) {
-                food = new Cell(index % columns, index / columns);
-                return;
-            }
+            if (!occupied[index] && !mode.wall(index % columns, index / columns) && selected-- == 0)
+                return new Cell(index % columns, index / columns);
         }
         throw new IllegalStateException("No empty food cell.");
     }
@@ -230,7 +318,7 @@ public final class SnakeEngine {
      */
     public String serialize() {
         StringBuilder out = new StringBuilder(128 + snake.size() * 8);
-        out.append(SAVE_VERSION).append('|').append(columns).append('|').append(rows)
+        out.append(mode.arcade() ? "ARCADE1" : SAVE_VERSION).append('|').append(columns).append('|').append(rows)
                 .append('|').append(mode.name()).append('|').append(state.name())
                 .append('|').append(level).append('|').append(score).append('|').append(foodsEaten)
                 .append('|').append(direction.name()).append('|').append(food == null ? "-" : food)
@@ -239,6 +327,8 @@ public final class SnakeEngine {
             if (i > 0) out.append(';');
             out.append(snake.get(i));
         }
+        if (mode.arcade()) out.append('|').append(elapsed).append('|')
+                .append(bonus == null ? "-" : bonus).append('|').append(bonusUntil);
         return out.toString();
     }
 
@@ -252,9 +342,13 @@ public final class SnakeEngine {
         if (saved == null || saved.length() > 256 + columns * rows * 12) return false;
         try {
             String[] fields = saved.split("\\|", -1);
-            if (fields.length != 11 || !SAVE_VERSION.equals(fields[0])) return false;
+            boolean arcade = "ARCADE1".equals(fields[0]);
+            if (arcade ? fields.length != 14 || columns != 24 || rows != 24
+                    : fields.length != 11 || !SAVE_VERSION.equals(fields[0])) return false;
             if (number(fields[1]) != columns || number(fields[2]) != rows) return false;
             Mode savedMode = Mode.valueOf(fields[3]);
+            if (savedMode.arcade() != arcade) return false;
+            int savedCapacity = columns * rows - savedMode.obstacles();
             State savedState = State.valueOf(fields[4]);
             int savedLevel = number(fields[5]);
             int savedScore = number(fields[6]);
@@ -263,15 +357,15 @@ public final class SnakeEngine {
             if (savedLevel < 1 || savedLevel > 9) return false;
 
             String[] cells = fields[10].split(";", -1);
-            if (cells.length < INITIAL_LENGTH || cells.length > columns * rows) return false;
-            if (savedFoods != cells.length - INITIAL_LENGTH || savedScore != savedFoods * savedLevel * 10) {
+            if (cells.length < INITIAL_LENGTH || cells.length > savedCapacity) return false;
+            if (savedFoods != cells.length - INITIAL_LENGTH || !validScore(savedMode, savedLevel, savedFoods, savedScore)) {
                 return false;
             }
             List<Cell> restored = new ArrayList<Cell>(cells.length);
             Set<Cell> occupied = new HashSet<Cell>();
             for (String encoded : cells) {
                 Cell cell = parseCell(encoded);
-                if (!occupied.add(cell)) return false;
+                if (savedMode.wall(cell.x, cell.y) || !occupied.add(cell)) return false;
                 if (!restored.isEmpty() && !adjacent(restored.get(restored.size() - 1), cell, savedMode)) {
                     return false;
                 }
@@ -279,10 +373,10 @@ public final class SnakeEngine {
             }
 
             Cell savedFood = "-".equals(fields[9]) ? null : parseCell(fields[9]);
-            boolean boardFull = restored.size() == columns * rows;
+            boolean boardFull = restored.size() == savedCapacity;
             if ((savedState == State.WON) != boardFull) return false;
             if (boardFull ? savedFood != null : savedFood == null) return false;
-            if (savedFood != null && occupied.contains(savedFood)) return false;
+            if (savedFood != null && (occupied.contains(savedFood) || savedMode.wall(savedFood.x, savedFood.y))) return false;
             if (savedState == State.READY && savedFoods != 0) return false;
             // After a fatal turn the body still shows its last valid position,
             // so its head can legitimately face a different direction.
@@ -290,8 +384,24 @@ public final class SnakeEngine {
                 return false;
             }
 
+            long active = arcade ? Long.parseLong(fields[11]) : 0;
+            long deadline = arcade ? Long.parseLong(fields[13]) : 0;
+            Cell extra = arcade && !"-".equals(fields[12]) ? parseCell(fields[12]) : null;
+            if (active < 0 || active > Long.MAX_VALUE - BONUS_MS || deadline < 0
+                    || savedState == State.READY && active != 0) return false;
+            if (savedMode == Mode.SPRINT && (active > SPRINT_MS
+                    || active == SPRINT_MS && savedState != State.GAME_OVER)) return false;
+            if (extra == null ? deadline != 0 : deadline <= active || deadline - active > BONUS_MS
+                    || savedFoods - (savedScore / (savedLevel * 10) - savedFoods) / 2 < 3
+                    || occupied.contains(extra) || extra.equals(savedFood) || savedMode.wall(extra.x, extra.y)
+                    || savedState == State.GAME_OVER || savedState == State.WON) return false;
+
             // Commit only after every field and geometric invariant is valid.
             mode = savedMode;
+            bonus = extra;
+            capacity = savedCapacity;
+            elapsed = active;
+            bonusUntil = deadline;
             state = savedState == State.RUNNING ? State.PAUSED : savedState;
             level = savedLevel;
             score = savedScore;
@@ -331,7 +441,7 @@ public final class SnakeEngine {
     private boolean adjacent(Cell a, Cell b, Mode checkedMode) {
         int dx = Math.abs(a.x - b.x);
         int dy = Math.abs(a.y - b.y);
-        if (checkedMode == Mode.WRAP) {
+        if (checkedMode.wraps()) {
             dx = Math.min(dx, columns - dx);
             dy = Math.min(dy, rows - dy);
         }
@@ -342,7 +452,7 @@ public final class SnakeEngine {
         Cell neck = body.get(1);
         int x = neck.x + facing.dx;
         int y = neck.y + facing.dy;
-        if (checkedMode == Mode.WRAP) {
+        if (checkedMode.wraps()) {
             x = (x + columns) % columns;
             y = (y + rows) % rows;
         }

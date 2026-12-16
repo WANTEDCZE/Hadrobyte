@@ -46,7 +46,7 @@ public final class GameHistory {
                      int priorBest, boolean won, boolean responsiveTurns, boolean durationKnown) {
             if (sessionId <= 0 || finishedAtMillis < 0 || mode == null
                     || level < 1 || level > 9 || foods < 0 || foods > MAX_LENGTH - 3
-                    || length != foods + 3 || score != foods * level * 10
+                    || length != foods + 3 || !SnakeEngine.validScore(mode, level, foods, score)
                     || activeDurationMillis < 0 || priorBest < 0) {
                 throw new IllegalArgumentException("Invalid completed game.");
             }
@@ -64,6 +64,8 @@ public final class GameHistory {
             this.durationKnown = durationKnown;
         }
 
+        public int bonuses() { return (score / (level * 10) - foods) / 2; }
+        public boolean timedOut() { return mode == SnakeEngine.Mode.SPRINT && activeDurationMillis >= SnakeEngine.SPRINT_MS; }
         public boolean isNewRecord() { return score > priorBest; }
     }
 

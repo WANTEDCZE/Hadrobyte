@@ -246,7 +246,7 @@ public final class SmokeInstrumentation extends Instrumentation {
 
         MainActivity exiting = activity;
         SoundEffects previousAudio = onUi(this::sounds);
-        openMenuItem(7, "Ukončit");
+        openMenuItem(9, "Ukončit");
         await("Exit to destroy the game screen", exiting::isDestroyed);
         // Check before relaunch, since FLAG_ACTIVITY_CLEAR_TASK could mask a stale card.
         await("Exit to remove Hadrobyte from Recents", () -> manager.getAppTasks().isEmpty());
@@ -351,7 +351,81 @@ public final class SmokeInstrumentation extends Instrumentation {
         resultAndHistoryChecks();
         menuRouteChecks();
         legacySessionChecks();
+        arcadeChecks();
     }
+
+    private void arcadeChecks() throws Exception {
+        String paused = onUi(() -> game().serialize());
+        openMenuItem(1, "New game & maps");
+        for (int id : new int[]{R.id.map_sprint,R.id.map_islands,R.id.map_gates,R.id.map_maze}) {
+            tapDialog(id);
+            ui(() -> check(dialogView(id).isSelected(), "Mode selection did not change"));
+        }
+        closeNegativeDialog();
+        ui(() -> check(game().serialize().equals(paused),"Cancelling the picker lost the saved game"));
+        pass("map picker selects each arcade map and cancel preserves the paused game");
+        ui(() -> {
+            check(activity.findViewById(R.id.choose_game).performClick(), "Header shortcut failed");
+        });
+        tapDialog(R.id.map_sprint);
+        ui(() -> dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+        await("replace confirmation", () -> dialog()!=null && dialogText().contains("replaces your current game"));
+        ui(() -> dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+        await("Sprint started", () -> dialog()==null && game().getMode()==SnakeEngine.Mode.SPRINT && countdown()==0 && stats().isRunning());
+        ui(() -> {
+            click(R.id.action_button);
+            check(game().sprintLeft()>0 && game().sprintLeft()<60000,"Sprint clock is not active");
+        });
+        String sprint = onUi(() -> game().serialize());
+        restartActivity();
+        ui(() -> check(game().serialize().equals(sprint) && !stats().isRunning(),"Sprint advanced while paused"));
+        pass("header starts Sprint after confirmation and preserves the exact paused timer on relaunch");
+
+        ui(() -> {
+            prepareFreshGame(SnakeEngine.Mode.SPRINT,3);
+            String timed="ARCADE1|24|24|SPRINT|PAUSED|3|90|3|RIGHT|17,12|12,12;11,12;10,12;9,12;8,12;7,12|59000|13,12|65000";
+            check(game().restore(timed),"Timed fixture invalid");
+            stats().start(0);
+            stats().pause(59000);
+            invoke("saveSession");
+            click(R.id.action_button);
+        });
+        await("Sprint time up", () -> dialogView(R.id.result_score)!=null);
+        ui(() -> {
+            GameHistory.Entry timed=history().entries().get(0);
+            check(timed.timedOut() && timed.activeDurationMillis==60000,"Sprint did not end at 60 seconds");
+            check(timed.score==180 && timed.bonuses()==1,"Diamond points are incorrect");
+            check(preferences().getInt("best_SPRINT_3",0)==180,"Sprint high score not stored");
+            check(preferences().getInt("best_CLASSIC_4",0)==80,"Sprint overwrote original score");
+            check(dialogText().contains("Diamond hunter"),"Diamond award not displayed");
+        });
+        closeNegativeDialog();
+        pass("live Sprint collects a triple-score diamond, times out and awards a badge without touching classic records");
+        openMenuItem(5, "Stats & achievements");
+        await("badges", () -> dialogView(R.id.badge_summary)!=null);
+        ui(() -> {
+            check(dialogText().contains("To the last second"), "Sprint badge missing");
+            check(dialogView(R.id.total_play_time)!=null,"Play time is missing");
+        });
+        closePositiveDialog();
+        openMenuItem(6, "Backup & restore");
+        await("file actions", () -> dialogView(R.id.backup_save)!=null && dialogView(R.id.backup_read)!=null);
+        closeNegativeDialog();
+        pass("statistics, achievement progress and backup actions reachable via menu");
+        ui(() -> click(R.id.settings_button));
+        tapDialog(R.id.snake_style);
+        tapDialog(R.id.board_style);
+        closePositiveDialog();
+        restartActivity();
+        ui(() -> {
+            check(field("skin",Integer.class)==1 && field("pattern",Integer.class)==1,"Custom look did not persist");
+            check(history().entries().get(0).bonuses()==1,"Bonus lost after relaunch");
+            check(field("arcadeStats",cz.belohoubek.hadrobyte.game.ArcadeStats.class).sprints()==1,"Sprint counted twice or lost");
+        });
+        pass("board and snake skins, bonus history and cumulative stats survive relaunch");
+    }
+
+
 
     /** New preferences must reach the actual views, survive reopening, and leave the game untouched. */
     private void settingsAndThemeChecks() throws Exception {
@@ -730,17 +804,17 @@ public final class SmokeInstrumentation extends Instrumentation {
                 "Classic speed 5 filter did not show the expected finished game"));
         for (int i = 0; i < 5; i++) tapDialog(R.id.history_speed_filter); // 5 -> all.
         ui(() -> check(historyCardCount() == 2, "All-speed Classic filter did not retain both games"));
-        tapDialog(R.id.history_mode_filter); // CLASSIC -> all.
+        for (int i=0;i<5;i++) tapDialog(R.id.history_mode_filter); // CLASSIC through arcade back to all.
         ui(() -> check(historyCardCount() == 3, "Clearing both filters did not restore all recent games"));
         closePositiveDialog();
         pass("history mode/speed filters render the expected cards and a distinct empty state, then restore all results");
     }
 
     private void menuRouteChecks() throws Exception {
-        openMenuItem(5, "How to play");
+        openMenuItem(7, "How to play");
         await("help route", () -> dialog() != null && dialogText().contains("Eat food and grow your snake"));
         closePositiveDialog();
-        openMenuItem(6, "About & licenses");
+        openMenuItem(8, "About & licenses");
         String version = getTargetContext().getPackageManager()
                 .getPackageInfo(getTargetContext().getPackageName(), 0).versionName;
         await("about route", () -> dialog() != null && dialogText().contains("HADROBYTE " + version)
@@ -750,11 +824,11 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("complete menu", () -> dialog() != null && dialog().getListView() != null);
         ui(() -> {
             ListView list = dialog().getListView();
-            check(list.getAdapter().getCount() == 8, "Menu item count is incorrect");
+            check(list.getAdapter().getCount() == 10, "Menu item count is incorrect");
             check("Game history".equals(String.valueOf(list.getAdapter().getItem(4)))
-                            && "How to play".equals(String.valueOf(list.getAdapter().getItem(5)))
-                            && "About & licenses".equals(String.valueOf(list.getAdapter().getItem(6)))
-                            && "Exit".equals(String.valueOf(list.getAdapter().getItem(7))),
+                            && "How to play".equals(String.valueOf(list.getAdapter().getItem(7)))
+                            && "About & licenses".equals(String.valueOf(list.getAdapter().getItem(8)))
+                            && "Exit".equals(String.valueOf(list.getAdapter().getItem(9))),
                     "History insertion displaced a menu route incorrectly");
         });
         closeNegativeDialog();
@@ -1275,6 +1349,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(preferences.edit().clear().putString("language", "cs").putString("mode", "WRAP")
                     .putInt("level", 3).putBoolean("sound", true).putBoolean("haptics", true).commit(),
                     "Could not persist final defaults");
+            setField("skin",0); setField("pattern",0);
+            setField("arcadeStats",new cz.belohoubek.hadrobyte.game.ArcadeStats());
             setField("czech", true);
             setField("sound", true);
             setField("haptics", true);

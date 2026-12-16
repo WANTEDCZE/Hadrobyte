@@ -1,4 +1,4 @@
-# Hadrobyte 1.2.2
+# Hadrobyte 1.3.0 – Arcade Update
 
 <img src="../branding/hadrobyte-icon-512.png" width="144" height="144" alt="Hadrobyte: a green pixel snake with golden food">
 
@@ -7,11 +7,19 @@
 
 Hadrobyte brings classic Snake to Android with a green pixel display, retro sounds and touch controls. Collect food, grow your snake and beat your own high score. Play at your own pace with open edges, or turn on solid walls for an extra challenge.
 
-## Screenshots
+## Arcade Update
 
-<img src="screenshots/hadrobyte-portrait.png" width="180" alt="Green LCD"> <img src="screenshots/hadrobyte-amber.png" width="180" alt="Amber display"> <img src="screenshots/hadrobyte-dark.png" width="180" alt="Dark theme"> <img src="screenshots/hadrobyte-ice.png" width="180" alt="Ice blue theme">
+Tap **HADROBYTE** above the board or choose **Menu → New game & maps**. Select a layout and starting speed. You can browse the maps without losing your current game.
 
-[Game result](screenshots/hadrobyte-result.png) · [History and score chart](screenshots/hadrobyte-history.png)
+<img src="screenshots/hadrobyte-maps.png" width="181" alt="Game picker"> <img src="screenshots/hadrobyte-islands.png" width="181" alt="Islands"> <img src="screenshots/hadrobyte-maze.png" width="181" alt="Maze"> <img src="screenshots/hadrobyte-sprint.png" width="181" alt="Sprint">
+
+**Sprint** gives you 60 seconds with open edges. Your run ends early if you hit your own body. **Islands**, **Gates** and **Maze** each have different obstacles and solid edges. In these four modes, every three regular bites spawn a diamond worth triple points. Pick it up within eight seconds. Pauses and countdowns freeze both timers.
+
+Open **Menu → Stats & achievements** to track eight goals, time played and diamonds collected. Achievements unlock at the end of each run. Total play time includes the current session and time spent in abandoned runs since version 1.3.0. Average duration uses completed games with known durations only.
+
+**Menu → Backup & restore** lets you transfer settings and high scores. Confirming a restore replaces all settings and records, including any higher scores. Saved games, achievements and history are excluded.
+
+[Game result](screenshots/hadrobyte-result.png) · [History](screenshots/hadrobyte-history.png) · [Statistics](screenshots/hadrobyte-stats.png)
 
 ## Pause and exit
 
@@ -19,17 +27,18 @@ Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit*
 
 ## Features
 
-- Two game modes: open edges and solid walls.
+- Six game modes, including the original open edges and solid walls.
 - Nine starting speeds, with gradual acceleration as you eat.
-- Eighteen local high scores, tracked separately for each mode and starting speed.
+- 54 local high scores, tracked separately for each mode and starting speed.
 - Direction buttons, continuous swipe controls and keyboard support.
 - Three swipe sensitivity levels, three button sizes, left/center/right control placement and a raised-controls option.
 - An isolated control preview to try gestures without affecting your saved game.
+- Three snake styles and three board patterns with a live preview.
 - Four themes: green LCD, amber, dark high-contrast and ice blue.
 - Speaker mute/unmute icon, direct settings and high-score shortcuts, and a redesigned score/speed display.
 - Optional full screen, LCD grid and swipe-only mode without the direction pad.
 - Optional responsive turns for quicker changes of direction.
-- Eight retro sound effects, a separate turn-sound toggle, adjustable volume and optional haptic feedback.
+- Nine retro sound effects, a separate turn-sound toggle, adjustable volume and optional haptic feedback.
 - A result screen with score, food, snake length, active play time and one-tap replay.
 - Your latest 20 results, score chart, mode/speed filters and lifetime statistics.
 - Saved games, a resume countdown and automatic pause when you leave the app.
@@ -92,6 +101,6 @@ Development documentation: [architecture](ARCHITECTURE.md), [testing](TESTING.md
 
 Hadrobyte is available under the [MIT license](../LICENSE). Dependency licenses and asset credits are listed in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
-Game progress, result history and settings stay on the device. Read the [privacy policy](../PRIVACY.md) for details.
+Data is stored locally. You choose where to save exported settings and scores. Read the [privacy policy](../PRIVACY.md) for details.
 
 Copyright © 2026 Martin Bělohoubek.

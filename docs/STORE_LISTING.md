@@ -16,17 +16,17 @@ Hadrobyte vrací klasického hada na telefon. Sbírej sousta, vyhýbej se vlastn
 
 Přizpůsob si hru své ruce. Používej směrová tlačítka nebo tahy prstem, nastav citlivost a velikost ovladače a přesuň jej vlevo, vpravo či výš. Ovládání si vyzkoušej přímo v nastavení. Na výběr máš zelený LCD motiv, jantarový displej, tmavý kontrastní vzhled a ledově modrý motiv.
 
-- Dva herní režimy a devět počátečních rychlostí.
-- Postupné zrychlování a 18 místních rekordů.
+- Šest herních režimů a devět počátečních rychlostí.
+- Postupné zrychlování a 54 místních rekordů.
 - Nastavitelná tlačítka i souvislá dotyková gesta.
-- Osm retro zvuků, vlastní hlasitost a volitelná hmatová odezva.
+- Devět retro zvuků, vlastní hlasitost a volitelná hmatová odezva.
 - Výsledek se skóre, sousty, délkou hada a aktivním časem hry.
 - Rychlé opakování se stejnými pravidly.
 - Historie posledních 20 her s filtrováním a souhrnnými statistikami.
 - Uložená rozehraná partie a automatická pauza při opuštění hry.
 - Čeština i angličtina a hraní na výšku i na šířku.
 
-Hadrobyte funguje offline, bez reklam a uživatelského účtu. Herní údaje zůstávají v telefonu. Podporuje Android 11 a novější.
+Hadrobyte funguje offline, bez reklam a uživatelského účtu. Nastavení a rekordy můžeš přenést pomocí souboru. Podporuje Android 11 a novější.
 
 Autor: Martin Bělohoubek. Vyvinuto s pomocí AI při programování a tvorbě grafiky. Otevřený zdrojový kód pod licencí MIT.
 
@@ -46,24 +46,24 @@ Hadrobyte brings classic Snake to your phone. Collect food, avoid your own body 
 
 Make the controls fit your hand. Use direction buttons or continuous swipes, adjust sensitivity and button size, and move the controls left, right or higher. Try them directly in settings. Choose a green LCD, amber, dark contrast or ice-blue theme.
 
-- Two game modes and nine starting speeds.
-- Gradual acceleration and 18 local high scores.
+- Six game modes and nine starting speeds.
+- Gradual acceleration and 54 local high scores.
 - Adjustable direction buttons and continuous swipe controls.
-- Eight retro sounds, adjustable volume and optional haptic feedback.
+- Nine retro sounds, adjustable volume and optional haptic feedback.
 - A result screen with score, food, snake length and active play time.
 - One-tap replay with the same rules.
 - Your latest 20 results, filters and aggregate statistics.
 - Saved games and automatic pause when you leave the app.
 - Czech and English, with portrait and landscape layouts.
 
-Hadrobyte works offline without ads or an account. Game data stays on your phone. Supports Android 11 and later.
+Hadrobyte works offline without ads or an account. Transfer settings and high scores using a backup file. Supports Android 11 and later.
 
 Created by Martin Bělohoubek with AI assistance for programming and artwork. Open source under the MIT license.
 
-## Novinky verze 1.2.2
+## Novinky verze 1.3.0
 
-Po volbě Nabídka → Ukončit už hra nezůstává v přehledu posledních aplikací. Tlačítko Domů ji dál pozastaví. Rozehranou partii můžeš v obou případech dohrát později.
+Vyzkoušej minutový Sprint a tři nové mapy s překážkami. Sbírej diamanty, získej osm úspěchů a sleduj statistiky. Vybírej ze tří vzhledů hada a tří vzorů plochy. Nastavení a rekordy si můžeš zálohovat.
 
-## What's new in 1.2.2
+## What's new in 1.3.0
 
-Menu → Exit now removes the game from Recents. Home still pauses the game and keeps its card available. Your progress is saved either way.
+Play a 60-second Sprint and three new obstacle maps. Collect diamonds, unlock eight achievements and track your stats. Try three snake styles and board patterns. Back up your settings and high scores.

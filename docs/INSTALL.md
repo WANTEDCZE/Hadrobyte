@@ -15,7 +15,14 @@ Novější oficiální APK instaluj přes stávající aplikaci. Aktualizace pou
 
 Verze 1.2.0 zachová data z Hadrobyte 1.1.0. Nová historie se začne plnit dokončenými partiemi po aktualizaci. U hry rozehrané ve starší verzi nebude uveden úplný čas, protože jej tehdy aplikace neměřila.
 
-Verzi 1.2.2 můžeš nainstalovat přímo přes oficiální vydání 1.2.0 nebo 1.2.1. Formát uložených dat zůstává stejný.
+Verze 1.3.0 načte i pozice z původních režimů, jejich 18 rekordů a historii verze 1.2.2. Nové režimy mají vlastní rekordy.
+
+## Přenos rekordů na jiný telefon
+
+1. Na původním telefonu otevři **Nabídka → Záloha a obnova → Uložit zálohu**. Vyber umístění a ulož soubor.
+2. Na druhém telefonu se stejnou verzí vyber **Nabídka → Záloha a obnova → Obnovit ze souboru**.
+3. Vyber zálohu a zkontroluj počet neprázdných rekordů. Obnova po potvrzení nahradí všech 54 rekordů i nastavení. Nejdřív si můžeš uložit místní kopii.
+4. Historie, úspěchy, statistiky ani rozehraná partie se nepřenášejí. Poškozenou nebo neúplnou zálohu hra odmítne.
 
 Hadrobyte a původní Snake Retro jsou samostatné aplikace a mohou být nainstalované současně. Rekordy a rozehraná hra zůstávají v původní aplikaci; automatický přenos do Hadrobyte není k dispozici.
 
