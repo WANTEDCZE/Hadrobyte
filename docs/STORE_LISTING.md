@@ -60,10 +60,10 @@ Hadrobyte works offline without ads or an account. Transfer settings and high sc
 
 Created by Martin Bělohoubek with AI assistance for programming and artwork. Open source under the MIT license.
 
-## Novinky verze 1.3.0
+## Novinky verze 1.3.1
 
-Vyzkoušej minutový Sprint a tři nové mapy s překážkami. Sbírej diamanty, získej osm úspěchů a sleduj statistiky. Vybírej ze tří vzhledů hada a tří vzorů plochy. Nastavení a rekordy si můžeš zálohovat.
+V režimu celé obrazovky máš víc místa pro hru. Hrací plocha při startu drží stejnou velikost. Po dohrání vidíš skóre, statistiky a tlačítka na jedné obrazovce. Mezi získanými úspěchy přepínáš klepnutím na hvězdičku.
 
-## What's new in 1.3.0
+## What's new in 1.3.1
 
-Play a 60-second Sprint and three new obstacle maps. Collect diamonds, unlock eight achievements and track your stats. Try three snake styles and board patterns. Back up your settings and high scores.
+Full screen gives you more room to play and keeps the board steady when a round starts. View your score, stats and actions without scrolling. Tap the star row to cycle through new achievements.

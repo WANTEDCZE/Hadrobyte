@@ -15,7 +15,7 @@ Novější oficiální APK instaluj přes stávající aplikaci. Aktualizace pou
 
 Verze 1.2.0 zachová data z Hadrobyte 1.1.0. Nová historie se začne plnit dokončenými partiemi po aktualizaci. U hry rozehrané ve starší verzi nebude uveden úplný čas, protože jej tehdy aplikace neměřila.
 
-Verze 1.3.0 načte i pozice z původních režimů, jejich 18 rekordů a historii verze 1.2.2. Nové režimy mají vlastní rekordy.
+Verzi 1.3.1 lze nainstalovat přímo přes oficiální 1.3.0. Načte i pozice z původních režimů, jejich 18 rekordů a historii verze 1.2.2. Nové režimy mají vlastní rekordy.
 
 ## Přenos rekordů na jiný telefon
 

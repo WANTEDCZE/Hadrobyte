@@ -63,6 +63,13 @@ Debug podpis se liší od distribučního. Pro debug testy použít prostředí 
 
 Při instrumentaci se také otevře výběr map, ověří se jeho zrušení, skutečný start Sprintu, zastavení hodin při pauze a obnova hry. Připravená pozice s 59 odehranými sekundami prochází přes sebrání diamantu k vypršení limitu s kontrolou výsledku, úspěchu a oddělených rekordů.
 
+## Celá obrazovka a výsledky
+
+1. V Labyrintu porovnat šířku plochy s vypnutou a zapnutou volbou Celá obrazovka. Se zapnutou volbou zkontrolovat stejné rozměry při odpočtu, za hry, v pauze a po obnovení. Dočasným vysunutím systémových lišt se nesmí změnit poloha ovládání.
+2. Vyzkoušet tlačítka i tahy prstem v obou orientacích. Na telefonu s výřezem zkontrolovat, že nezakrývá důležité prvky.
+3. Po dohrání musí být najednou vidět skóre, čtyři statistiky, zavření, opakování, historie, rekordy a mapy. Při více úspěších ověřit postupné zobrazení všech názvů a stabilní umístění tlačítek.
+4. Otočit telefon při otevřených výsledcích. Zkontrolovat všechna tlačítka i návrat k výběru map. Výsledek se v historii nesmí duplikovat.
+
 ## Ukončení a návrat do hry
 
 1. Během partie stisknout **Domů**. Ověřit přítomnost karty Hadrobyte v přehledu posledních aplikací a návrat k pozastavené hře.

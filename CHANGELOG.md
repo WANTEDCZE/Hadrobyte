@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 – Fullscreen & Results Fix · 2026-12-16
+
+- Při startu a pokračování hry v režimu celé obrazovky zůstávají rozměry hrací plochy stabilní. Dočasné zobrazení systémových lišt už nemění rozložení hry.
+- Výsledek partie se vejde na jednu obrazovku. Na šířku jsou skóre a statistiky vedle sebe.
+- Hrát znovu, Historie, Rekordy a Mapy jsou dostupné bez posouvání. Mezi novými úspěchy lze přepínat klepnutím na řádek s hvězdičkou.
+
 ## 1.3.0 – Arcade Update · 2026-12-16
 
 - Nový výběr her s náhledy map, rychlostí a rekordem.

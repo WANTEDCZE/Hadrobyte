@@ -1,36 +1,36 @@
-# Ověření Hadrobyte 1.3.0
+# Ověření Hadrobyte 1.3.1
 
 16. 12. 2026 · podepsané APK · emulátor AOSP s Androidem 11 (API 30) · 720 × 1280 px
 
-## Aktualizace z verze 1.2.2
+## Celá obrazovka
 
-Na emulátoru proběhla instalace přes vydané APK verze 1.2.2 bez odinstalování. Po spuštění zůstalo zachováno všech 38 sledovaných hodnot, včetně pozastavené partie, jejího času, 18 původních rekordů, tří výsledků v historii a nastavení. Nové režimy používají samostatné rekordy.
+Na stejném emulátoru, se stejnou uloženou pozicí v Labyrintu a se standardní velikostí ovladače byly změřeny rozměry panelu hry včetně rámečku a skóre. Jde o rozměry nativního prvku `game_board`. Samotná mřížka má ve všech případech 24 × 24 polí.
+
+| Režim | Rozměry panelu |
+| --- | ---: |
+| 1.3.1 v běžném režimu | 417 × 488 px |
+| 1.3.0 na celou obrazovku | 540 × 632 px |
+| 1.3.1 na celou obrazovku | 577 × 675 px |
+
+Kontrola Labyrintu porovnává šířku panelu před startem, při odpočtu, za hry, po opětovném spuštění i po otočení telefonu zpět na výšku. Ověřuje také původní pozici v pauze a dostupnost ovládání.
 
 ## Výsledky
 
+Testy ověřují dostupnost skóre, statistik a všech akcí bez posouvání po běžné partii i po vypršení Sprintu. Samostatný scénář ověřuje přepínání osmi ukázkových úspěchů, otočení telefonu s otevřenými výsledky a přechod do výběru map. Ukázkové snímky v dokumentaci používají připravené pozice na emulátoru.
+
+## Sestavení a aktualizace
+
 | Kontrola | Výsledek |
 | --- | --- |
-| [Herní pravidla, historie, palety a režimy Arcade](jvm-1.3.0.txt) | Prošlo 85 231 kontrol na JVM. |
-| [Ovládání a chování aplikace na Androidu](android-1.3.0.txt) | Prošlo 40 scénářů se 4 577 kontrolami. |
-| Sestavení | Gradle 8.11.1 a JDK 17 úspěšně sestavily aplikaci i instrumentační testy. |
-| Android Lint | Bez chyb a upozornění v úloze `lintDebug`. |
-| Podpis a zarovnání | `apksigner verify` i `zipalign -c 4` prošly. Certifikát je shodný s vydáním 1.2.2. |
+| [Instrumentační testy Androidu](android-1.3.1.txt) | Prošlo 42 scénářů a 5 531 kontrol. |
+| [Herní logika, historie, palety a režimy Arcade](jvm-1.3.1.txt) | Prošlo 85 231 kontrol na JVM. |
+| Aktualizace z verze 1.3.0 | Po instalaci přes předchozí APK zůstalo všech 16 testovaných hodnot včetně nastavení, rekordů a rozehraného Labyrintu. |
+| Gradle a Android Lint | Sestavení pomocí Gradle 8.11.1 a JDK 17 prošlo. Lint nenašel žádné chyby ani upozornění. |
+| Identita | Balíček `cz.belohoubek.hadrobyte`, verze 1.3.1, kód verze 7, minimum API 30, cílové API 36. |
+| Podpis APK | Stejný certifikát jako u 1.3.0. Kontroly `apksigner verify` a `zipalign -c 4` prošly. |
 
-Testy zahrnují průchodnost map, 3 000 startovních pozic, nárazy do překážek, přesný limit Sprintu, pauzu, vypršení bonusu a trojnásobné skóre. Ověřují také původní režimy, zachování úspěchů po zaplnění historie a odmítnutí poškozených i příliš velkých záloh.
+SHA-256 distribučního APK `92c43c166e296c183768525407a231731c5fe904c2dbb8a7517a9874f8ebc21a`.
 
-Na Androidu testy ověřují výběr map, návrat do původní partie, obnovení časovače po novém spuštění, získání úspěchu, vzhled hry i rozdíl mezi volbami Domů a Ukončit. Některé scénáře začínají z připravených herních pozic. Snímky obrazovky pocházejí z emulátoru s ukázkovými daty.
+Ověření proběhlo na emulátoru. Fyzický telefon, Android 16 ani vzdálený běh GitHub Actions nebyly součástí tohoto testu.
 
-## Záloha přes systémový výběr souboru
-
-Na emulátoru proběhl export do složky Stažené soubory. Po kontrole SHA-256 a formátu souboru následoval import do čistého profilu. Před potvrzením zůstaly původní hodnoty beze změny. Po potvrzení se všech 18 nastavení a 54 polí rekordů shodovalo s obsahem souboru, včetně obou nenulových rekordů. Historie a statistiky z exportované partie se do čistého profilu nepřenesly.
-
-## Identita vydání
-
-- Balíček `cz.belohoubek.hadrobyte`, verze `1.3.0`, kód verze `6`, minimum API 30, cílové API 36.
-- Distribuční sestavení nevyžaduje oprávnění a má vypnuté ladění.
-- SHA-256 certifikátu `3e6f324cc47ffb7f556b5d2cce1afdb15ce6425bebb63c53a9974289d7cd33cf`.
-- SHA-256 distribučního APK `4454db148a088a06a586377868b23fa920eefa5e3e0570f1cdeee33ad00e3388`.
-
-Toto ověření nezahrnuje fyzický telefon, Android 16 ani vzdálený běh GitHub Actions.
-
-[Postup testování](TESTING.md) · [Ověření verze 1.2.2](VERIFICATION-1.2.2.md)
+[Postup testování](TESTING.md) · [Ověření verze 1.3.0](VERIFICATION-1.3.0.md)

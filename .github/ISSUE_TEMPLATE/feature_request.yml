@@ -1,0 +1,23 @@
+name: Návrh / Feature request
+description: Navrhni konkrétní vylepšení hry. Czech and English are welcome.
+title: '[Feature] '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Co chceš ve hře dělat? / What would you like to do?
+      description: Popiš situaci nebo potřebu hráče.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Návrh řešení / Suggested change
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Varianty a příklady / Alternatives and examples
+      description: Volitelné. Připoj vlastní nákres nebo stručný příklad.

@@ -3,11 +3,19 @@
 <img src="branding/hadrobyte-icon-512.png" width="144" height="144" alt="Ikona Hadrobyte: zelený pixelový had se zlatým soustem">
 
 **Retro had pro Android 11 a novější. Offline, bez reklam a bez účtu.**  
-Verze **1.3.0 – Arcade Update**
+Verze **1.3.1 – Fullscreen & Results Fix**
 
 Sbírej sousta, prodlužuj hada a překonej svůj rekord. Hadrobyte spojuje zelený pixelový displej s dotykovým ovládáním, retro zvuky a možností pokračovat v rozehrané hře.
 
 **Autor: Martin Bělohoubek** · [English](docs/README.en.md) · [Instalace](docs/INSTALL.md) · [Novinky](CHANGELOG.md)
+
+## Celá obrazovka a výsledky
+
+V nastavení zapni **Celou obrazovku**. Zmizí spodní nápověda a hrací plocha využije uvolněné místo. Při startu a pokračování hry zůstane stejně velká.
+
+Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání. Když získáš několik úspěchů najednou, klepnutím na řádek s hvězdičkou zobrazíš další.
+
+[Labyrint na celou obrazovku](docs/screenshots/hadrobyte-fullscreen.png) · [Výsledky na výšku](docs/screenshots/hadrobyte-result.png) · [Výsledky na šířku](docs/screenshots/hadrobyte-result-wide.png)
 
 ## Arcade Update
 

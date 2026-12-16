@@ -25,6 +25,9 @@
     <item name="turn_sound_switch" type="id" />
     <item name="mode_button" type="id" />
     <item name="result_score" type="id" />
+    <item name="result_close" type="id" />
+    <item name="result_panel" type="id" />
+    <item name="result_awards" type="id" />
     <item name="result_play_again" type="id" />
     <item name="result_history" type="id" />
     <item name="history_total" type="id" />

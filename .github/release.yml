@@ -1,0 +1,8 @@
+changelog:
+  categories:
+    - title: Novinky / Features
+      labels: [enhancement]
+    - title: Opravy / Fixes
+      labels: [bug]
+    - title: Další změny / Other changes
+      labels: ['*']

@@ -1,6 +1,6 @@
 # Vydávání Hadrobyte na GitHubu
 
-`applicationId`: `cz.belohoubek.hadrobyte` · verze 1.3.0 · `versionCode 6` · Android 11+. Pro aktualizace používejte stejný distribuční certifikát a vyšší `versionCode`. Soukromý klíč nesmí být součástí repozitáře.
+`applicationId`: `cz.belohoubek.hadrobyte` · verze 1.3.1 · `versionCode 7` · Android 11+. Pro aktualizace používejte stejný distribuční certifikát a vyšší `versionCode`. Soukromý klíč nesmí být součástí repozitáře.
 
 ## Automatické vydání
 
@@ -31,13 +31,13 @@ Vložte ji do příslušného tajemství v prostředí `github-release` a poté 
 ### Každé další vydání
 
 1. Zkontrolujte `versionName` a vyšší `versionCode` v `app/build.gradle` a aktualizujte `docs/RELEASE_NOTES.md`.
-2. Po nahrání kódu zkontrolujte **Actions → Android CI**. Poté otevřete **Actions → Hadrobyte Release → Run workflow**, vyberte výchozí větev a spusťte workflow. Alternativně vytvořte odpovídající tag přes Git: `git tag v1.3.0` a `git push origin v1.3.0`.
+2. Po nahrání kódu zkontrolujte **Actions → Android CI**. Poté otevřete **Actions → Hadrobyte Release → Run workflow**, vyberte výchozí větev a spusťte workflow. Alternativně vytvořte odpovídající tag přes Git: `git tag v1.3.1` a `git push origin v1.3.1`.
 3. Po dokončení testů schvalte důvěryhodný job pro prostředí `github-release` (Review deployments), pokud je vyžadováno.
 4. Workflow stáhne nepodepsané APK z téhož ověřeného běhu, podepíše je pomocí `apksigner` a porovná certifikát s původním SHA-256. Podpis probíhá odděleně od Gradlu; keystore se po podpisu odstraní.
 5. V **Actions → běh Hadrobyte Release → Artifacts → Hadrobyte-signed-release** stáhněte ZIP s podepsaným APK a kontrolním součtem. Ověřte instalaci jako aktualizaci předchozího oficiálního APK na telefonu (bez odinstalování).
 6. V **Releases** otevřete připravený koncept, zkontrolujte poznámky, tag, přílohy a zvolte **Publish release**. Workflow samo veřejné vydání nepotvrdí a existující vydání nikdy nepřepíše.
 
-Výsledný název pro 1.3.0 je `Hadrobyte-1.3.0-Android11.apk`. Přílohy obsahují APK, SHA256SUMS.txt a LICENSE.txt. Zdrojový archiv vytváří GitHub. Jestliže koncept již existuje, vyřešte ho před dalším spuštěním; nepřepisujte dříve zveřejněný tag.
+Výsledný název pro 1.3.1 je `Hadrobyte-1.3.1-Android11.apk`. Přílohy obsahují APK, SHA256SUMS.txt a LICENSE.txt. Zdrojový archiv vytváří GitHub. Jestliže koncept již existuje, vyřešte ho před dalším spuštěním; nepřepisujte dříve zveřejněný tag.
 
 ## Lokální sestavení
 

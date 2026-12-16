@@ -1,0 +1,57 @@
+name: Chyba / Bug report
+description: Popiš problém, který lze zopakovat. Czech and English are welcome.
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Verze hry / Game version
+      placeholder: 'Např. 1.1.0, debug APK z konkrétního CI běhu'
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Telefon a Android / Device and Android version
+      placeholder: 'Model zařízení, verze Androidu, případně emulátor'
+    validations:
+      required: true
+  - type: dropdown
+    id: controls
+    attributes:
+      label: Ovládání / Input
+      options:
+        - Dotyková tlačítka / Touch buttons
+        - Tah prstem / Swipe
+        - Klávesnice / Keyboard
+        - Nesouvisí s ovládáním / Not related to input
+  - type: dropdown
+    id: responsive
+    attributes:
+      label: Rychlá odezva / Responsive turns
+      options:
+        - Zapnutá / Enabled
+        - Vypnutá / Disabled
+        - Nevím / Unsure
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Postup / Steps to reproduce
+      description: Uveď také herní režim, rychlost a polohu displeje, pokud jsou podstatné.
+      placeholder: |
+        1. Spusť hru…
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Skutečný a očekávaný výsledek / Actual and expected result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Snímek, video nebo log / Screenshot, video or log
+      description: Volitelné. U zvuku uveď také hlasitost médií a nastavení zvuku ve hře.

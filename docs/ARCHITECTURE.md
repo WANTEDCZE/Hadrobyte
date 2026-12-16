@@ -1,12 +1,13 @@
 # Architektura
 
-Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.3.0 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
+Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.3.1 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
 
 | Součást | Odpovědnost |
 | --- | --- |
 | `MainActivity.java` | Ovládání, nastavení, výsledek partie, historie, životní cyklus a ukládání. |
 | `GameBoardView.java` | Vykreslení hrací plochy a příjem dotykových událostí. |
-| `RetroLayout.java` | Rozložení plochy a ovladače podle prostoru okna a zvolených rozměrů a polohy. |
+| `RetroLayout.java` | Rozložení plochy a ovladače podle dostupného prostoru, režimu celé obrazovky a nastavení ovladače. Výřez displeje a záhlaví okna zůstávají vyhrazené i při skrytých lištách. |
+| `ResultPanel.java` | Výsledky bez posouvání. Panel nejdřív vyhradí prostor pro ovládání, poté rozloží souhrn, statistiky a řádek úspěchů podle rozměrů okna. |
 | `GameTheme.java` | Čtyři palety: zelený LCD, jantarový, tmavý a ledově modrý motiv. |
 | `GlyphButton.java` | Ikonová tlačítka se standardním dotykem a přístupností. |
 | `HistoryChartView.java` | Graf filtrovaných skóre z existující historie. |

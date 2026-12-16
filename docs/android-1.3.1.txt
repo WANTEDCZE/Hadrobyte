@@ -1,0 +1,104 @@
+INSTRUMENTATION_RESULT: assertions=5531
+INSTRUMENTATION_RESULT: cases=42
+INSTRUMENTATION_RESULT: device=Android SDK built for x86_64; Android API 30
+INSTRUMENTATION_RESULT: passed=true
+INSTRUMENTATION_RESULT: screenshot_ready=true
+INSTRUMENTATION_RESULT: stream=
+PASS: Hadrobyte Android smoke test
+  initial portrait: 720×1280px; board 417×488px; minimum control 96px
+PASS fresh native launch, Czech defaults, visible safe controls
+PASS gesture regression: final UP coordinates are processed without a MOVE event
+PASS gesture regression: historical MOVE samples retain both turns of a continuous corner
+PASS gesture regression: a rejected full-queue turn can be accepted while the same stroke continues
+PASS gesture regression: active pointer transfers safely to the remaining finger
+PASS gesture regression: cancellation is inert and a small tap remains accessible
+PASS original sound samples preload; mute/unmute updates the player and saved preference
+PASS START countdown completes and the game runs
+PASS UP direction button changes the moving snake's heading
+PASS PAUSE freezes the board and ignores movement input
+PASS RESUME countdown retains a buffered LEFT turn
+PASS injected touchscreen down/move/up swipe turns the moving snake DOWN
+PASS injected DOWN→UP without MOVE steers RIGHT instead of losing the swipe
+PASS Android HOME pauses automatically; reopening preserves the paused game
+PASS Menu Exit removes the task and releases audio, then relaunch restores the paused board
+PASS Settings exposes responsive/classic timing and the new sound volume control
+PASS MENU → Settings → language toggle updates English UI and saved preference
+PASS Space pauses/resumes globally even while MENU has keyboard focus
+  landscape: 1280×720px; board 470×550px; minimum control 96px
+PASS landscape preserves the paused game and safe ≥48dp controls
+  final portrait: 720×1280px; board 417×488px; minimum control 96px
+PASS portrait preserves the paused game and safe ≥48dp controls
+PASS three sensitivity settings reach the real board and distinguish short native strokes
+PASS all four themes update the main views and isolated preview; theme changes retain settings scroll
+PASS native DOWN→UP gesture moves only the isolated control preview
+PASS per-turn sound mute suppresses TURN while global sound remains enabled; unmute reaches audio thread
+  saved ice, large, left, raised portrait: 720×1280px; board 300×351px; minimum control 96px
+PASS control, theme, audio and language preferences survive a real Activity relaunch
+  swipe-only portrait: 720×1280px; board 656×768px; minimum control 96px
+  swipe-only landscape: 1280×720px; board 465×544px; minimum control 96px
+PASS icon shortcuts, persisted swipe-only/grid settings, rotation and fullscreen toggle
+  portrait size=0 hand=0 raised=false: 720×1280px; board 464×543px; minimum control 96px
+  portrait size=0 hand=0 raised=true: 720×1280px; board 410×480px; minimum control 96px
+  portrait size=0 hand=1 raised=false: 720×1280px; board 464×543px; minimum control 96px
+  portrait size=0 hand=1 raised=true: 720×1280px; board 410×480px; minimum control 96px
+  portrait size=0 hand=2 raised=false: 720×1280px; board 464×543px; minimum control 96px
+  portrait size=0 hand=2 raised=true: 720×1280px; board 410×480px; minimum control 96px
+  portrait size=1 hand=0 raised=false: 720×1280px; board 417×488px; minimum control 96px
+  portrait size=1 hand=0 raised=true: 720×1280px; board 362×424px; minimum control 96px
+  portrait size=1 hand=1 raised=false: 720×1280px; board 417×488px; minimum control 96px
+  portrait size=1 hand=1 raised=true: 720×1280px; board 362×424px; minimum control 96px
+  portrait size=1 hand=2 raised=false: 720×1280px; board 417×488px; minimum control 96px
+  portrait size=1 hand=2 raised=true: 720×1280px; board 362×424px; minimum control 96px
+  portrait size=2 hand=0 raised=false: 720×1280px; board 355×415px; minimum control 96px
+  portrait size=2 hand=0 raised=true: 720×1280px; board 300×351px; minimum control 96px
+  portrait size=2 hand=1 raised=false: 720×1280px; board 355×415px; minimum control 96px
+  portrait size=2 hand=1 raised=true: 720×1280px; board 300×351px; minimum control 96px
+  portrait size=2 hand=2 raised=false: 720×1280px; board 355×415px; minimum control 96px
+  portrait size=2 hand=2 raised=true: 720×1280px; board 300×351px; minimum control 96px
+PASS portrait: all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls
+  landscape size=0 hand=0 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=0 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=1 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=1 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=2 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=0 hand=2 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=0 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=0 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=1 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=1 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=2 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=1 hand=2 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=0 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=0 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=1 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=1 raised=true: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=2 raised=false: 1280×720px; board 470×550px; minimum control 96px
+  landscape size=2 hand=2 raised=true: 1280×720px; board 470×550px; minimum control 96px
+PASS landscape: all sizes, hand positions and raised options retain visible non-overlapping ≥48dp controls
+PASS active duration counts running play only; pause, initial/resume countdowns and relaunch are excluded
+  Result panel 680×928px
+PASS real gameplay completion records one result, stops time, updates the best and displays the result summary
+PASS result PLAY AGAIN starts a new session with the same mode and speed without counting an unfinished replay
+  Result panel 680×928px
+  Result panel 680×928px
+PASS finished results and aggregate counts survive relaunch without duplicate completion or repeated result popup
+PASS history mode/speed filters render the expected cards and a distinct empty state, then restore all results
+PASS history/help/about/exit menu positions remain correct and help/about open their intended content
+PASS older saved games without timing metadata resume paused, retain scores/history and mark duration as unknown
+PASS map picker selects each arcade map and cancel preserves the paused game
+PASS header starts Sprint after confirmation and preserves the exact paused timer on relaunch
+  Result panel 680×928px
+PASS live Sprint collects a triple-score diamond, times out and awards a badge without touching classic records
+PASS statistics, achievement progress and backup actions reachable via menu
+PASS board and snake skins, bonus history and cumulative stats survive relaunch
+  fullscreen maze: 720×1280px; board 577×675px; minimum control 96px
+  Maze width 417 → 577px
+  fullscreen landscape: 1280×720px; board 598×700px; minimum control 96px
+PASS fullscreen Maze does not shrink at countdown, during play, on relaunch or rotation
+  Result panel 680×928px
+  Result panel 1144×620px
+PASS non-scrolling results keep all controls visible with multiple awards and rotation
+Passed 42 cases; 5531 assertions.
+Saved screenshot state: Czech, open edges, speed 3, READY.
+
+INSTRUMENTATION_CODE: -1

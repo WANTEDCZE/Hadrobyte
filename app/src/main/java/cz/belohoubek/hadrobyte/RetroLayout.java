@@ -18,6 +18,7 @@ public final class RetroLayout extends ViewGroup {
     private int controlHand;
     private boolean raised;
     private boolean gestureOnly;
+    private boolean fullScreen;
 
     public RetroLayout(Context context, View header, View board, View menu,
                        View action, View pad, View footer) {
@@ -53,6 +54,13 @@ public final class RetroLayout extends ViewGroup {
         requestLayout();
     }
 
+    public void setFullScreen(boolean enabled) {
+        if (fullScreen == enabled) return;
+        fullScreen = enabled;
+        requestLayout();
+        requestApplyInsets();
+    }
+
     private int dp(float value) { return Math.round(value * density); }
     private int minimumPadSize() { return 3 * (int) Math.ceil(48 * density) + 2 * dp(5); }
     private int preferredPadSize() { return controlSize == 0 ? minimumPadSize() : Math.max(minimumPadSize(), dp(controlSize == 2 ? 218 : 182)); }
@@ -78,7 +86,14 @@ public final class RetroLayout extends ViewGroup {
         int left = getPaddingLeft(), top = getPaddingTop();
         int w = Math.max(1, width - left - getPaddingRight());
         int h = Math.max(1, height - top - getPaddingBottom());
-        int margin = Math.min(dp(w < dp(380) ? 16 : 24), Math.max(0, (w - minimumPadSize()) / 2));
+        // Keep the board geometry independent of the countdown, play state and bar animation.
+        // The small breathing space also keeps the lowest key off the screen edge.
+        if (fullScreen) {
+            int edge = Math.min(dp(5), h / 8);
+            top += edge;
+            h -= 2 * edge;
+        }
+        int margin = Math.min(dp(fullScreen ? 6 : w < dp(380) ? 16 : 24), Math.max(0, (w - minimumPadSize()) / 2));
         if (gestureOnly) {
             gestures(left, top, w, h, margin, layout);
         } else if ((w > h * 1.15f || h < dp(430)) && w >= dp(360)) {
@@ -90,19 +105,19 @@ public final class RetroLayout extends ViewGroup {
 
     private void gestures(int left, int top, int w, int h, int margin, boolean layout) {
         int headerH = h >= dp(230) ? dp(48) : 0;
-        int footerH = h >= dp(430) ? dp(20) : 0;
+        int footerH = !fullScreen && h >= dp(430) && w <= h * 1.15f ? dp(20) : 0;
         header.setVisibility(headerH > 0 ? VISIBLE : GONE);
         footer.setVisibility(footerH > 0 ? VISIBLE : GONE);
         int availableW = Math.max(1, w - 2 * margin);
-        int contentW = Math.min(availableW, dp(520));
+        int contentW = fullScreen ? availableW : Math.min(availableW, dp(520));
         int x = left + (w - contentW) / 2;
-        int gap = dp(8);
+        int gap = dp(fullScreen ? 4 : 8);
         int actionH = dp(48);
         place(pad, left, top, 0, 0, layout);
         if (w > h * 1.15f && availableW >= dp(300)) {
             int controlsW = Math.min(dp(132), Math.max(dp(96), availableW / 4));
             int boardArea = availableW - controlsW - gap;
-            int boardH = Math.max(1, Math.min(h - headerH - gap * 2, Math.round(boardArea * 1.17f)));
+            int boardH = Math.max(1, Math.min(h - headerH - (fullScreen ? gap : gap * 2), Math.round(boardArea * 1.17f)));
             int boardW = Math.max(1, Math.min(boardArea, Math.round(boardH / 1.17f)));
             int areaX = left + margin + (controlHand == 1 ? controlsW + gap : 0);
             int buttonsX = controlHand == 1 ? left + margin : left + margin + boardArea + gap;
@@ -131,26 +146,28 @@ public final class RetroLayout extends ViewGroup {
     }
 
     private void portrait(int left, int top, int w, int h, int margin, boolean layout) {
-        boolean compact = h < dp(650);
+        boolean compact = fullScreen || h < dp(650);
         boolean shortWindow = h < dp(430);
         int headerH = shortWindow ? 0 : dp(compact ? 48 : 56);
-        int footerH = shortWindow ? 0 : dp(compact ? 22 : 34);
+        int footerH = shortWindow || fullScreen ? 0 : dp(compact ? 22 : 34);
         header.setVisibility(headerH == 0 ? GONE : VISIBLE);
         footer.setVisibility(footerH == 0 ? GONE : VISIBLE);
-        int contentW = Math.max(1, Math.min(w - 2 * margin, dp(420)));
+        int contentW = Math.max(1, fullScreen ? w - 2 * margin : Math.min(w - 2 * margin, dp(420)));
         int x = left + (w - contentW) / 2;
         int buttonH = dp(48);
         int headerGap = headerH == 0 ? 0 : dp(compact ? 4 : 8);
-        int boardGap = dp(compact ? 8 : 12);
-        int padGap = dp(compact ? 8 : 12);
+        int boardGap = dp(fullScreen ? 5 : compact ? 8 : 12);
+        int padGap = dp(fullScreen ? 5 : compact ? 8 : 12);
         int footerGap = footerH == 0 ? 0 : dp(compact ? 4 : 6);
         int gaps = headerGap + boardGap + padGap + footerGap;
         // 154 dp yields 48 dp keys with the DirectionPad's two 5 dp gaps.
         int smallestPad = Math.min(minimumPadSize(), contentW);
-        int roomForPad = h - headerH - buttonH - footerH - gaps - dp(140);
+        // Do not let a large or raised pad consume the space gained on short phones.
+        int boardReserve = dp(fullScreen ? 202 : 140);
+        int roomForPad = h - headerH - buttonH - footerH - gaps - boardReserve;
         int padSize = Math.min(Math.min(preferredPadSize(), contentW), Math.max(smallestPad, roomForPad));
         int boardRoom = Math.max(1, h - headerH - buttonH - padSize - footerH - gaps);
-        int raise = raised ? Math.min(dp(32), Math.max(0, boardRoom - dp(140))) : 0;
+        int raise = raised ? Math.min(dp(fullScreen ? 16 : 32), Math.max(0, boardRoom - boardReserve)) : 0;
         int boardW = Math.max(1, Math.min(contentW, (int) ((boardRoom - raise) / 1.17f)));
         int boardH = Math.round(boardW * 1.17f);
         int total = headerH + boardH + buttonH + padSize + footerH + gaps;
@@ -171,12 +188,39 @@ public final class RetroLayout extends ViewGroup {
     }
 
     private void landscape(int left, int top, int w, int h, int margin, boolean layout) {
+        // Wide phones have enough room for the header above the keys, leaving
+        // the full safe height for the LCD. Keep the handedness setting.
+        if (fullScreen && w >= dp(480) && h >= minimumPadSize() + dp(110)) {
+            int inner = w - 2 * margin;
+            int gap = dp(6);
+            int controls = Math.min(dp(320), Math.max(dp(246), inner - gap - (int) (h / 1.17f)));
+            int room = inner - gap - controls;
+            int boardW = Math.min(room, (int) (h / 1.17f));
+            int boardH = Math.round(boardW * 1.17f);
+            int boardX = left + margin + (controlHand == 1 ? controls + gap : 0);
+            int keysX = left + margin + (controlHand == 1 ? 0 : room + gap);
+            int size = Math.min(preferredPadSize(), h - dp(96) - 2 * gap);
+            int spare = h - dp(96) - 2 * gap - size;
+            int y = top + Math.max(0, spare / 2 - (raised ? dp(32) : 0));
+            header.setVisibility(VISIBLE);
+            footer.setVisibility(GONE);
+            place(board, boardX + (room - boardW) / 2, top + (h - boardH) / 2, boardW, boardH, layout);
+            place(header, keysX, y, controls, dp(48), layout);
+            y += dp(48) + gap;
+            int half = (controls - gap) / 2;
+            place(menu, keysX, y, half, dp(48), layout);
+            place(action, keysX + half + gap, y, controls - half - gap, dp(48), layout);
+            int offset = controlHand == 1 ? 0 : controlHand == 2 ? controls - size : (controls - size) / 2;
+            place(pad, keysX + offset, y + dp(48) + gap, size, size, layout);
+            place(footer, keysX, top, 0, 0, layout);
+            return;
+        }
         int headerH = h < dp(300) ? 0 : dp(48);
         header.setVisibility(headerH == 0 ? GONE : VISIBLE);
         int innerW = Math.max(1, w - 2 * margin);
         place(header, left + margin, top, innerW, headerH, layout);
-        int contentTop = top + headerH + dp(5);
-        int contentH = Math.max(1, h - headerH - dp(13));
+        int contentTop = top + headerH + dp(fullScreen ? 2 : 5);
+        int contentH = Math.max(1, h - headerH - dp(fullScreen ? 4 : 13));
         int columnGap = dp(20);
         boolean shortControls = contentH < dp(230) && innerW >= dp(460);
         int desiredControlW = shortControls ? preferredPadSize() + dp(112)
@@ -208,7 +252,7 @@ public final class RetroLayout extends ViewGroup {
         }
 
         int buttonH = dp(48), actionGap = dp(10), padGap = dp(8);
-        int footerH = contentH >= dp(226) ? dp(16) : 0;
+        int footerH = !fullScreen && contentH >= dp(226) ? dp(16) : 0;
         footer.setVisibility(footerH == 0 ? GONE : VISIBLE);
         int padSize = Math.max(1, Math.min(preferredPadSize(), Math.min(controlW, contentH - buttonH - padGap - footerH)));
         int groupH = buttonH + padGap + padSize + footerH;
@@ -224,6 +268,7 @@ public final class RetroLayout extends ViewGroup {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if (fullScreen) return;
         paint.setColor(theme.buttonBottom);
         float cx = getWidth() / 2f;
         for (int i = 0; i < 5; i++) {

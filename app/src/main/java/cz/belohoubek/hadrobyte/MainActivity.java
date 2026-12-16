@@ -249,10 +249,12 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         TextView title = label("HADROBYTE", 22, theme.paper, true);
         title.setLetterSpacing(.065f);
         title.setMaxLines(1);
-        title.setAutoSizeTextTypeUniformWithConfiguration(14, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        title.setAutoSizeTextTypeUniformWithConfiguration(11, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         wordmark.addView(title);
         TextView edition = label(tr("VÝBĚR HRY  ▾", "CHOOSE GAME  ▾"), 9, theme.muted, true);
         edition.setPadding(0, dp(2), 0, 0);
+        edition.setMaxLines(1);
+        edition.setAutoSizeTextTypeUniformWithConfiguration(7, 9, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         wordmark.addView(edition);
         wordmark.setClickable(true);
         wordmark.setFocusable(true);
@@ -310,8 +312,12 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         layout = new RetroLayout(this, header, board, menuButton, actionButton, pad, footer);
         layout.configure(theme, controlSize, controlHand, raisedControls);
         layout.setGestureOnly(gestureOnly);
+        layout.setFullScreen(fullScreen);
         layout.setOnApplyWindowInsetsListener((view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            // Temporary system bars (swipes, dialogs and focus transitions) overlay
+            // the game. A cutout or multi-window caption is always reserved.
+            int chrome = fullScreen ? WindowInsets.Type.captionBar() : WindowInsets.Type.systemBars();
+            Insets bars = insets.getInsetsIgnoringVisibility(chrome | WindowInsets.Type.displayCutout());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
@@ -355,10 +361,11 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     }
 
     private void applySystemBars() {
+        if (isFinishing() || isDestroyed() || !hasWindowFocus() || activeDialog != null) return;
         WindowInsetsController controller = getWindow().getDecorView().getWindowInsetsController();
         if (controller == null) return;
         controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        if (fullScreen && activeDialog == null && hasWindowFocus()) controller.hide(WindowInsets.Type.systemBars());
+        if (fullScreen) controller.hide(WindowInsets.Type.systemBars());
         else controller.show(WindowInsets.Type.systemBars());
     }
 
@@ -676,7 +683,11 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             pattern = (pattern + 1) % 3; boardStyle.setText(patternTitle()); saveSettings(); updateLookPreview();
         });
         addSwitch(content, R.id.fullscreen_switch, tr("Celá obrazovka", "Full screen"), fullScreen,
-                (button, checked) -> { fullScreen = checked; saveSettings(); });
+                (button, checked) -> {
+                    fullScreen = checked;
+                    layout.setFullScreen(checked);
+                    saveSettings();
+                });
         addSwitch(content, R.id.grid_switch, tr("LCD mřížka", "LCD grid"), gridVisible,
                 (button, checked) -> { gridVisible = checked; saveSettings(); applyControlSettings(); updateLookPreview(); });
         ControlPreviewView preview = new ControlPreviewView(this);
@@ -1205,38 +1216,123 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         showResult(entry);
     }
 
+    private void fitResultText(TextView view, int maxSp) {
+        view.setMaxLines(1);
+        view.setIncludeFontPadding(false);
+        int limit = Math.round(android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP, maxSp, getResources().getDisplayMetrics()));
+        view.setAutoSizeTextTypeUniformWithConfiguration(dp(8), Math.max(dp(9), limit), 1,
+                android.util.TypedValue.COMPLEX_UNIT_PX);
+    }
+
+    private TextView resultLabel(String text, int size, int color, boolean bold) {
+        TextView view = label(text, size, color, bold);
+        view.setGravity(Gravity.CENTER);
+        fitResultText(view, size);
+        return view;
+    }
+
+    private View resultStat(String title, String value) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable tile = new GradientDrawable();
+        tile.setColor(theme.buttonBottom);
+        tile.setCornerRadius(dp(10));
+        cell.setBackground(tile);
+        cell.setPadding(dp(3), dp(3), dp(3), dp(3));
+        cell.addView(resultLabel(title, 11, theme.muted, true), new LinearLayout.LayoutParams(-1, 0, 2));
+        cell.addView(resultLabel(value, 21, theme.paper, true), new LinearLayout.LayoutParams(-1, 0, 3));
+        return cell;
+    }
+
+    private Button resultShortcut(String text, int icon, int id, View.OnClickListener action) {
+        Button view = button(text, false);
+        view.setId(id);
+        view.setLetterSpacing(0);
+        view.setPadding(dp(3), dp(6), dp(3), dp(4));
+        fitResultText(view, 13);
+        Drawable glyph = getDrawable(icon);
+        if (glyph != null) {
+            glyph = glyph.mutate();
+            glyph.setTint(theme.accent);
+            glyph.setBounds(0, 0, dp(19), dp(19));
+            view.setCompoundDrawablesRelative(null, glyph, null, null);
+            view.setCompoundDrawablePadding(dp(2));
+        }
+        view.setOnClickListener(action);
+        return view;
+    }
+
+    private Button resultAwards() {
+        if (newBadges == 0) return null;
+        java.util.ArrayList<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) if ((newBadges & (1 << i)) != 0) names.add(badgeName(i));
+        Button awards = button("", false);
+        awards.setId(R.id.result_awards);
+        awards.setTextColor(theme.accent);
+        awards.setLetterSpacing(0);
+        fitResultText(awards, 14);
+        // Keep all newly earned badges accessible in a single fixed-height slot.
+        int[] index = {0};
+        Runnable update = () -> {
+            String name = names.get(index[0]);
+            String counter = names.size() > 1 ? "    " + (index[0] + 1) + "/" + names.size() + "  ›" : "";
+            awards.setText(String.format(Locale.ROOT, "★  %s%s", name, counter));
+            awards.setContentDescription(tr("Nový úspěch: ", "Achievement unlocked: ") + name
+                    + (names.size() > 1 ? tr(". Klepnutím zobrazíš další.", ". Tap for the next one.") : ""));
+        };
+        update.run();
+        if (names.size() > 1) {
+            awards.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            awards.setOnClickListener(v -> { index[0] = (index[0] + 1) % names.size(); update.run(); });
+        } else {
+            awards.setClickable(false);
+            awards.setFocusable(false);
+        }
+        return awards;
+    }
+
     private void showResult(GameHistory.Entry entry) {
-        LinearLayout content = dialogColumn();
         String outcome = entry.isNewRecord() ? tr("NOVÝ OSOBNÍ REKORD", "NEW PERSONAL BEST")
-                : entry.won ? tr("CELÁ PLOCHA JE TVOJE", "THE WHOLE BOARD IS YOURS") : tr("DOHRÁNO", "GAME FINISHED");
-        TextView eyebrow = label(outcome, 11, theme.accent, true);
-        eyebrow.setGravity(Gravity.CENTER); eyebrow.setLetterSpacing(.08f);
-        eyebrow.setPadding(0, dp(12), 0, dp(6)); content.addView(eyebrow);
-        TextView score = label(Integer.toString(entry.score), 46, theme.paper, true);
-        score.setId(R.id.result_score); score.setGravity(Gravity.CENTER); content.addView(score);
-        if (entry.isNewRecord()) { score.setTextColor(theme.accent); score.setAlpha(.65f); score.animate().alpha(1f).setDuration(240).start(); }
-        TextView caption = label(tr("BODŮ", "POINTS"), 11, theme.muted, true);
-        caption.setGravity(Gravity.CENTER); caption.setPadding(0, 0, 0, dp(14)); content.addView(caption);
-        addStatRow(content, tr("SNĚDENO", "FOOD EATEN"), Integer.toString(entry.foods),
-                tr("DÉLKA HADA", "SNAKE LENGTH"), Integer.toString(entry.length));
-        addStatRow(content, tr("ČAS HRY", "PLAY TIME"), entry.durationKnown ? formatDuration(entry.activeDurationMillis) : "—",
-                tr("RYCHLOST", "SPEED"), entry.level + " / 9");
+                : entry.timedOut() ? tr("ČAS VYPRŠEL", "TIME UP")
+                : entry.won ? tr("VÍTĚZSTVÍ!", "YOU WON!") : tr("VÝSLEDEK HRY", "GAME RESULT");
+        TextView heading = resultLabel(outcome, 15, theme.accent, true);
+        heading.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        heading.setLetterSpacing(.05f);
+        heading.setPadding(dp(4), 0, 0, 0);
+        heading.setAccessibilityHeading(true);
+        GlyphButton close = glyphButton(R.drawable.ic_gui_close, tr("Zavřít", "Close"));
+        close.setId(R.id.result_close);
+        close.setBackground(new RippleDrawable(ColorStateList.valueOf(theme.buttonStroke), null, roundBackground()));
+        close.setOnClickListener(v -> { if (activeDialog != null) activeDialog.dismiss(); });
+        TextView score = resultLabel(Integer.toString(entry.score), 60,
+                entry.isNewRecord() ? theme.accent : theme.paper, true);
+        score.setId(R.id.result_score);
+        score.setContentDescription(tr("Skóre: ", "Score: ") + entry.score);
+        if (entry.isNewRecord()) {
+            score.setAlpha(.65f);
+            score.animate().alpha(1f).setDuration(240).start();
+        }
+        String detail = modeTitle(entry.mode);
+        if (entry.mode.arcade()) detail += tr("   ·   Diamanty ", "   ·   Diamonds ") + entry.bonuses();
+        if (entry.isNewRecord() && (entry.timedOut() || entry.won))
+            detail += entry.won ? tr("   ·   Vítězství!", "   ·   You won!") : tr("   ·   Čas vypršel", "   ·   Time up");
         String comparison;
         if (entry.isNewRecord()) comparison = tr("Předchozí rekord: ", "Previous best: ") + entry.priorBest
                 + "   ·   +" + (entry.score - entry.priorBest);
         else if (entry.score == entry.priorBest && entry.score > 0) comparison = tr("Osobní rekord vyrovnán.", "Personal best matched.");
-        else comparison = tr("Osobní rekord: ", "Personal best: ") + entry.priorBest
-                + (entry.priorBest > entry.score ? tr("  ·  Do vyrovnání: ", "  ·  To match: ") + (entry.priorBest - entry.score) : "");
-        paragraph(content, modeTitle(entry.mode) + "\n" + comparison);
-        if (entry.mode.arcade()) paragraph(content, tr("Diamanty za 3× body: ", "Triple-score diamonds: ") + entry.bonuses());
-        if (newBadges != 0) {
-            for (int i=0;i<8;i++) if ((newBadges & (1<<i)) != 0)
-                section(content, "★  " + badgeName(i));
-        }
-        if (!entry.durationKnown) paragraph(content, tr("Čas této starší rozehrané hry není k dispozici.",
-                "Play time is unavailable for this older saved game."));
-        Button again = settingButton(content, tr("HRÁT ZNOVU", "PLAY AGAIN"), R.id.result_play_again);
-        styleButton(again, true); again.setMinHeight(dp(54));
+        else comparison = tr("Rekord: ", "Best: ") + entry.priorBest
+                + (entry.priorBest > entry.score ? tr("  ·  Chybí ", "  ·  To match: ") + (entry.priorBest - entry.score) : "");
+        View[] stats = {
+                resultStat(tr("SOUSTA", "BITES"), Integer.toString(entry.foods)),
+                resultStat(tr("DÉLKA", "LENGTH"), Integer.toString(entry.length)),
+                resultStat(tr("ČAS HRY", "TIME"), entry.durationKnown ? formatDuration(entry.activeDurationMillis) : "—"),
+                resultStat(tr("RYCHLOST", "SPEED"), entry.level + " / 9")
+        };
+        if (!entry.durationKnown) stats[2].setContentDescription(tr("Čas starší hry není k dispozici.", "Play time unavailable for this older game."));
+        Button again = button(tr("HRÁT ZNOVU", "PLAY AGAIN"), true);
+        again.setId(R.id.result_play_again);
+        again.setPadding(dp(14), 0, dp(14), 0);
         addButtonGlyph(again, R.drawable.ic_gui_restart, theme.primaryText);
         again.setOnClickListener(v -> {
             if (activeDialog != null) activeDialog.dismiss();
@@ -1244,18 +1340,36 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             nextMode = entry.mode; nextLevel = entry.level;
             saveSettings(); resetGame(); beginCountdown();
         });
-        Button previous = settingButton(content, tr("HISTORIE HER", "GAME HISTORY"), R.id.result_history);
-        addButtonGlyph(previous, R.drawable.ic_gui_history, theme.paper);
-        previous.setOnClickListener(v -> showHistory());
-        Button records = settingButton(content, tr("REKORDY", "HIGH SCORES"), R.id.result_records);
-        addButtonGlyph(records, R.drawable.ic_gui_trophy, theme.paper);
-        records.setOnClickListener(v -> showRecords());
-        Button modes = settingButton(content, tr("VÝBĚR HRY", "CHOOSE GAME"), R.id.result_modes);
-        addButtonGlyph(modes, R.drawable.ic_gui_home, theme.paper);
-        modes.setOnClickListener(v -> showModes());
-        ScrollView scroll = new ScrollView(this); scroll.addView(content);
-        showDialog(new AlertDialog.Builder(this).setTitle(entry.timedOut() ? tr("Čas vypršel", "Time up") : entry.won ? tr("Vítězství!", "You won!") : tr("Výsledek hry", "Game result"))
-                .setView(scroll).setNegativeButton(tr("Zavřít", "Close"), null).create());
+        ResultPanel panel = new ResultPanel(this, heading, close, score,
+                resultLabel(detail, 15, theme.paper, true), resultLabel(comparison, 14, theme.muted, false),
+                resultAwards(), stats, again,
+                resultShortcut(tr("Historie", "History"), R.drawable.ic_gui_history, R.id.result_history, v -> showHistory()),
+                resultShortcut(tr("Rekordy", "High scores"), R.drawable.ic_gui_trophy, R.id.result_records, v -> showRecords()),
+                resultShortcut(tr("Mapy", "Maps"), R.drawable.ic_gui_home, R.id.result_modes, v -> showModes()));
+        panel.setId(R.id.result_panel);
+        showDialog(new AlertDialog.Builder(this).setView(panel).create());
+        resizeResult();
+    }
+
+    private void resizeResult() {
+        if (activeDialog == null || activeDialog.findViewById(R.id.result_panel) == null
+                || activeDialog.getWindow() == null) return;
+        android.view.WindowMetrics metrics = getWindowManager().getCurrentWindowMetrics();
+        Insets safe = metrics.getWindowInsets().getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        int w = metrics.getBounds().width() - safe.left - safe.right;
+        int h = metrics.getBounds().height() - safe.top - safe.bottom;
+        int width = Math.min(w - dp(20), dp(w >= dp(420) && h < dp(500) ? 616 : 394));
+        int height = Math.min(h - dp(12), dp(width >= dp(400) ? 310 : 464));
+        android.view.Window window = activeDialog.getWindow();
+        window.setLayout(Math.max(1, width), Math.max(1, height));
+        // The result is a separate window. Keep transient bars from covering
+        // the game controls behind it when the activity gives up focus.
+        WindowInsetsController controller = window.getInsetsController();
+        if (fullScreen && controller != null) {
+            controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            controller.hide(WindowInsets.Type.systemBars());
+        }
     }
 
     private void addStatRow(LinearLayout content, String firstTitle, String firstValue, String secondTitle, String secondValue) {
@@ -1377,7 +1491,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     }
 
     private void showAbout() {
-        String version = "1.3.0";
+        String version = "1.3.1";
         try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
         catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
         String message = "HADROBYTE " + version + " · Android 11+\n\n"
@@ -1481,6 +1595,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         pauseGame(false);
         layout.requestApplyInsets();
         layout.requestLayout();
+        layout.post(this::resizeResult);
+        layout.post(this::applySystemBars);
     }
 
     @Override protected void onDestroy() {

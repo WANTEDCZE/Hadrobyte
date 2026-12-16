@@ -1,0 +1,239 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: JVM tests, Android lint, APK builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            **/*.gradle
+            **/gradle-wrapper.properties
+
+      - name: Prepare Android SDK and scripts
+        shell: bash
+        run: |
+          chmod +x gradlew scripts/test-engine.sh
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_root"
+          sdk_manager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdk_manager" ]; then
+            sdk_manager="$(command -v sdkmanager)"
+          fi
+          "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Test rules, gestures, timing and saved results
+        shell: bash
+        run: |
+          mkdir -p build/reports
+          ./scripts/test-engine.sh | tee build/reports/engine-tests.txt
+
+      - name: Lint and build debug, device tests and unsigned release outputs
+        shell: bash
+        run: ./gradlew --no-daemon --no-configuration-cache --console=plain lintDebug assembleDebug assembleDebugAndroidTest assembleRelease
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hadrobyte-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          archive: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hadrobyte-release-UNSIGNED
+          path: app/build/outputs/apk/release/*-unsigned.apk
+          archive: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload device-test APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hadrobyte-instrumentation-apk
+          path: app/build/outputs/apk/androidTest/debug/*.apk
+          archive: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload available test and lint reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hadrobyte-reports
+          path: |
+            build/reports/engine-tests.txt
+            app/build/reports/
+          archive: true
+          if-no-files-found: warn
+          retention-days: 14
+
+  instrumentation:
+    name: Device tests on Android API ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 36]
+    env:
+      ANDROID_SERIAL: emulator-5554
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            **/*.gradle
+            **/gradle-wrapper.properties
+
+      - name: Enable hardware acceleration
+        shell: bash
+        run: |
+          test -e /dev/kvm
+          printf '%s\n' 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Prepare SDK and disposable emulator
+        shell: bash
+        run: |
+          chmod +x gradlew
+          mkdir -p build/device-tests
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_root"
+          sdk_manager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          avd_manager="$sdk_root/cmdline-tools/latest/bin/avdmanager"
+          adb="$sdk_root/platform-tools/adb"
+          printf '%s\n' "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          "$sdk_manager" --licenses < <(yes) > /dev/null
+          "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "$image"
+          printf 'no\n' | "$avd_manager" create avd --force --name hadrobyte-ci --package "$image" --device pixel_2
+          "$adb" start-server
+          "$sdk_root/emulator/emulator" -avd hadrobyte-ci -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 -cores 2 -gpu swiftshader -accel on -feature -Vulkan -no-metrics > build/device-tests/emulator.log 2>&1 &
+          emulator_pid=$!
+          printf '%s\n' "$emulator_pid" > build/device-tests/emulator.pid
+          deadline=$((SECONDS + 600))
+          until [ "$(timeout 5s "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null || [ "$SECONDS" -ge "$deadline" ]; then
+              tail -100 build/device-tests/emulator.log
+              exit 1
+            fi
+            sleep 2
+          done
+          "$adb" shell wm size 720x1280
+          "$adb" shell wm density 320
+          "$adb" shell settings put global window_animation_scale 0
+          "$adb" shell settings put global transition_animation_scale 0
+          "$adb" shell settings put global animator_duration_scale 0
+          "$adb" shell input keyevent KEYCODE_WAKEUP
+          "$adb" shell wm dismiss-keyguard
+          test_user_id="$(timeout 10s "$adb" shell am get-current-user | tr -d '\r')"
+          case "$test_user_id" in
+            ''|*[!0-9]*)
+              printf '%s\n' 'Could not determine the current Android user.' >&2
+              exit 1
+              ;;
+          esac
+          user_ready_deadline=$((SECONDS + 180))
+          until [ "$(timeout 10s "$adb" shell am get-started-user-state "$test_user_id" 2>/dev/null | tr -d '\r')" = "RUNNING_UNLOCKED" ]; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null || [ "$SECONDS" -ge "$user_ready_deadline" ]; then
+              printf '%s\n' 'The current Android user did not reach RUNNING_UNLOCKED.' >&2
+              timeout 15s "$adb" shell dumpsys user > build/device-tests/user-state.txt 2>&1 || true
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Build and install matching debug packages
+        shell: bash
+        run: |
+          ./gradlew --no-daemon --no-configuration-cache --console=plain assembleDebug assembleDebugAndroidTest
+          adb install -r app/build/outputs/apk/debug/app-debug.apk
+          adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+
+      - name: Run and verify instrumentation
+        shell: bash
+        run: |
+          report="build/device-tests/instrumentation-api-${{ matrix.api }}.txt"
+          timeout 300s adb shell am instrument -w -r cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation | tee "$report"
+          python - "$report" <<'PYREPORT'
+          from pathlib import Path
+          import re, sys
+          output = Path(sys.argv[1]).read_text()
+          required = (
+              'INSTRUMENTATION_RESULT: passed=true',
+              'PASS: Hadrobyte Android smoke test',
+              'INSTRUMENTATION_CODE: -1',
+          )
+          passed = all(value in output for value in required)
+          passed = passed and re.search(r'Passed [1-9][0-9]* cases; [1-9][0-9]* assertions\.', output) is not None
+          if not passed or 'FAIL: Hadrobyte Android smoke test' in output:
+              raise SystemExit('Android instrumentation did not report complete success.')
+          print('Android instrumentation result verified.')
+          PYREPORT
+
+      - name: Collect device diagnostics
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p build/device-tests
+          timeout 15s adb logcat -d > build/device-tests/logcat.txt 2>&1 || true
+          timeout 15s adb exec-out screencap -p > build/device-tests/final-screen.png 2>/dev/null || true
+
+      - name: Stop emulator
+        if: always()
+        shell: bash
+        run: timeout 15s adb emu kill || true
+
+      - name: Upload device results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hadrobyte-device-api-${{ matrix.api }}
+          path: build/device-tests/
+          archive: true
+          if-no-files-found: warn
+          retention-days: 14

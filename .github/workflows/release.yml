@@ -1,0 +1,179 @@
+name: Hadrobyte Release
+
+# Manual start from the default branch, or push a matching version tag.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hadrobyte-distribution
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.version.outputs.commit }}
+      skip: ${{ steps.version.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release version and source
+        id: version
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'[[:space:]]*$/\1/p" app/build.gradle)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          commit="$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$commit" "refs/remotes/origin/$DEFAULT_BRANCH"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF" = "refs/tags/$tag"
+          else
+            test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+          fi
+          # An existing tag must point to the exact tested commit.
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-list -n 1 "refs/tags/$tag")" = "$commit"
+          fi
+          printf 'version=%s\ntag=%s\ncommit=%s\n' "$version" "$tag" "$commit" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            echo 'Release already exists; no files will be rebuilt or overwritten.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'skip=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: validate
+    if: needs.validate.outputs.skip != 'true'
+    uses: ./.github/workflows/android.yml
+    permissions:
+      contents: read
+    # No secrets passed to tests or Gradle.
+
+  sign:
+    needs: [validate, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: github-release
+    permissions:
+      contents: read
+    steps:
+      - name: Download unsigned APK from this tested workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Hadrobyte-release-UNSIGNED
+          path: unsigned
+      - name: Prepare Android signing tools (without secrets)
+        shell: bash
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_root"
+          sdk_manager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdk_manager" ]; then sdk_manager="$(command -v sdkmanager)"; fi
+          "$sdk_manager" "build-tools;36.0.0"
+          printf 'APKSIGNER=%s\n' "$sdk_root/build-tools/36.0.0/apksigner" >> "$GITHUB_ENV"
+      - name: Sign and verify original Hadrobyte certificate
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          HADROBYTE_KEYSTORE_BASE64: ${{ secrets.HADROBYTE_KEYSTORE_BASE64 }}
+          HADROBYTE_KEYSTORE_PASSWORD: ${{ secrets.HADROBYTE_KEYSTORE_PASSWORD }}
+          HADROBYTE_KEY_ALIAS: ${{ secrets.HADROBYTE_KEY_ALIAS }}
+          HADROBYTE_KEY_PASSWORD: ${{ secrets.HADROBYTE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${HADROBYTE_KEYSTORE_BASE64:?Missing environment secret}"
+          : "${HADROBYTE_KEYSTORE_PASSWORD:?Missing environment secret}"
+          : "${HADROBYTE_KEY_ALIAS:?Missing environment secret}"
+          : "${HADROBYTE_KEY_PASSWORD:?Missing environment secret}"
+          umask 077
+          keystore="$(mktemp "$RUNNER_TEMP/hadrobyte-key.XXXXXX")"
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$HADROBYTE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          unset HADROBYTE_KEYSTORE_BASE64
+          mkdir -p dist
+          shopt -s nullglob
+          apks=(unsigned/*-unsigned.apk)
+          test "${#apks[@]}" = 1
+          output="dist/Hadrobyte-${VERSION}-Android11.apk"
+          "$APKSIGNER" sign --ks "$keystore" \
+            --ks-key-alias "$HADROBYTE_KEY_ALIAS" \
+            --ks-pass env:HADROBYTE_KEYSTORE_PASSWORD \
+            --key-pass env:HADROBYTE_KEY_PASSWORD \
+            --out "$output" "${apks[0]}"
+          unset HADROBYTE_KEYSTORE_PASSWORD HADROBYTE_KEY_PASSWORD HADROBYTE_KEY_ALIAS
+          rm -f -- "$keystore"
+          cert_report="$("$APKSIGNER" verify --verbose --print-certs "$output")"
+          printf '%s\n' "$cert_report"
+          actual="$(printf '%s\n' "$cert_report" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr '[:upper:]' '[:lower:]')"
+          expected=3e6f324cc47ffb7f556b5d2cce1afdb15ce6425bebb63c53a9974289d7cd33cf
+          test "$actual" = "$expected" || { echo 'Wrong signing certificate. Release blocked.' >&2; exit 1; }
+          rm -f -- "${output}.idsig"
+          (cd dist && sha256sum -- *.apk > SHA256SUMS.txt)
+      - name: Store only signed APK and public checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hadrobyte-signed-release
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+          archive: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  draft:
+    needs: [validate, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Hadrobyte-signed-release
+          path: dist
+      - name: Create a draft release (never overwrite a published version)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          TAG: ${{ needs.validate.outputs.tag }}
+          COMMIT: ${{ needs.validate.outputs.commit }}
+        run: |
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          cp LICENSE dist/LICENSE.txt
+          # Recheck remote tags before publishing assets. Do not silently replace an existing release.
+          remote="$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          if [[ -n "$remote" ]]; then
+            tagged="$(printf '%s\n' "$remote" | awk '$2 ~ /\^\{\}$/ {print $1}')"
+            if [[ -z "$tagged" ]]; then tagged="$(printf '%s\n' "$remote" | head -1 | cut -f1)"; fi
+            test "$tagged" = "$COMMIT"
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists. Review it in Releases; no files were overwritten.' >&2
+            exit 1
+          fi
+          gh release create "$TAG" "dist/Hadrobyte-${VERSION}-Android11.apk" dist/SHA256SUMS.txt dist/LICENSE.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --draft \
+            --title "Hadrobyte $VERSION" --notes-file docs/RELEASE_NOTES.md
+          printf 'Draft created for %s. Test the APK, then publish the release manually.\n' "$TAG" >> "$GITHUB_STEP_SUMMARY"

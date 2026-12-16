@@ -352,6 +352,108 @@ public final class SmokeInstrumentation extends Instrumentation {
         menuRouteChecks();
         legacySessionChecks();
         arcadeChecks();
+        fullscreenChecks();
+    }
+
+    private void checkResultPanel() throws Exception {
+        ViewGroup panel = (ViewGroup) dialogView(R.id.result_panel);
+        check(fullyVisible(panel), "Result panel extends outside the window");
+        for (android.view.ViewParent parent = panel.getParent(); parent != null; parent = parent.getParent())
+            check(!(parent instanceof ScrollView), "Result was placed inside a scrolling window");
+        List<Rect> bounds = new ArrayList<>();
+        int target = Math.round(activity.getResources().getDisplayMetrics().density * 48);
+        for (int i = 0; i < panel.getChildCount(); i++) {
+            View child = panel.getChildAt(i);
+            check(!(child instanceof ScrollView) && fullyVisible(child), "Clipped result field " + i);
+            Rect r = new Rect(child.getLeft(), child.getTop(), child.getRight(), child.getBottom());
+            if (child.isClickable()) check(r.width() >= target - 1 && r.height() >= target - 1, "Result hit area too small");
+            for (Rect other : bounds) check(!Rect.intersects(r, other), "Overlapping result fields");
+            bounds.add(r);
+        }
+        for (int id : new int[]{R.id.result_score, R.id.result_close, R.id.result_history, R.id.result_records,
+                R.id.result_modes, R.id.result_play_again})
+            check(fullyVisible(dialogView(id)), "Missing result action or score " + id);
+        report.append("  Result panel ").append(panel.getWidth()).append("×").append(panel.getHeight()).append("px\n");
+    }
+
+    private void closeResults() throws Exception {
+        await("full result card", () -> fullyVisible(dialogView(R.id.result_play_again)));
+        ui(this::checkResultPanel);
+        tapDialog(R.id.result_close);
+        await("results dismissed", () -> dialog()==null && activity.hasWindowFocus());
+    }
+
+    private void fullscreenChecks() throws Exception {
+        ui(() -> {
+            setField("raisedControls", false); setField("controlSize", 1); setField("controlHand", 0);
+            setField("gestureOnly", false); invoke("applyControlSettings");
+            prepareFreshGame(SnakeEngine.Mode.MAZE, 1);
+        });
+        await("regular maze", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT));
+        int normal = onUi(() -> activity.findViewById(R.id.game_board).getWidth());
+        ui(() -> click(R.id.settings_button));
+        tapDialog(R.id.fullscreen_switch);
+        closePositiveDialog();
+        await("immersive maze", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT)
+                && !activity.getWindow().getDecorView().getRootWindowInsets().isVisible(WindowInsets.Type.statusBars())
+                && !activity.getWindow().getDecorView().getRootWindowInsets().isVisible(WindowInsets.Type.navigationBars()));
+        int width = onUi(() -> {
+            assertLayout("fullscreen maze");
+            int w = activity.findViewById(R.id.game_board).getWidth();
+            check(w >= normal, "Enabling fullscreen shrank the maze");
+            report.append("  Maze width ").append(normal).append(" → ").append(w).append("px\n");
+            click(R.id.action_button);
+            check(countdown() > 0, "Fullscreen countdown missing");
+            return w;
+        });
+        waitForIdleSync();
+        ui(() -> check(activity.findViewById(R.id.game_board).getWidth() == width, "Countdown resized the board"));
+        await("running maze", () -> stats().isRunning() && countdown()==0);
+        ui(() -> {
+            check(activity.findViewById(R.id.game_board).getWidth() == width, "Starting play shrank the maze");
+            click(R.id.action_button);
+        });
+        restartActivity();
+        await("immersive on reopening", () -> activity.findViewById(R.id.game_board).getWidth() == width);
+        ui(() -> {
+            check(game().getMode()==SnakeEngine.Mode.MAZE && game().getState()==SnakeEngine.State.PAUSED,
+                    "Closing and reopening lost the maze");
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        });
+        await("immersive landscape", () -> orientationReady(Configuration.ORIENTATION_LANDSCAPE));
+        ui(() -> assertLayout("fullscreen landscape"));
+        ui(() -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        await("immersive portrait", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT)
+                && activity.findViewById(R.id.game_board).getWidth() == width);
+        pass("fullscreen Maze does not shrink at countdown, during play, on relaunch or rotation");
+
+        ui(() -> {
+            setField("newBadges", 255);
+            Method show = MainActivity.class.getDeclaredMethod("showResult", GameHistory.Entry.class);
+            show.setAccessible(true);
+            show.invoke(activity, new GameHistory.Entry(30, 0, SnakeEngine.Mode.MAZE, 4, 560, 12, 15, 45200, 360, false, true, true));
+        });
+        await("multiple awards", () -> fullyVisible(dialogView(R.id.result_awards)));
+        ui(() -> {
+            checkResultPanel();
+            int y = dialogView(R.id.result_play_again).getTop();
+            for (int i = 1; i <= 8; i++) {
+                check(dialogText().contains(i + "/8"), "Missing award " + i);
+                dialogView(R.id.result_awards).performClick();
+                check(dialogView(R.id.result_play_again).getTop() == y, "Award displaced the replay button");
+            }
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        });
+        await("landscape results", () -> orientationReady(Configuration.ORIENTATION_LANDSCAPE)
+                && fullyVisible(dialogView(R.id.result_panel)) && !dialogView(R.id.result_panel).isLayoutRequested()
+                && dialogView(R.id.result_panel).getWidth() > dialogView(R.id.result_panel).getHeight());
+        ui(this::checkResultPanel);
+        tapDialog(R.id.result_modes);
+        await("maps from result", () -> dialogView(R.id.map_maze) != null);
+        closeNegativeDialog();
+        ui(() -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        await("portrait restored", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT));
+        pass("non-scrolling results keep all controls visible with multiple awards and rotation");
     }
 
     private void arcadeChecks() throws Exception {
@@ -399,7 +501,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(preferences().getInt("best_CLASSIC_4",0)==80,"Sprint overwrote original score");
             check(dialogText().contains("Diamond hunter"),"Diamond award not displayed");
         });
-        closeNegativeDialog();
+        closeResults();
         pass("live Sprint collects a triple-score diamond, times out and awards a badge without touching classic records");
         openMenuItem(5, "Stats & achievements");
         await("badges", () -> dialogView(R.id.badge_summary)!=null);
@@ -735,6 +837,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                     "New personal best did not retain the old record and update the best score");
             check(entry.durationKnown && entry.activeDurationMillis == stats().elapsedMillis(SystemClock.uptimeMillis())
                             && !stats().isRunning(), "Finished duration did not stop with the game");
+            checkResultPanel();
             check("80".contentEquals(((TextView) dialogView(R.id.result_score)).getText()), "Result score is not rendered");
             check(dialogText().contains("NEW PERSONAL BEST") && dialogText().contains("Previous best: 40"),
                     "Result screen omitted its record comparison");
@@ -760,10 +863,10 @@ public final class SmokeInstrumentation extends Instrumentation {
 
         completeFixture(SnakeEngine.Mode.WRAP, 2,
                 "SNAKE1|24|24|WRAP|PAUSED|2|80|4|RIGHT|0,0|5,5;4,5;4,4;5,4;6,4;6,5;7,5", 80);
-        closeNegativeDialog();
+        closeResults();
         completeFixture(SnakeEngine.Mode.CLASSIC, 5,
                 "SNAKE1|24|24|CLASSIC|PAUSED|5|0|0|RIGHT|0,0|23,12;22,12;21,12", 0);
-        closeNegativeDialog();
+        closeResults();
         final String completed = onUi(() -> {
             check(history().totalGames() == 3 && history().size() == 3, "Three completed games must produce three results");
             check(history().totalFoods() == 6 && history().longestSnake() == 7,

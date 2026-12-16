@@ -1,4 +1,4 @@
-# Hadrobyte 1.3.0 – Arcade Update
+# Hadrobyte 1.3.1 – Fullscreen & Results Fix
 
 <img src="../branding/hadrobyte-icon-512.png" width="144" height="144" alt="Hadrobyte: a green pixel snake with golden food">
 
@@ -6,6 +6,12 @@
 [Česky](../README.md)
 
 Hadrobyte brings classic Snake to Android with a green pixel display, retro sounds and touch controls. Collect food, grow your snake and beat your own high score. Play at your own pace with open edges, or turn on solid walls for an extra challenge.
+
+## Full screen and results
+
+Enable **Full screen** in Settings to use more space for the board. The board keeps its size as you start and resume. The result card now shows the score, stats and all actions without scrolling. Tap the star row to cycle through multiple achievements.
+
+[Full-screen Maze](screenshots/hadrobyte-fullscreen.png) · [Portrait results](screenshots/hadrobyte-result.png) · [Landscape results](screenshots/hadrobyte-result-wide.png)
 
 ## Arcade Update
 
