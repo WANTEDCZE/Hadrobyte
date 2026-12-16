@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.2 — 2026-12-16
+
+- Opravena volba **Nabídka → Ukončit**. Po zavření hry zmizí i její karta z přehledu posledních aplikací.
+- Tlačítko **Domů** dál pozastaví hru a ponechá ji v přehledu. Rozehraná partie se zachová v obou případech.
+
+## 1.2.1 — GUI Update
+
+- Ikonový přepínač zvuku a zkratky k rekordům a nastavení.
+- Ikony startu, pauzy, opakování a aktualizovaný přehled skóre a rychlosti.
+- Čtyři sladěné motivy včetně ledově modrého.
+- Režim pouze gesty, celá obrazovka a volitelná LCD mřížka.
+- Rychlá navigace v nastavení, graf skóre v historii a zvýraznění nového rekordu.
+- Samostatný distribuční GitHub workflow s ověřením podpisu a konceptem vydání.
+- Zachované herní pravidlo, ID aplikace a formáty uložených dat.
+
 ## 1.2.0 — 2026-12-15
 
 ### Novinky

@@ -1,4 +1,4 @@
-# Hadrobyte 1.2.0
+# Hadrobyte 1.2.2
 
 <img src="../branding/hadrobyte-icon-512.png" width="144" height="144" alt="Hadrobyte: a green pixel snake with golden food">
 
@@ -7,9 +7,15 @@
 
 Hadrobyte brings classic Snake to Android with a green pixel display, retro sounds and touch controls. Collect food, grow your snake and beat your own high score. Play at your own pace with open edges, or turn on solid walls for an extra challenge.
 
-<img src="screenshots/hadrobyte-portrait.png" width="210" alt="Hadrobyte: green LCD theme"> <img src="screenshots/hadrobyte-amber.png" width="210" alt="Hadrobyte: amber theme"> <img src="screenshots/hadrobyte-dark.png" width="210" alt="Hadrobyte: dark contrast theme">
+## Screenshots
 
-Previews: [game result](screenshots/hadrobyte-result.png) · [game history](screenshots/hadrobyte-history.png).
+<img src="screenshots/hadrobyte-portrait.png" width="180" alt="Green LCD"> <img src="screenshots/hadrobyte-amber.png" width="180" alt="Amber display"> <img src="screenshots/hadrobyte-dark.png" width="180" alt="Dark theme"> <img src="screenshots/hadrobyte-ice.png" width="180" alt="Ice blue theme">
+
+[Game result](screenshots/hadrobyte-result.png) · [History and score chart](screenshots/hadrobyte-history.png)
+
+## Pause and exit
+
+Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit** to save the game, close it and remove its card from Recents. Open Hadrobyte again and tap **RESUME** to continue playing.
 
 ## Features
 
@@ -19,11 +25,13 @@ Previews: [game result](screenshots/hadrobyte-result.png) · [game history](scre
 - Direction buttons, continuous swipe controls and keyboard support.
 - Three swipe sensitivity levels, three button sizes, left/center/right control placement and a raised-controls option.
 - An isolated control preview to try gestures without affecting your saved game.
-- Green LCD, amber and dark high-contrast themes.
+- Four themes: green LCD, amber, dark high-contrast and ice blue.
+- Speaker mute/unmute icon, direct settings and high-score shortcuts, and a redesigned score/speed display.
+- Optional full screen, LCD grid and swipe-only mode without the direction pad.
 - Optional responsive turns for quicker changes of direction.
 - Eight retro sound effects, a separate turn-sound toggle, adjustable volume and optional haptic feedback.
 - A result screen with score, food, snake length, active play time and one-tap replay.
-- Your latest 20 results, mode/speed filters and lifetime statistics recorded from this version.
+- Your latest 20 results, score chart, mode/speed filters and lifetime statistics.
 - Saved games, a resume countdown and automatic pause when you leave the app.
 - Portrait and landscape layouts, with Czech and English text.
 - Offline play without ads or accounts.
@@ -34,7 +42,7 @@ See the [changelog](../CHANGELOG.md) for recent updates and the [roadmap](ROADMA
 
 Download the signed APK from **Releases** in this repository and open it on a phone running Android 11 or later. If Android asks, allow installation from the browser or file manager used to open the APK.
 
-The game starts in Czech. Switch to English through **Nabídka → Nastavení → Jazyk**. Sound, volume, haptic feedback and responsive turns are available in the same settings menu.
+The game starts in Czech. Switch to English through **Nabídka → Nastavení → Jazyk**. Tap the speaker icon to mute or unmute. The gear opens settings; the trophy opens high scores. Quick links in settings jump to each category, including appearance and sound.
 
 Installation and update details are in [INSTALL.md](INSTALL.md).
 

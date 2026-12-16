@@ -16,22 +16,23 @@ Windows:
 scripts\test-engine.cmd
 ```
 
-Skripty spouštějí dvě samostatné JVM sady, které nevyžadují emulátor:
+Skripty spouštějí tři samostatné JVM sady, které nevyžadují emulátor:
 
 | Sada | Ověřené případy | Ověření |
 | --- | --- | --- |
 | `EngineTests` | 23 | 65 277 |
 | `HistoryTests` | 15 | 3 087 |
+| `PaletteTests` | 4 motivy | 63 |
 
 `EngineTests` pokrývá pravidla hry, validaci pozice, vstupní frontu, gesta a plánování kroků. `HistoryTests` ověřuje omezení na 20 řádků, filtrování, souhrnné statistiky, opakované dokončení stejné partie, verzované formáty, poškozené vstupy a časování přes pauzu a obnovení. Zahrnuje také návaznost na skutečný uložený engine a 1 000 střídavě dokončených nebo opuštěných partií.
 
 ## Android build a lint
 
 ```bash
-./gradlew --no-daemon lintDebug assembleDebug assembleDebugAndroidTest assembleRelease bundleRelease
+./gradlew --no-daemon lintDebug assembleDebug assembleDebugAndroidTest assembleRelease
 ```
 
-Ve Windows použít `gradlew.bat`. Release APK a AAB bez podpisových proměnných zůstanou nepodepsané; postup podpisu je v [RELEASING.md](RELEASING.md). AAB je distribuční výstup pro Google Play; k přímé instalaci slouží podepsané APK.
+Ve Windows použít `gradlew.bat`. Release APK bez podpisových proměnných zůstane nepodepsané; postup podpisu je v [RELEASING.md](RELEASING.md).
 
 ## Instrumentační testy
 
@@ -47,13 +48,23 @@ adb shell am instrument -w -r cz.belohoubek.hadrobyte.test/cz.belohoubek.hadroby
 
 Úspěch vyžaduje `INSTRUMENTATION_RESULT: passed=true`, závěrečný výpis `PASS`, nenulový počet dokončených případů a ověření a `INSTRUMENTATION_CODE: -1`. Samotný návratový kód `adb` nemusí selhání runneru vyjádřit. Případné pády aplikace ukáže `adb logcat -b crash -d`.
 
-Runner obsahuje **33 scénářů**. Pokrývá start a odpočet, pauzu, návrat z pozadí, tlačítka, vstřikované dotykové události, nastavení, jazyk, klávesnici a obě orientace. Regrese gest zahrnují krátký tah bez MOVE, historii sloučených pohybů, plnou frontu zatáček, změnu aktivního prstu a zrušení dotyku.
+Runner pokrývá původní scénáře a nové kontroly GUI. Pokrývá start a odpočet, pauzu, návrat z pozadí, tlačítka, vstřikované dotykové události, nastavení, jazyk, klávesnici a obě orientace. Regrese gest zahrnují krátký tah bez MOVE, historii sloučených pohybů, plnou frontu zatáček, změnu aktivního prstu a zrušení dotyku.
 
 Nové kontroly ověřují tři citlivosti tahu, všechny motivy a zachování polohy posunu v nastavení, oddělený náhled ovládání a uložení voleb po opětovném spuštění aktivity. Celkem **36 rozložení** pokrývá všechny velikosti, polohy a vyšší umístění ovladače v obou orientacích, včetně dotykových ploch alespoň 48 dp a nepřekrývání prvků.
+
+Další scénáře ověřují ikonový přepínač reproduktoru, přímé zkratky, čtyři motivy, graf historie, uložení režimu pouze gesty a mřížky, celou obrazovku i návrat k tlačítkům.
 
 Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledkové obrazovce. Testy ověřují jediný zápis výsledku, opakování se stejnými pravidly, historii a její filtry, čas bez odpočtu a pauzy i převzetí starší uložené partie. Zvuková část kontroluje načtení všech osmi vzorků, samostatné vypnutí zvuku zatáčení a životní cyklus přehrávače.
 
 Debug podpis se liší od distribučního. Pro debug testy použít prostředí bez oficiální release instalace nebo zařízení určené k vývoji.
+
+## Ukončení a návrat do hry
+
+1. Během partie stisknout **Domů**. Ověřit přítomnost karty Hadrobyte v přehledu posledních aplikací a návrat k pozastavené hře.
+2. Vybrat **Nabídka → Ukončit**. Zkontrolovat zmizení karty ještě před opětovným spuštěním. V `adb shell dumpsys activity recents` nesmí zůstat úloha hry.
+3. Spustit hru z ikony. Ověřit původní pozici a skóre bez automatického spuštění odpočtu.
+
+Instrumentační test kontroluje počet vlastních úloh přes `ActivityManager.getAppTasks()`, zánik aktivity, uvolnění zvukového přehrávače a obnovu uložené partie.
 
 ## Aktualizace a zachování dat
 
@@ -68,8 +79,8 @@ Tuto kontrolu provést před instrumentací, která data aplikace resetuje:
 
 ## Kontrola na telefonu
 
-Na fyzickém zařízení ověřit zvuk při různých hlasitostech, samostatné vypnutí zvuku zatáčení, efekt rekordu, hmatovou odezvu, systémová gesta a návrat z pozadí. Pro všechny tři motivy a polohy ovladače zkontrolovat menší displeje, zvětšené písmo, orientaci na šířku a dostupnost tlačítek. Změny v náhledu ovládání nesmějí změnit skutečnou rozehranou hru.
+Na fyzickém zařízení ověřit zvuk při různých hlasitostech, samostatné vypnutí zvuku zatáčení, efekt rekordu, hmatovou odezvu, systémová gesta a návrat z pozadí. Pro všechny čtyři motivy a polohy ovladače zkontrolovat menší displeje, zvětšené písmo, orientaci na šířku a dostupnost tlačítek. Změny v náhledu ovládání nesmějí změnit skutečnou rozehranou hru.
 
 Při měření odezvy použít systémový záznam s úseky `Hadrobyte.input`, `Hadrobyte.direction`, `Hadrobyte.step` a `Hadrobyte.draw`. Porovnat rychlé dvojice zatáček, krátké tahy a běžné hraní při zapnutých i vypnutých zvucích. Úmyslné tempo pohybu je potřeba odlišit od prodlevy zpracování vstupu a zobrazení.
 
-Výsledky konkrétního vydání a rozsah měření jsou v [VERIFICATION.md](VERIFICATION.md). [GitHub CI](CI.md) má nakonfigurované JVM testy, lint, sestavení APK/AAB a instrumentaci na emulátorech API 30 a 36. Úspěch konkrétního běhu dokládají jeho protokoly.
+Výsledky konkrétního vydání a rozsah měření jsou v [VERIFICATION.md](VERIFICATION.md). [GitHub CI](CI.md) má nakonfigurované JVM testy, lint, sestavení APK a instrumentaci na emulátorech API 30 a 36. Úspěch konkrétního běhu dokládají jeho protokoly.

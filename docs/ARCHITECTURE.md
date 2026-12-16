@@ -1,13 +1,15 @@
 # Architektura
 
-Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.2.0 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
+Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.2.2 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
 
 | Součást | Odpovědnost |
 | --- | --- |
 | `MainActivity.java` | Ovládání, nastavení, výsledek partie, historie, životní cyklus a ukládání. |
 | `GameBoardView.java` | Vykreslení hrací plochy a příjem dotykových událostí. |
 | `RetroLayout.java` | Rozložení plochy a ovladače podle prostoru okna a zvolených rozměrů a polohy. |
-| `GameTheme.java` | Palety zeleného LCD, jantarového a tmavého kontrastního motivu. |
+| `GameTheme.java` | Čtyři palety: zelený LCD, jantarový, tmavý a ledově modrý motiv. |
+| `GlyphButton.java` | Ikonová tlačítka se standardním dotykem a přístupností. |
+| `HistoryChartView.java` | Graf filtrovaných skóre z existující historie. |
 | `ControlPreviewView.java` | Samostatná zkušební plocha pro gesta a tlačítka. |
 | `game/SnakeEngine.java` | Pohyb, potrava, kolize, skóre, fronta zatáček a validace uloženého stavu. |
 | `game/SwipeTracker.java` | Zpracování směrových gest. |
@@ -56,8 +58,14 @@ Aktivní čas běží od konce odpočtu do pauzy nebo dokončení. Obnovený ča
 
 Při načtení engine ověřuje rozměry plochy, tělo hada, potravu, skóre a konzistenci stavu. Běžící hra se obnoví pozastavená. Parsování historie je omezené velikostí a při neplatném formátu nemění dosavadní objekt. Uložené nastavení má přednost před výchozími hodnotami nové instalace.
 
+## Ukončení hry
+
+Při volbě **Nabídka → Ukončit** volá jediná aktivita aplikace `finishAndRemoveTask()`. Otevření nabídky již pozastavilo hru a uložilo stav. Při `onPause()` se zastaví zvuky i herní smyčka, při `onDestroy()` se uvolní přehrávač. Přechod na plochu ani do jiné aplikace úlohu neodebírá.
+
 ## Aktualizace dat
 
 Verze 1.2.0 zachovává rekordy, nastavení a pozici z Hadrobyte 1.1.0. Starší rozehraná partie nemá změřený úplný čas; po dohrání se jeho hodnota zobrazí jako nedostupná. Dříve dokončené hry se zpětně do nové historie nedoplňují. Hadrobyte a původní Snake Retro mají samostatný datový prostor.
+
+Verze 1.2.1 nemění formáty uložení ani existující klíče; přidává pouze `gesture_only`, `full_screen` a `lcd_grid`.
 
 Změna formátu uložení vyžaduje migraci a test starších stavů. Nové režimy a rychlosti musí mít jednoznačné klíče rekordů.

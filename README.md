@@ -3,15 +3,17 @@
 <img src="branding/hadrobyte-icon-512.png" width="144" height="144" alt="Ikona Hadrobyte: zelený pixelový had se zlatým soustem">
 
 **Retro had pro Android 11 a novější. Offline, bez reklam a bez účtu.**  
-Verze **1.2.0**
+Verze **1.2.2**
 
 Sbírej sousta, prodlužuj hada a překonej svůj rekord. Hadrobyte spojuje zelený pixelový displej s dotykovým ovládáním, retro zvuky a možností pokračovat v rozehrané hře.
 
 **Autor: Martin Bělohoubek** · [English](docs/README.en.md) · [Instalace](docs/INSTALL.md) · [Novinky](CHANGELOG.md)
 
-<img src="docs/screenshots/hadrobyte-portrait.png" width="210" alt="Hadrobyte: zelený LCD motiv"> <img src="docs/screenshots/hadrobyte-amber.png" width="210" alt="Hadrobyte: jantarový motiv"> <img src="docs/screenshots/hadrobyte-dark.png" width="210" alt="Hadrobyte: tmavý kontrastní motiv">
+## Vzhled hry
 
-Ukázky: [výsledek hry](docs/screenshots/hadrobyte-result.png) · [historie výsledků](docs/screenshots/hadrobyte-history.png).
+<img src="docs/screenshots/hadrobyte-portrait.png" width="180" alt="Zelený LCD displej"> <img src="docs/screenshots/hadrobyte-amber.png" width="180" alt="Jantarový displej"> <img src="docs/screenshots/hadrobyte-dark.png" width="180" alt="Tmavý motiv"> <img src="docs/screenshots/hadrobyte-ice.png" width="180" alt="Ledově modrý motiv">
+
+[Výsledek hry](docs/screenshots/hadrobyte-result.png) · [Historie s grafem skóre](docs/screenshots/hadrobyte-history.png)
 
 ## Co hra nabízí
 
@@ -20,11 +22,13 @@ Ukázky: [výsledek hry](docs/screenshots/hadrobyte-result.png) · [historie vý
 - **Tlačítka i tahy prstem**, tři citlivosti tahu a volitelná rychlá odezva zatáčení.
 - **Přizpůsobitelné ovládání:** tři velikosti tlačítek, poloha uprostřed nebo pro levou či pravou ruku a vyšší umístění.
 - **Náhled ovládání** v nastavení pro vyzkoušení gest bez změny rozehrané partie.
-- **Tři motivy:** zelený LCD, jantarový displej a tmavý kontrastní vzhled.
+- **Čtyři motivy:** zelený LCD, jantarový displej, tmavý kontrastní vzhled a ledově modrý.
+- **Nové rozhraní:** ikonový přepínač zvuku, rychlé zkratky k nastavení a rekordům, přehlednější skóre a rychlost.
+- **Volitelná celá obrazovka, LCD mřížka a režim pouze gesty** bez směrového ovladače.
 - **Osm retro zvuků**, samostatná volba zvuku zatáčení, hlasitost a hmatová odezva.
 - **18 místních rekordů**, zvlášť pro každý režim a počáteční rychlost.
 - **Výsledková obrazovka:** skóre, sousta, délka hada, čas a opakování se stejnými pravidly.
-- **Historie posledních 20 her**, filtrování podle režimu a rychlosti a celkové statistiky od této verze.
+- **Historie posledních 20 her**, graf skóre, filtrování podle režimu a rychlosti a celkové statistiky.
 - **Uložení rozehrané hry** a automatická pauza při opuštění aplikace.
 - **Čeština a angličtina**, rozložení na výšku i na šířku.
 - **Otevřený zdrojový kód** pod licencí MIT.
@@ -51,11 +55,17 @@ Směr lze měnit i souvislým tahem bez zvednutí prstu. Otočit se přímo zpě
 
 Za každé sousto získáš **10 × počáteční rychlost bodů**. Po každých pěti soustech se hra mírně zrychlí. Zvuk používá hlasitost médií telefonu a úroveň nastavenou ve hře.
 
+## Pauza a ukončení
+
+Tlačítko **Domů** hru pozastaví. K rozehrané partii se můžeš vrátit přes přehled posledních aplikací.
+
+Volba **Nabídka → Ukončit** uloží partii, zavře hru a odstraní její kartu z přehledu. Až Hadrobyte znovu otevřeš, klepni na **POKRAČOVAT**.
+
 ## Nastavení a výsledky
 
-V **Nabídka → Nastavení** si uprav ovládání a vyzkoušej náhled. Motiv se změní ihned. Režim a počáteční rychlost platí pro novou partii; současná hra si ponechá svá pravidla.
+Ikona reproduktoru zapíná a vypíná zvuk. Ikona ozubeného kola otevře nastavení; pohár otevře rekordy. V nastavení najdeš rychlé odkazy na jednotlivé kategorie, náhled ovládání, volbu režimu pouze gesty a celou obrazovku. Motiv se změní ihned. Režim a počáteční rychlost platí pro novou partii; současná hra si ponechá svá pravidla.
 
-Po dohrání můžeš přes **HRÁT ZNOVU** spustit stejný režim a rychlost. Čas hry nezahrnuje odpočet ani pauzu. Výsledky najdeš také v **Nabídka → Historie her**. Aktualizace z verze 1.1.0 zachovává dosavadní rekordy, nastavení i rozehranou hru.
+Po dohrání můžeš přes **HRÁT ZNOVU** spustit stejný režim a rychlost. Čas hry nezahrnuje odpočet ani pauzu. Výsledky najdeš také v **Nabídka → Historie her**. Při aktualizaci používej oficiální APK se stejným podpisem a neodinstalovávej původní hru.
 
 ## Soukromí
 
@@ -78,7 +88,7 @@ chmod +x gradlew scripts/test-engine.sh
 ./gradlew --no-daemon assembleDebug
 ```
 
-Výsledné APK je v `app/build/outputs/apk/debug/`. Podepsané APK a Android App Bundle pro Google Play popisuje [dokumentace pro vydávání](docs/RELEASING.md).
+Výsledné APK je v `app/build/outputs/apk/debug/`. Podepsané vydání APK a automatizaci GitHub Releases popisuje [dokumentace pro vydávání](docs/RELEASING.md).
 
 Náměty a chyby lze hlásit přes **Issues**. Úpravy kódu jsou vítané prostřednictvím pull requestů.
 

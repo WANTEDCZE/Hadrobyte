@@ -17,6 +17,7 @@ public final class RetroLayout extends ViewGroup {
     private int controlSize = 1;
     private int controlHand;
     private boolean raised;
+    private boolean gestureOnly;
 
     public RetroLayout(Context context, View header, View board, View menu,
                        View action, View pad, View footer) {
@@ -45,6 +46,13 @@ public final class RetroLayout extends ViewGroup {
         invalidate();
     }
 
+    public void setGestureOnly(boolean enabled) {
+        if (gestureOnly == enabled) return;
+        gestureOnly = enabled;
+        pad.setVisibility(enabled ? GONE : VISIBLE);
+        requestLayout();
+    }
+
     private int dp(float value) { return Math.round(value * density); }
     private int minimumPadSize() { return 3 * (int) Math.ceil(48 * density) + 2 * dp(5); }
     private int preferredPadSize() { return controlSize == 0 ? minimumPadSize() : Math.max(minimumPadSize(), dp(controlSize == 2 ? 218 : 182)); }
@@ -71,17 +79,61 @@ public final class RetroLayout extends ViewGroup {
         int w = Math.max(1, width - left - getPaddingRight());
         int h = Math.max(1, height - top - getPaddingBottom());
         int margin = Math.min(dp(w < dp(380) ? 16 : 24), Math.max(0, (w - minimumPadSize()) / 2));
-        if ((w > h * 1.15f || h < dp(430)) && w >= dp(360)) {
+        if (gestureOnly) {
+            gestures(left, top, w, h, margin, layout);
+        } else if ((w > h * 1.15f || h < dp(430)) && w >= dp(360)) {
             landscape(left, top, w, h, margin, layout);
         } else {
             portrait(left, top, w, h, margin, layout);
         }
     }
 
+    private void gestures(int left, int top, int w, int h, int margin, boolean layout) {
+        int headerH = h >= dp(230) ? dp(48) : 0;
+        int footerH = h >= dp(430) ? dp(20) : 0;
+        header.setVisibility(headerH > 0 ? VISIBLE : GONE);
+        footer.setVisibility(footerH > 0 ? VISIBLE : GONE);
+        int availableW = Math.max(1, w - 2 * margin);
+        int contentW = Math.min(availableW, dp(520));
+        int x = left + (w - contentW) / 2;
+        int gap = dp(8);
+        int actionH = dp(48);
+        place(pad, left, top, 0, 0, layout);
+        if (w > h * 1.15f && availableW >= dp(300)) {
+            int controlsW = Math.min(dp(132), Math.max(dp(96), availableW / 4));
+            int boardArea = availableW - controlsW - gap;
+            int boardH = Math.max(1, Math.min(h - headerH - gap * 2, Math.round(boardArea * 1.17f)));
+            int boardW = Math.max(1, Math.min(boardArea, Math.round(boardH / 1.17f)));
+            int areaX = left + margin + (controlHand == 1 ? controlsW + gap : 0);
+            int buttonsX = controlHand == 1 ? left + margin : left + margin + boardArea + gap;
+            place(header, left + margin, top, availableW, headerH, layout);
+            int boardY = top + headerH + Math.max(0, (h - headerH - boardH) / 2);
+            place(board, areaX + (boardArea - boardW) / 2, boardY, boardW, boardH, layout);
+            int by = top + headerH + Math.max(0, (h - headerH - 2 * actionH - gap) / 2);
+            place(menu, buttonsX, by, controlsW, actionH, layout);
+            place(action, buttonsX, by + actionH + gap, controlsW, actionH, layout);
+            footer.setVisibility(GONE); place(footer, left, top, 0, 0, layout);
+        } else {
+            int boardRoom = Math.max(1, h - headerH - footerH - actionH - 3 * gap);
+            int boardW = Math.max(1, Math.min(contentW, (int) (boardRoom / 1.17f)));
+            int boardH = Math.round(boardW * 1.17f);
+            int total = headerH + boardH + actionH + footerH + 3 * gap;
+            int y = top + Math.max(0, (h - total) / 2);
+            place(header, x, y, contentW, headerH, layout);
+            y += headerH + gap;
+            place(board, left + (w - boardW) / 2, y, boardW, boardH, layout);
+            y += boardH + gap;
+            int menuW = Math.max(1, (contentW - gap) / 2);
+            place(menu, x, y, menuW, actionH, layout);
+            place(action, x + menuW + gap, y, contentW - menuW - gap, actionH, layout);
+            place(footer, x, y + actionH + gap, contentW, footerH, layout);
+        }
+    }
+
     private void portrait(int left, int top, int w, int h, int margin, boolean layout) {
         boolean compact = h < dp(650);
         boolean shortWindow = h < dp(430);
-        int headerH = shortWindow ? 0 : dp(compact ? 48 : 62);
+        int headerH = shortWindow ? 0 : dp(compact ? 48 : 56);
         int footerH = shortWindow ? 0 : dp(compact ? 22 : 34);
         header.setVisibility(headerH == 0 ? GONE : VISIBLE);
         footer.setVisibility(footerH == 0 ? GONE : VISIBLE);

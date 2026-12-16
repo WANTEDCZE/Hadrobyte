@@ -31,4 +31,11 @@
     <item name="history_mode_filter" type="id" />
     <item name="history_speed_filter" type="id" />
     <item name="history_entries" type="id" />
+    <item name="settings_button" type="id" />
+    <item name="records_button" type="id" />
+    <item name="gesture_only_switch" type="id" />
+    <item name="fullscreen_switch" type="id" />
+    <item name="grid_switch" type="id" />
+    <item name="history_chart" type="id" />
+    <item name="result_records" type="id" />
 </resources>

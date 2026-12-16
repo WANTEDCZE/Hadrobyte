@@ -1,34 +1,45 @@
-# Hadrobyte 1.2.0
+# Hadrobyte 1.2.2 – Oprava ukončení hry a novinky z GUI Update
 
-Retro had pro Android 11 a novější od Martina Bělohoubka. Hraj offline, přizpůsob si ovládání a překonávej vlastní rekordy.
+## 🐛 1.2.2 – Oprava ukončení hry
 
-## Novinky
+Po volbě **Nabídka → Ukončit** se hra zavře a její karta zmizí z přehledu posledních aplikací. Tlačítko **Domů** hru pozastaví a ponechá ji v přehledu. V obou případech můžeš později pokračovat ze stejného místa.
 
-- Tři citlivosti tahů a tři velikosti směrových tlačítek.
-- Poloha ovladače uprostřed nebo pro levou či pravou ruku, volitelně výš.
-- Náhled pro vyzkoušení gest a tlačítek v nastavení.
-- Tři sladěné motivy: zelený LCD, jantarový displej a tmavý kontrastní.
-- Přehled po dohrání se skóre, sousty, délkou hada, časem a tlačítkem **HRÁT ZNOVU**.
-- Historie posledních 20 her s filtrováním a souhrnnými statistikami.
-- Samostatné vypnutí zvuku zatáčení a zvuk nového osobního rekordu.
+## 🎨 1.2.1 – GUI Update
 
-Dva režimy okrajů, devět rychlostí, 18 místních rekordů, uložení rozehrané hry a čeština s angličtinou. Bez reklam a účtu.
+Verze 1.2.2 obsahuje také všechna vylepšení rozhraní z předchozí aktualizace.
 
-## Instalace a aktualizace
+- **Zvuk a zkratky** – klepnutím na reproduktor zapneš nebo vypneš zvuk. Pohár otevře rekordy a ozubené kolo nastavení.
+- **Herní obrazovka** – přehlednější zobrazení skóre a rychlosti, nové ikony pro start, pauzu a opakování hry.
+- **Čtyři barevné motivy** – zelený LCD, jantarový, tmavý a nový ledově modrý.
+- **Hraní na celé obrazovce** – můžeš skrýt směrová tlačítka, hrát pouze gesty a vypnout LCD mřížku.
+- **Nastavení** – rychlé odkazy tě přesunou přímo do vybrané kategorie.
+- **Výsledky** – historie ukazuje vývoj skóre v grafu. Po dohrání hra zvýrazní nový osobní rekord.
 
-V části **Assets** stáhni `Hadrobyte-1.2.0-Android11.apk` a otevři ho na telefonu s Androidem 11 nebo novějším. Aktualizaci instaluj přes předchozí Hadrobyte; rekordy, nastavení a rozehraná hra zůstávají zachované.
+## 📲 Instalace
 
-**Autor:** Martin Bělohoubek. Vyvinuto s pomocí AI při programování a tvorbě grafiky.  
-**Licence:** MIT.
+V části **Assets** stáhni `Hadrobyte-1.2.2-Android11.apk` pro Android 11 a novější. Aktualizaci nainstaluj přes předchozí oficiální verzi bez odinstalování. Zachováš si tak rozehranou partii, rekordy, historii i nastavení.
 
 ---
 
 ## English
 
-Hadrobyte 1.2.0 is a retro Snake game for Android 11 and later, created by Martin Bělohoubek.
+### 🐛 1.2.2 – Exit fix
 
-This update adds adjustable swipe sensitivity, button size and control placement, an isolated control preview, green LCD/amber/dark themes, a detailed game-result screen, one-tap replay and a filterable history of your latest 20 games. Turn sounds can be muted separately, and personal bests have their own sound effect.
+**Menu → Exit** now closes Hadrobyte and removes its card from Recents. **Home** pauses the game and keeps it in Recents. Either way, you can pick up where you left off.
 
-Play offline with two edge modes, nine starting speeds, local records and saved games. No ads or account required. Install the APK over the previous official version to preserve your data.
+### 🎨 1.2.1 – GUI Update
 
-Developed with AI assistance for programming and artwork. Released under the MIT license.
+Version 1.2.2 also includes all the interface improvements from the previous release.
+
+- **Sound and shortcuts** – tap the speaker to toggle sound, the trophy to view high scores or the gear to open settings.
+- **Game screen** – clearer score and speed indicators, plus new icons for play, pause and replay.
+- **Four themes** – green LCD, amber, dark and the new ice blue.
+- **Full-screen play** – hide the direction pad, play with swipes alone and toggle the LCD grid.
+- **Settings** – jump straight to any category using quick links.
+- **Results** – track your scores on a chart in Game History and see new personal bests highlighted after each game.
+
+### 📲 Installation
+
+Download `Hadrobyte-1.2.2-Android11.apk` from **Assets** for Android 11 or later. Install it over the previous official version to keep your saved game, high scores, history and settings.
+
+Martin Bělohoubek · MIT

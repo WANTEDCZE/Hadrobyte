@@ -15,6 +15,8 @@ Novější oficiální APK instaluj přes stávající aplikaci. Aktualizace pou
 
 Verze 1.2.0 zachová data z Hadrobyte 1.1.0. Nová historie se začne plnit dokončenými partiemi po aktualizaci. U hry rozehrané ve starší verzi nebude uveden úplný čas, protože jej tehdy aplikace neměřila.
 
+Verzi 1.2.2 můžeš nainstalovat přímo přes oficiální vydání 1.2.0 nebo 1.2.1. Formát uložených dat zůstává stejný.
+
 Hadrobyte a původní Snake Retro jsou samostatné aplikace a mohou být nainstalované současně. Rekordy a rozehraná hra zůstávají v původní aplikaci; automatický přenos do Hadrobyte není k dispozici.
 
 ## Řešení potíží
@@ -24,7 +26,7 @@ Hadrobyte a původní Snake Retro jsou samostatné aplikace a mohou být nainsta
 | APK nejde nainstalovat | Ověř Android 11+, dokončené stažení a použití podepsaného APK z Releases. |
 | Android hlásí jiný podpis | Vývojové a oficiální sestavení mohou mít odlišný podpis. Použij aktualizaci ze stejného zdroje jako stávající instalaci. |
 | Soubor obsahuje v názvu `unsigned` | Jde o vývojový výstup. Pro hraní stáhni podepsané APK z Releases. |
-| Není slyšet zvuk | Zapni zvuk ve hře a zkontroluj herní hlasitost, hlasitost médií telefonu a aktivní audio výstup. |
+| Není slyšet zvuk | Klepni na ikonu reproduktoru a zapni zvuk ve hře a zkontroluj herní hlasitost, hlasitost médií telefonu a aktivní audio výstup. |
 | Had po návratu stojí | Hra se při přerušení pozastaví. Stiskni **POKRAČOVAT**. |
 | Zatáčky mají jiné tempo | V Nastavení zvol **Rychlou odezvu**, nebo ji vypni pro klasické pravidelné kroky. |
 | Krátké tahy se hůře rozpoznávají | V Nastavení zvyš citlivost tahu a vyzkoušej náhled ovládání. |

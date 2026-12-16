@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
 import android.media.AudioManager;
 import android.os.Build;
@@ -60,13 +61,16 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     private SharedPreferences prefs;
     private GameBoardView board;
     private RetroLayout layout;
-    private Button actionButton, centerButton, soundButton;
+    private Button actionButton;
+    private GlyphButton centerButton, soundButton;
+    private int actionGlyph;
     private TextView footer;
     private SoundEffects soundEffects;
     private AlertDialog activeDialog;
     private boolean czech, sound, haptics;
     private boolean responsiveTurns;
     private boolean turnSounds, raisedControls;
+    private boolean gestureOnly, fullScreen, gridVisible;
     private int swipeSensitivity, controlSize, controlHand;
     private GameTheme theme = GameTheme.CLASSIC;
     private final GameHistory history = new GameHistory();
@@ -153,6 +157,9 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         responsiveTurns = prefs.getBoolean("responsive_turns", true);
         turnSounds = prefs.getBoolean("turn_sounds", true);
         raisedControls = prefs.getBoolean("raised_controls", false);
+        gestureOnly = prefs.getBoolean("gesture_only", false);
+        fullScreen = prefs.getBoolean("full_screen", false);
+        gridVisible = prefs.getBoolean("lcd_grid", true);
         swipeSensitivity = clampChoice(prefs.getInt("swipe_sensitivity", 1), 2);
         controlSize = clampChoice(prefs.getInt("control_size", 1), 2);
         controlHand = clampChoice(prefs.getInt("control_hand", 0), 2);
@@ -217,17 +224,16 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         LinearLayout wordmark = new LinearLayout(this);
         wordmark.setOrientation(LinearLayout.VERTICAL);
         TextView title = label("HADROBYTE", 22, theme.paper, true);
-        title.setLetterSpacing(.08f);
+        title.setLetterSpacing(.065f);
         title.setMaxLines(1);
         title.setAutoSizeTextTypeUniformWithConfiguration(14, 22, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         wordmark.addView(title);
-        TextView edition = label("P I X E L   A R C A D E", 9, theme.muted, true);
+        TextView edition = label("PIXEL ARCADE", 9, theme.muted, true);
         edition.setPadding(0, dp(2), 0, 0);
         wordmark.addView(edition);
         header.addView(wordmark, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        soundButton = button("", false);
+        soundButton = glyphButton(R.drawable.ic_gui_volume_on, tr("Vypnout zvuk", "Turn sound off"));
         soundButton.setId(R.id.sound_button);
-        soundButton.setTextSize(10);
         soundButton.setOnClickListener(v -> {
             sound = !sound;
             prefs.edit().putBoolean("sound", sound).apply();
@@ -235,17 +241,28 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             if (sound) playSound(SoundEffects.Cue.EAT);
             refresh();
         });
-        header.addView(soundButton, new LinearLayout.LayoutParams(dp(88), dp(48)));
+        addHeaderButton(header, soundButton);
+        GlyphButton records = glyphButton(R.drawable.ic_gui_trophy, tr("Rekordy", "High scores"));
+        records.setId(R.id.records_button);
+        records.setOnClickListener(v -> { pauseGame(); showRecords(); });
+        addHeaderButton(header, records);
+        GlyphButton settings = glyphButton(R.drawable.ic_gui_settings, tr("Nastavení", "Settings"));
+        settings.setId(R.id.settings_button);
+        settings.setOnClickListener(v -> { pauseGame(); showSettings(); });
+        addHeaderButton(header, settings);
 
         board = new GameBoardView(this, engine, this);
         board.setId(R.id.game_board);
         board.setTheme(theme);
         board.setSwipeSensitivity(swipeSensitivity);
+        board.setGridVisible(gridVisible);
         Button menuButton = button(tr("NABÍDKA", "MENU"), false);
         menuButton.setId(R.id.menu_button);
+        addButtonGlyph(menuButton, R.drawable.ic_gui_menu, theme.paper);
         menuButton.setOnClickListener(v -> showMenu());
         actionButton = button("START", true);
         actionButton.setId(R.id.action_button);
+        actionGlyph = 0;
         actionButton.setOnClickListener(v -> primaryAction());
 
         DirectionPad pad = new DirectionPad(this);
@@ -253,18 +270,18 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         Button down = directionButton("▼", "8", tr("Dolů", "Down"), SnakeEngine.Direction.DOWN, R.id.down_button);
         Button left = directionButton("◀", "4", tr("Doleva", "Left"), SnakeEngine.Direction.LEFT, R.id.left_button);
         Button right = directionButton("▶", "6", tr("Doprava", "Right"), SnakeEngine.Direction.RIGHT, R.id.right_button);
-        centerButton = button("▶", false);
+        centerButton = glyphButton(R.drawable.ic_gui_play, "START");
         centerButton.setId(R.id.center_button);
-        centerButton.setTextSize(19);
         centerButton.setOnClickListener(v -> primaryAction());
         pad.addView(up); pad.addView(left); pad.addView(centerButton); pad.addView(right); pad.addView(down);
 
-        footer = label(tr("TLAČÍTKA  /  TAH PRSTEM", "BUTTONS  /  SWIPE TO TURN"), 9, theme.muted, true);
+        footer = label(gestureOnly ? tr("TAHEM PRSTU", "SWIPE TO TURN") : tr("TLAČÍTKA  /  TAH PRSTEM", "BUTTONS  /  SWIPE TO TURN"), 9, theme.muted, true);
         footer.setGravity(Gravity.CENTER);
         footer.setLetterSpacing(.12f);
         footer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         layout = new RetroLayout(this, header, board, menuButton, actionButton, pad, footer);
         layout.configure(theme, controlSize, controlHand, raisedControls);
+        layout.setGestureOnly(gestureOnly);
         layout.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -280,8 +297,41 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             if (controller != null) controller.setSystemBarsAppearance(0,
                     WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                             | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            applySystemBars();
         });
         refresh();
+    }
+
+    private GlyphButton glyphButton(int icon, String description) {
+        GlyphButton button = new GlyphButton(this);
+        styleButton(button, false);
+        button.setText("");
+        button.setGlyph(icon, theme.paper);
+        button.setContentDescription(description);
+        return button;
+    }
+
+    private void addHeaderButton(LinearLayout header, GlyphButton button) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(48));
+        lp.leftMargin = dp(4);
+        header.addView(button, lp);
+    }
+
+    private void addButtonGlyph(Button button, int resource, int tint) {
+        Drawable drawable = getDrawable(resource);
+        if (drawable == null) return;
+        drawable = drawable.mutate(); drawable.setTint(tint);
+        int size = dp(18); drawable.setBounds(0, 0, size, size);
+        button.setCompoundDrawablePadding(dp(5));
+        button.setCompoundDrawablesRelative(drawable, null, null, null);
+    }
+
+    private void applySystemBars() {
+        WindowInsetsController controller = getWindow().getDecorView().getWindowInsetsController();
+        if (controller == null) return;
+        controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (fullScreen && activeDialog == null && hasWindowFocus()) controller.hide(WindowInsets.Type.systemBars());
+        else controller.show(WindowInsets.Type.systemBars());
     }
 
     private Button directionButton(String arrow, String number, String description,
@@ -315,16 +365,16 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         button.setMinHeight(0); button.setMinimumHeight(0);
         button.setStateListAnimator(null);
         button.setSoundEffectsEnabled(false);
-        button.setElevation(dp(2));
+        button.setElevation(dp(1));
         button.setGravity(Gravity.CENTER);
         button.setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         int[] colors = primary ? new int[]{theme.primaryTop, theme.primaryBottom}
                 : new int[]{theme.buttonTop, theme.buttonBottom};
         GradientDrawable background = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors);
-        background.setCornerRadius(dp(15));
+        background.setCornerRadius(dp(12));
         background.setStroke(dp(1), primary ? theme.accent : theme.buttonStroke);
         GradientDrawable mask = new GradientDrawable();
-        mask.setColor(Color.WHITE); mask.setCornerRadius(dp(15));
+        mask.setColor(Color.WHITE); mask.setCornerRadius(dp(12));
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(Color.argb(45, 255, 255, 255)),
                 background, mask));
         // Haptics are explicit so the in-game setting applies consistently.
@@ -348,9 +398,14 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                 : state == SnakeEngine.State.PAUSED ? tr("POKRAČOVAT", "RESUME")
                 : state == SnakeEngine.State.READY ? "START" : tr("HRÁT ZNOVU", "PLAY AGAIN");
         setTextIfChanged(actionButton, action);
-        setTextIfChanged(centerButton, playing ? "Ⅱ" : "▶");
+        int glyph = playing ? R.drawable.ic_gui_pause
+                : state == SnakeEngine.State.GAME_OVER || state == SnakeEngine.State.WON ? R.drawable.ic_gui_restart : R.drawable.ic_gui_play;
+        centerButton.setGlyph(glyph, theme.paper);
+        if (actionGlyph != glyph) { actionGlyph = glyph; addButtonGlyph(actionButton, glyph, theme.primaryText); }
         if (!TextUtils.equals(centerButton.getContentDescription(), action)) centerButton.setContentDescription(action);
-        setTextIfChanged(soundButton, sound ? tr("ZVUK ZAP", "SOUND ON") : tr("ZVUK VYP", "SOUND OFF"));
+        soundButton.setGlyph(sound ? R.drawable.ic_gui_volume_on : R.drawable.ic_gui_volume_off, sound ? theme.accent : theme.muted);
+        String soundState = sound ? tr("Zapnuto", "On") : tr("Vypnuto", "Off");
+        if (!TextUtils.equals(soundButton.getStateDescription(), soundState)) soundButton.setStateDescription(soundState);
         String soundDescription = sound ? tr("Vypnout zvuk", "Turn sound off") : tr("Zapnout zvuk", "Turn sound on");
         if (!TextUtils.equals(soundButton.getContentDescription(), soundDescription)) soundButton.setContentDescription(soundDescription);
         board.update(czech, currentBest(), countdown, newRecord);
@@ -497,7 +552,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                     if (index == 4) showHistory();
                     if (index == 5) showHelp();
                     if (index == 6) showAbout();
-                    if (index == 7) finish();
+                    // Only explicit Exit removes the game from Recents. Home keeps it paused.
+                    if (index == 7) finishAndRemoveTask();
                 }).setNegativeButton(tr("Zavřít", "Close"), null).create();
         showDialog(dialog);
     }
@@ -524,7 +580,18 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         scroll.setFillViewport(false);
         scroll.addView(content);
 
-        section(content, tr("OVLÁDÁNÍ", "CONTROLS"));
+        // Quick navigation jumps within the same scroll view; existing controls keep their IDs.
+        LinearLayout jumpRow1 = new LinearLayout(this), jumpRow2 = new LinearLayout(this), jumpRow3 = new LinearLayout(this);
+        content.addView(jumpRow1); content.addView(jumpRow2); content.addView(jumpRow3);
+        Button jumpControl = jumpButton(jumpRow1, tr("Ovládání", "Controls"));
+        Button jumpLook = jumpButton(jumpRow1, tr("Vzhled", "Appearance"));
+        Button jumpAudio = jumpButton(jumpRow2, tr("Zvuk", "Sound"));
+        Button jumpGame = jumpButton(jumpRow2, tr("Hra", "Game"));
+        Button jumpLanguage = jumpButton(jumpRow3, tr("Jazyk", "Language"));
+        Button jumpAbout = jumpButton(jumpRow3, tr("O hře", "About"));
+        jumpAbout.setOnClickListener(v -> showAbout());
+        TextView controlsHeading = section(content, tr("OVLÁDÁNÍ", "CONTROLS"));
+        jumpControl.setOnClickListener(v -> scroll.smoothScrollTo(0, controlsHeading.getTop()));
         addSwitch(content, R.id.responsive_switch, tr("Rychlá odezva zatáčení", "Responsive turns"), responsiveTurns,
                 (button, checked) -> { responsiveTurns = checked; saveSettings(); });
         paragraph(content, tr("Zapnuto: zatáčky mohou uspíšit další krok. Vypnuto: klasické pravidelné tempo.",
@@ -535,8 +602,15 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         addSwitch(content, R.id.raised_controls_switch, tr("Ovladač výš", "Raise controls"), raisedControls,
                 (button, checked) -> { raisedControls = checked; saveSettings(); applyControlSettings(); });
 
-        section(content, tr("VZHLED A NÁHLED OVLÁDÁNÍ", "APPEARANCE & CONTROL PREVIEW"));
+        addSwitch(content, R.id.gesture_only_switch, tr("Jen gesta (skrýt směrová tlačítka)", "Swipe only (hide direction pad)"), gestureOnly,
+                (button, checked) -> { gestureOnly = checked; saveSettings(); applyControlSettings(); });
+        TextView lookHeading = section(content, tr("VZHLED A NÁHLED OVLÁDÁNÍ", "APPEARANCE & CONTROL PREVIEW"));
+        jumpLook.setOnClickListener(v -> scroll.smoothScrollTo(0, lookHeading.getTop()));
         Button themeButton = settingButton(content, themeTitle(), R.id.theme_button);
+        addSwitch(content, R.id.fullscreen_switch, tr("Celá obrazovka", "Full screen"), fullScreen,
+                (button, checked) -> { fullScreen = checked; saveSettings(); });
+        addSwitch(content, R.id.grid_switch, tr("LCD mřížka", "LCD grid"), gridVisible,
+                (button, checked) -> { gridVisible = checked; saveSettings(); applyControlSettings(); });
         ControlPreviewView preview = new ControlPreviewView(this);
         preview.setId(R.id.control_preview);
         preview.setCzech(czech);
@@ -588,7 +662,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             buildInterface(); showSettings(position);
         });
 
-        section(content, tr("ZVUK A HMATOVÁ ODEZVA", "SOUND & HAPTICS"));
+        TextView audioHeading = section(content, tr("ZVUK A HMATOVÁ ODEZVA", "SOUND & HAPTICS"));
+        jumpAudio.setOnClickListener(v -> scroll.smoothScrollTo(0, audioHeading.getTop()));
         addSwitch(content, R.id.sound_switch, tr("Retro zvuky", "Retro sounds"), sound, (button, checked) -> {
             sound = checked; saveSettings(); soundEffects.setEnabled(sound);
             if (sound) playSound(SoundEffects.Cue.EAT);
@@ -617,7 +692,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         addSwitch(content, R.id.haptic_switch, tr("Hmatová odezva", "Haptic feedback"), haptics,
                 (button, checked) -> { haptics = checked; saveSettings(); });
 
-        section(content, tr("NOVÁ HRA", "NEW GAME"));
+        TextView gameHeading = section(content, tr("NOVÁ HRA", "NEW GAME"));
+        jumpGame.setOnClickListener(v -> scroll.smoothScrollTo(0, gameHeading.getTop()));
         Button modeButton = settingButton(content, modeTitle(nextMode), R.id.mode_button);
         modeButton.setOnClickListener(v -> {
             nextMode = nextMode == SnakeEngine.Mode.WRAP ? SnakeEngine.Mode.CLASSIC : SnakeEngine.Mode.WRAP;
@@ -645,7 +721,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         paragraph(content, tr("1 = pohoda · 9 = rychlé prsty. Režim a rychlost se použijí pro novou hru.",
                 "1 = easy pace · 9 = quick fingers. Mode and speed apply to the next game."));
 
-        section(content, tr("JAZYK", "LANGUAGE"));
+        TextView languageHeading = section(content, tr("JAZYK", "LANGUAGE"));
+        jumpLanguage.setOnClickListener(v -> scroll.smoothScrollTo(0, languageHeading.getTop()));
         Button language = settingButton(content, czech ? "Čeština  /  EN" : "English  /  CZ", R.id.language_button);
         language.setOnClickListener(v -> {
             int position = scroll.getScrollY();
@@ -666,11 +743,19 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         return content;
     }
 
-    private void section(LinearLayout content, String text) {
+    private Button jumpButton(LinearLayout row, String title) {
+        Button button = button(title, false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1);
+        lp.setMargins(dp(3), dp(3), dp(3), dp(3)); row.addView(button, lp);
+        return button;
+    }
+
+    private TextView section(LinearLayout content, String text) {
         TextView heading = label(text, 11, theme.accent, true);
         heading.setLetterSpacing(.08f);
         heading.setPadding(0, dp(18), 0, dp(8));
         content.addView(heading);
+        return heading;
     }
 
     private void paragraph(LinearLayout content, String text) {
@@ -710,8 +795,9 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     }
 
     private void applyControlSettings() {
-        if (board != null) board.setSwipeSensitivity(swipeSensitivity);
-        if (layout != null) layout.configure(theme, controlSize, controlHand, raisedControls);
+        if (board != null) { board.setSwipeSensitivity(swipeSensitivity); board.setGridVisible(gridVisible); }
+        if (layout != null) { layout.configure(theme, controlSize, controlHand, raisedControls); layout.setGestureOnly(gestureOnly); }
+        if (footer != null) footer.setText(gestureOnly ? tr("TAHEM PRSTU", "SWIPE TO TURN") : tr("TLAČÍTKA  /  TAH PRSTEM", "BUTTONS  /  SWIPE TO TURN"));
     }
 
     private String sensitivityTitle() {
@@ -731,7 +817,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
 
     private String themeTitle() {
         String title = theme == GameTheme.AMBER ? tr("Jantarový displej", "Amber display")
-                : theme == GameTheme.DARK ? tr("Tmavý kontrastní", "Dark contrast") : tr("Zelený LCD", "Green LCD");
+                : theme == GameTheme.DARK ? tr("Tmavý kontrastní", "Dark contrast")
+                : theme == GameTheme.ICE ? tr("Ledově modrý", "Ice blue") : tr("Zelený LCD", "Green LCD");
         return tr("Motiv: ", "Theme: ") + title;
     }
 
@@ -747,6 +834,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         prefs.edit().putString("language", czech ? "cs" : "en").putBoolean("sound", sound)
                 .putBoolean("haptics", haptics).putBoolean("responsive_turns", responsiveTurns)
                 .putBoolean("turn_sounds", turnSounds).putBoolean("raised_controls", raisedControls)
+                .putBoolean("gesture_only", gestureOnly).putBoolean("full_screen", fullScreen).putBoolean("lcd_grid", gridVisible)
                 .putInt("swipe_sensitivity", swipeSensitivity).putInt("control_size", controlSize)
                 .putInt("control_hand", controlHand).putString("theme", theme.id)
                 .putInt("sound_volume", soundVolume).putInt("level", nextLevel).putString("mode", nextMode.name()).apply();
@@ -812,6 +900,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         eyebrow.setPadding(0, dp(12), 0, dp(6)); content.addView(eyebrow);
         TextView score = label(Integer.toString(entry.score), 46, theme.paper, true);
         score.setId(R.id.result_score); score.setGravity(Gravity.CENTER); content.addView(score);
+        if (entry.isNewRecord()) { score.setTextColor(theme.accent); score.setAlpha(.65f); score.animate().alpha(1f).setDuration(240).start(); }
         TextView caption = label(tr("BODŮ", "POINTS"), 11, theme.muted, true);
         caption.setGravity(Gravity.CENTER); caption.setPadding(0, 0, 0, dp(14)); content.addView(caption);
         addStatRow(content, tr("SNĚDENO", "FOOD EATEN"), Integer.toString(entry.foods),
@@ -829,6 +918,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                 "Play time is unavailable for this older saved game."));
         Button again = settingButton(content, tr("HRÁT ZNOVU", "PLAY AGAIN"), R.id.result_play_again);
         styleButton(again, true); again.setMinHeight(dp(54));
+        addButtonGlyph(again, R.drawable.ic_gui_restart, theme.primaryText);
         again.setOnClickListener(v -> {
             if (activeDialog != null) activeDialog.dismiss();
             activeDialog = null;
@@ -836,7 +926,11 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             saveSettings(); resetGame(); beginCountdown();
         });
         Button previous = settingButton(content, tr("HISTORIE HER", "GAME HISTORY"), R.id.result_history);
+        addButtonGlyph(previous, R.drawable.ic_gui_history, theme.paper);
         previous.setOnClickListener(v -> showHistory());
+        Button records = settingButton(content, tr("REKORDY", "HIGH SCORES"), R.id.result_records);
+        addButtonGlyph(records, R.drawable.ic_gui_trophy, theme.paper);
+        records.setOnClickListener(v -> showRecords());
         ScrollView scroll = new ScrollView(this); scroll.addView(content);
         showDialog(new AlertDialog.Builder(this).setTitle(entry.won ? tr("Vítězství!", "You won!") : tr("Výsledek hry", "Game result"))
                 .setView(scroll).setNegativeButton(tr("Zavřít", "Close"), null).create());
@@ -878,6 +972,10 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         final int[] filters = {0, 0};
         Button modeFilter = settingButton(content, tr("Režim: Všechny", "Mode: All"), R.id.history_mode_filter);
         Button speedFilter = settingButton(content, tr("Rychlost: Všechny", "Speed: All"), R.id.history_speed_filter);
+        paragraph(content, tr("Vývoj skóre · od nejstarší hry k nejnovější", "Score trend · oldest to newest"));
+        HistoryChartView chart = new HistoryChartView(this, theme);
+        chart.setId(R.id.history_chart);
+        content.addView(chart, new LinearLayout.LayoutParams(-1, dp(108)));
         LinearLayout entries = new LinearLayout(this);
         entries.setId(R.id.history_entries); entries.setOrientation(LinearLayout.VERTICAL);
         content.addView(entries);
@@ -885,7 +983,9 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             SnakeEngine.Mode mode = filters[0] == 1 ? SnakeEngine.Mode.WRAP : filters[0] == 2 ? SnakeEngine.Mode.CLASSIC : null;
             modeFilter.setText(String.format(Locale.ROOT, tr("Režim: %s", "Mode: %s"), mode == null ? tr("Všechny", "All") : modeTitle(mode)));
             speedFilter.setText(String.format(Locale.ROOT, tr("Rychlost: %s", "Speed: %s"), filters[1] == 0 ? tr("Všechny", "All") : Integer.toString(filters[1])));
-            renderHistory(entries, history.filter(mode, filters[1]));
+            List<GameHistory.Entry> filtered = history.filter(mode, filters[1]);
+            chart.setEntries(filtered);
+            renderHistory(entries, filtered);
         };
         modeFilter.setOnClickListener(v -> { filters[0] = (filters[0] + 1) % 3; render.run(); });
         speedFilter.setOnClickListener(v -> { filters[1] = (filters[1] + 1) % 10; render.run(); });
@@ -938,13 +1038,13 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         String body = tr(
                 "Sbírej potravu a prodlužuj hada. Za každé sousto dostaneš 10 × počáteční rychlost bodů. Po každých pěti soustech se hra mírně zrychlí.\n\n"
                 + "Ovládání: směrová tlačítka reagují už na stisk. Po displeji můžeš táhnout a měnit směr bez zvednutí prstu. Na klávesnici fungují šipky, WASD i 2/4/6/8. Mezerník nebo 5 přepíná pauzu. Otočit se přímo zpět není možné.\n\n"
-                + "V nastavení můžeš upravit citlivost tahů, velikost a polohu tlačítek. Ovládání si vyzkoušej v náhledu. Rychlá odezva dovoluje dřívější zatáčení; po vypnutí se had pohybuje v klasickém pravidelném tempu.\n\n"
+                + "Ikona reproduktoru zapíná a vypíná zvuk. V nastavení můžeš skrýt ovladač, zapnout celou obrazovku a upravit citlivost tahů, velikost a polohu tlačítek. Ovládání si vyzkoušej v náhledu. Rychlá odezva dovoluje dřívější zatáčení; po vypnutí se had pohybuje v klasickém pravidelném tempu.\n\n"
                 + "Průchozí okraje: had vyjede na protější straně. Pevné okraje: náraz do stěny končí hru. Náraz do vlastního těla končí hru v obou režimech.\n\n"
                 + "Po přepnutí do jiné aplikace se hra pozastaví. Výsledek dokončené partie najdeš v historii posledních 20 her. Čas partie nezahrnuje pauzu ani odpočet. Rozehraná hra, historie a rekordy zůstávají v telefonu. Zvuky používají hlasitost médií.\n\n"
                 + "HADROBYTE · Android 11+\nSamostatná hra inspirovaná klasickými mobilními hady. Bez reklam, účtu a internetového připojení.",
                 "Eat food and grow your snake. Each bite earns 10 × starting speed points. Every five bites make the game a little faster.\n\n"
                 + "Controls: direction buttons react on touch-down. Swipe and change direction without lifting your finger. Keyboard: arrows, WASD or 2/4/6/8. Space or 5 pauses/resumes. You cannot turn directly backwards.\n\n"
-                + "Adjust swipe sensitivity, button size and position in settings, then try the control preview. Responsive turns allow earlier direction changes; turn this off for classic regular timing.\n\n"
+                + "Use the speaker icon to mute or unmute. In settings, hide the direction pad, enable full screen, adjust swipe sensitivity, button size and position, then try the control preview. Responsive turns allow earlier direction changes; turn this off for classic regular timing.\n\n"
                 + "Open edges: cross to the opposite side. Solid walls: hitting an edge ends the game. Hitting your own body ends the game in both modes.\n\n"
                 + "Switching apps pauses the game. Completed results appear in your latest 20 games. Play time excludes pauses and countdowns. Your saved game, history and records stay on this device. Sounds follow media volume.\n\n"
                 + "HADROBYTE · Android 11+\nAn independent game inspired by classic mobile Snake. No ads, account or internet required.");
@@ -953,7 +1053,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     }
 
     private void showAbout() {
-        String version = "1.2.0";
+        String version = "1.2.2";
         try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
         catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
         String message = "HADROBYTE " + version + " · Android 11+\n\n"
@@ -975,7 +1075,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     private void showDialog(AlertDialog dialog) {
         if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
         activeDialog = dialog;
-        dialog.setOnDismissListener(d -> { if (activeDialog == dialog) activeDialog = null; });
+        dialog.setOnDismissListener(d -> { if (activeDialog == dialog) { activeDialog = null; if (layout != null) layout.post(this::applySystemBars); } });
         dialog.show();
         for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
             Button action = dialog.getButton(which);
@@ -1027,6 +1127,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         super.onResume(); foreground = true;
         if (soundEffects != null) soundEffects.setForeground(true);
         refresh();
+        if (layout != null) layout.post(this::applySystemBars);
         handler.post(this::maybeShowResult);
     }
 
@@ -1047,6 +1148,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && layout != null) applySystemBars();
         if (!hasFocus && engine != null && (engine.getState() == SnakeEngine.State.RUNNING || countdown > 0)) pauseGame(false);
     }
 

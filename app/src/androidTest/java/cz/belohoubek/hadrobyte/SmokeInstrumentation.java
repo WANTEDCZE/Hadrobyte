@@ -2,6 +2,7 @@ package cz.belohoubek.hadrobyte;
 
 import android.accessibilityservice.AccessibilityService;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.Instrumentation;
 import android.content.Context;
@@ -57,7 +58,7 @@ import cz.belohoubek.hadrobyte.game.SessionStats;
  */
 public final class SmokeInstrumentation extends Instrumentation {
     private static final long UI_TIMEOUT = 15000;
-    private static final int[] CONTROL_IDS = {R.id.menu_button, R.id.action_button, R.id.center_button, R.id.sound_button, R.id.up_button, R.id.down_button, R.id.left_button, R.id.right_button};
+    private static final int[] CONTROL_IDS = {R.id.menu_button, R.id.action_button, R.id.center_button, R.id.sound_button, R.id.records_button, R.id.settings_button, R.id.up_button, R.id.down_button, R.id.left_button, R.id.right_button};
 
     private MainActivity activity;
     private int assertions;
@@ -126,11 +127,18 @@ public final class SmokeInstrumentation extends Instrumentation {
                     "Not all sound assets decoded successfully");
             check(sounds().getFailedSampleCount() == 0, "A sound resource failed to load");
             check(field("sound", Boolean.class) && sounds().isEnabled(), "New installation should enable retro sounds");
+            GlyphButton speaker = (GlyphButton) activity.findViewById(R.id.sound_button);
+            check(speaker.getText().length() == 0 && speaker.getGlyphResource() == R.drawable.ic_gui_volume_on,
+                    "Speaker should be an icon-only toggle with an enabled glyph");
             click(R.id.sound_button);
+            check(speaker.getGlyphResource() == R.drawable.ic_gui_volume_off && "Vypnuto".contentEquals(speaker.getStateDescription()),
+                    "Muted icon and accessible state did not update");
             check(!field("sound", Boolean.class) && !sounds().isEnabled()
                             && !preferences.getBoolean("sound", true),
                     "Mute did not update audio and the persisted preference");
             click(R.id.sound_button);
+            check(speaker.getGlyphResource() == R.drawable.ic_gui_volume_on && "Zapnuto".contentEquals(speaker.getStateDescription()),
+                    "Enabled icon and accessible state did not update");
             check(field("sound", Boolean.class) && sounds().isEnabled()
                             && preferences.getBoolean("sound", false),
                     "Unmute did not update audio and the persisted preference");
@@ -219,6 +227,8 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("automatic background pause", () -> !foreground()
                 && game().getState() == SnakeEngine.State.PAUSED && countdown() == 0);
         ui(() -> check(!sounds().isForeground(), "Audio remained in foreground after HOME"));
+        ActivityManager manager = getTargetContext().getSystemService(ActivityManager.class);
+        check(manager.getAppTasks().size() == 1, "HOME must keep the game in Recents");
         final String backgroundSave = onUi(() -> game().serialize());
         SystemClock.sleep(600);
         ui(() -> check(backgroundSave.equals(game().serialize()), "Background game kept moving"));
@@ -233,6 +243,21 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(sounds().isForeground(), "Audio did not resume its foreground lifecycle");
         });
         pass("Android HOME pauses automatically; reopening preserves the paused game");
+
+        MainActivity exiting = activity;
+        SoundEffects previousAudio = onUi(this::sounds);
+        openMenuItem(7, "Ukončit");
+        await("Exit to destroy the game screen", exiting::isDestroyed);
+        // Check before relaunch, since FLAG_ACTIVITY_CLEAR_TASK could mask a stale card.
+        await("Exit to remove Hadrobyte from Recents", () -> manager.getAppTasks().isEmpty());
+        check(previousAudio.isReleased(), "Exit did not release the sound player");
+        launchActivity();
+        ui(() -> {
+            check(game().getState() == SnakeEngine.State.PAUSED && countdown() == 0,
+                    "Exit must not auto-resume the game on relaunch");
+            check(backgroundSave.equals(game().serialize()), "Exit lost the paused board");
+        });
+        pass("Menu Exit removes the task and releases audio, then relaunch restores the paused board");
 
         ui(() -> click(R.id.menu_button));
         await("menu list", () -> dialog() != null && dialog().isShowing()
@@ -320,6 +345,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         pass("portrait preserves the paused game and safe ≥48dp controls");
 
         settingsAndThemeChecks();
+        newGuiChecks();
         configurableLayoutChecks();
         activeTimeChecks();
         resultAndHistoryChecks();
@@ -405,7 +431,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 check(game().getState() == SnakeEngine.State.PAUSED, "Practice resumed the real game");
             });
         }
-        pass("all three themes update the main views and isolated preview; theme changes retain settings scroll");
+        pass("all four themes update the main views and isolated preview; theme changes retain settings scroll");
 
         revealDialogView(R.id.control_preview);
         final String beforeGesture = onUi(() -> game().serialize());
@@ -446,7 +472,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         closePositiveDialog();
         restartActivity();
         ui(() -> {
-            check(field("theme", GameTheme.class) == GameTheme.DARK, "Theme did not survive relaunch");
+            check(field("theme", GameTheme.class) == GameTheme.ICE, "Theme did not survive relaunch");
             check(field("controlSize", Integer.class) == 2 && field("controlHand", Integer.class) == 1
                             && field("raisedControls", Boolean.class), "Control layout did not survive relaunch");
             check(field("swipeSensitivity", Integer.class) == 2
@@ -456,10 +482,61 @@ public final class SmokeInstrumentation extends Instrumentation {
                     "Independent audio preferences did not survive relaunch");
             check(originalGame.equals(game().serialize()), "Settings/relaunch changed the paused session");
             check(!field("czech", Boolean.class), "Language did not survive relaunch");
-            assertLayout("saved dark, large, left, raised portrait");
+            assertLayout("saved ice, large, left, raised portrait");
         });
         await("audio samples after relaunch", () -> sounds().isReady());
         pass("control, theme, audio and language preferences survive a real Activity relaunch");
+    }
+
+    /** New appearance controls must not change the saved snake or disable the primary action. */
+    private void newGuiChecks() throws Exception {
+        final String savedGame = onUi(() -> game().serialize());
+        ui(() -> click(R.id.settings_button));
+        await("direct settings icon opens controls", () -> dialogView(R.id.gesture_only_switch) instanceof Switch);
+        tapDialog(R.id.gesture_only_switch);
+        tapDialog(R.id.grid_switch);
+        ui(() -> {
+            check(field("gestureOnly", Boolean.class) && preferences().getBoolean("gesture_only", false), "Swipe-only mode was not saved");
+            check(!field("gridVisible", Boolean.class) && !((GameBoardView) activity.findViewById(R.id.game_board)).isGridVisible(), "Grid toggle did not reach board");
+            check(field("layout", RetroLayout.class).pad.getVisibility() == View.GONE, "Direction pad is still shown");
+            check(savedGame.equals(game().serialize()), "Appearance settings changed the session");
+        });
+        closePositiveDialog();
+        restartActivity();
+        await("saved swipe layout", () -> field("layout", RetroLayout.class).pad.getVisibility() == View.GONE && fullyVisible(activity.findViewById(R.id.action_button)));
+        ui(() -> {
+            check(!((GameBoardView) activity.findViewById(R.id.game_board)).isGridVisible(), "Grid preference was lost");
+            check(savedGame.equals(game().serialize()), "Appearance relaunch changed the session");
+            assertLayout("swipe-only portrait");
+        });
+        ui(() -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+        await("swipe-only landscape", () -> orientationReady(Configuration.ORIENTATION_LANDSCAPE));
+        ui(() -> assertLayout("swipe-only landscape"));
+        ui(() -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        await("swipe-only portrait restored", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT));
+        ui(() -> click(R.id.settings_button));
+        await("settings reopened", () -> dialogView(R.id.gesture_only_switch) instanceof Switch);
+        tapDialog(R.id.gesture_only_switch);
+        tapDialog(R.id.grid_switch);
+        tapDialog(R.id.fullscreen_switch);
+        ui(() -> check(field("fullScreen", Boolean.class) && preferences().getBoolean("full_screen", false), "Fullscreen was not saved"));
+        closePositiveDialog();
+        await("fullscreen bars hidden", () -> {
+            WindowInsets insets = activity.getWindow().getDecorView().getRootWindowInsets();
+            return insets != null && !insets.isVisible(WindowInsets.Type.statusBars()) && !insets.isVisible(WindowInsets.Type.navigationBars());
+        });
+        ui(() -> click(R.id.settings_button));
+        await("fullscreen settings reopened", () -> dialogView(R.id.fullscreen_switch) instanceof Switch);
+        tapDialog(R.id.fullscreen_switch);
+        closePositiveDialog();
+        await("normal controls restored", () -> field("layout", RetroLayout.class).pad.getVisibility() == View.VISIBLE && fullyVisible(activity.findViewById(R.id.up_button)));
+        ui(() -> {
+            check(savedGame.equals(game().serialize()), "Display toggles changed the saved game");
+            click(R.id.records_button);
+        });
+        await("direct high scores icon opens dialog", () -> dialog() != null);
+        closePositiveDialog();
+        pass("icon shortcuts, persisted swipe-only/grid settings, rotation and fullscreen toggle");
     }
 
     /** Test geometry properties on the actual device after each layout, for every setting combination. */
@@ -631,13 +708,14 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("history cards", () -> dialogView(R.id.history_entries) instanceof LinearLayout);
         ui(() -> {
             check(historyCardCount() == 3, "History did not render all three recent games");
+            check(dialogView(R.id.history_chart) instanceof HistoryChartView && dialogView(R.id.history_chart).getVisibility() == View.VISIBLE, "History graph missing");
             check(((TextView) dialogView(R.id.history_total)).getText().toString().contains("3"), "History total is missing");
         });
         tapDialog(R.id.history_mode_filter); // All -> WRAP.
         ui(() -> check(historyCardCount() == 1 && historyText().contains("Open edges") && historyText().contains("Speed 2"),
                 "Mode filter did not select the wrap result"));
         tapDialog(R.id.history_speed_filter); // All -> 1.
-        ui(() -> check(historyCardCount() == 0 && historyText().contains("No results match"),
+        ui(() -> check(historyCardCount() == 0 && dialogView(R.id.history_chart).getVisibility() == View.GONE && historyText().contains("No results match"),
                 "Empty combined filter does not show the no-results state"));
         tapDialog(R.id.history_speed_filter); // 1 -> 2.
         ui(() -> check(historyCardCount() == 1 && historyText().contains("Speed 2"), "Speed 2 result was not selected"));
@@ -663,7 +741,9 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("help route", () -> dialog() != null && dialogText().contains("Eat food and grow your snake"));
         closePositiveDialog();
         openMenuItem(6, "About & licenses");
-        await("about route", () -> dialog() != null && dialogText().contains("HADROBYTE 1.2.0")
+        String version = getTargetContext().getPackageManager()
+                .getPackageInfo(getTargetContext().getPackageName(), 0).versionName;
+        await("about route", () -> dialog() != null && dialogText().contains("HADROBYTE " + version)
                 && dialogText().contains("Martin Bělohoubek") && dialogText().contains("MIT License"));
         closePositiveDialog();
         ui(() -> click(R.id.menu_button));
@@ -1159,6 +1239,9 @@ public final class SmokeInstrumentation extends Instrumentation {
         List<Rect> previous = new ArrayList<Rect>();
         for (int id : CONTROL_IDS) {
             View control = activity.findViewById(id);
+            RetroLayout root = (RetroLayout) board.getParent();
+            if (root.pad.getVisibility() == View.GONE && (id == R.id.center_button || id == R.id.up_button || id == R.id.down_button || id == R.id.left_button || id == R.id.right_button)) continue;
+            if (root.header.getVisibility() == View.GONE && (id == R.id.sound_button || id == R.id.settings_button || id == R.id.records_button)) continue;
             Rect bounds = assertVisibleWithin(control, safe, description + " button " + id);
             check(control.isEnabled() && control.isClickable(), description + ": button " + id + " is not interactive");
             check(bounds.width() >= minimum - 1 && bounds.height() >= minimum - 1,
@@ -1197,6 +1280,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             setField("haptics", true);
             setField("responsiveTurns", true); setField("turnSounds", true);
             setField("raisedControls", false); setField("swipeSensitivity", 1);
+            setField("gestureOnly", false); setField("fullScreen", false); setField("gridVisible", true);
             setField("controlSize", 1); setField("controlHand", 0); setField("theme", GameTheme.CLASSIC);
             setField("soundVolume", 70); setField("resultShownSession", 0L);
             check(history().restore(new GameHistory().serialize()), "Could not reset disposable test history");

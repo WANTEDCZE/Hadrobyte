@@ -1,7 +1,7 @@
 # Zásady soukromí Hadrobyte
 
 **Autor a správce projektu:** Martin Bělohoubek  
-**Verze aplikace:** 1.2.0
+**Verze aplikace:** 1.2.2
 
 Hadrobyte je offline hra. Neodesílá osobní ani herní údaje na server, neobsahuje reklamy ani analytické SDK a nevyžaduje uživatelský účet.
 
@@ -10,7 +10,7 @@ Hadrobyte je offline hra. Neodesílá osobní ani herní údaje na server, neobs
 V soukromém prostoru aplikace v telefonu se ukládají:
 
 - jazyk, herní režim a rychlost;
-- barevný motiv, citlivost tahů, velikost a poloha ovladače;
+- barevný motiv, citlivost tahů, velikost a poloha ovladače, režim pouze gesty, celá obrazovka a LCD mřížka;
 - nastavení zvuků, hlasitosti a hmatové odezvy;
 - rekordy a rozehraná hra;
 - posledních 20 dokončených výsledků včetně data, režimu, rychlosti, skóre, soust, délky hada a dostupné doby hraní;
