@@ -238,6 +238,18 @@ jobs:
             sleep 2
           done
 
+          if [ "$actual_api" = "36" ]; then
+            # A fresh Android 16 AVD can show a system tutorial during the first
+            # fullscreen countdown. Configure this test user before launching the app.
+            timeout 15s "$adb" shell settings --user "$test_user_id" put secure immersive_mode_confirmations confirmed
+            confirmation="$(timeout 15s "$adb" shell settings --user "$test_user_id" get secure immersive_mode_confirmations | tr -d '\r')"
+            if [ "$confirmation" != "confirmed" ]; then
+              echo "::error::Failed to initialize the fullscreen tutorial preference on API 36."
+              exit 1
+            fi
+            echo "API 36 fullscreen tutorial marked confirmed on the disposable emulator."
+          fi
+
       - name: Build and install matching debug packages
         shell: bash
         run: |
@@ -280,6 +292,11 @@ jobs:
           timeout 15s adb shell dumpsys window windows > build/device-tests/windows.txt 2>&1 || true
           timeout 15s adb logcat -d > build/device-tests/logcat.txt 2>&1 || true
           timeout 15s adb exec-out screencap -p > build/device-tests/final-screen.png 2>/dev/null || true
+          if [ "${{ job.status }}" = "failure" ]; then
+            echo "Recent focus changes on the emulator:"
+            timeout 10s adb logcat -b events -d -s input_focus wm_on_paused_called wm_on_resume_called | tail -25 || true
+            grep -E 'mCurrentFocus=|mFocusedApp=' build/device-tests/windows.txt || true
+          fi
 
       - name: Stop emulator
         if: always()
