@@ -104,7 +104,7 @@ jobs:
     name: Device tests on Android API ${{ matrix.api }}
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -136,7 +136,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Prepare SDK and disposable emulator
+      - name: Install Android SDK and system image
         shell: bash
         run: |
           chmod +x gradlew
@@ -144,18 +144,64 @@ jobs:
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           test -n "$sdk_root"
           sdk_manager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
-          avd_manager="$sdk_root/cmdline-tools/latest/bin/avdmanager"
-          adb="$sdk_root/platform-tools/adb"
           printf '%s\n' "$sdk_root/platform-tools" >> "$GITHUB_PATH"
-          image="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          image="system-images;android-${{ matrix.api }};default;x86_64"
           "$sdk_manager" --licenses < <(yes) > /dev/null
-          "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "$image"
-          printf 'no\n' | "$avd_manager" create avd --force --name hadrobyte-ci --package "$image" --device pixel_2
+          for attempt in 1 2 3; do
+            if "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "platform-tools" "emulator" "$image" 2>&1 | tee -a build/device-tests/sdk.log; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep 10
+          done
+
+      - name: Create and verify Android virtual device
+        shell: bash
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          avd_manager="$sdk_root/cmdline-tools/latest/bin/avdmanager"
+          emulator="$sdk_root/emulator/emulator"
+          # The SDK tools and the emulator must look in the same AVD directory.
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          {
+            echo "ANDROID_USER_HOME=$ANDROID_USER_HOME"
+            echo "ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME"
+            echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME"
+          } >> "$GITHUB_ENV"
+          name=hadrobyte-ci
+          avd_dir="$ANDROID_AVD_HOME/$name.avd"
+          image="system-images;android-${{ matrix.api }};default;x86_64"
+          printf 'no\n' | "$avd_manager" create avd --force --name "$name" --package "$image" \
+            --device pixel_2 --path "$avd_dir" 2>&1 | tee build/device-tests/avd-create.log
+          if [ ! -s "$avd_dir/config.ini" ]; then
+            echo "::error::Missing virtual device configuration at $avd_dir/config.ini"
+            exit 1
+          fi
+          # Register the actual path even when avdmanager wrote its index elsewhere.
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-%s\n' \
+            "$avd_dir" "${{ matrix.api }}" > "$ANDROID_AVD_HOME/$name.ini"
+          sed -i -e 's/^disk.dataPartition.size=.*/disk.dataPartition.size=4096M/' \
+            -e 's/^hw.lcd.width=.*/hw.lcd.width=720/' -e 's/^hw.lcd.height=.*/hw.lcd.height=1280/' \
+            -e 's/^hw.lcd.density=.*/hw.lcd.density=320/' "$avd_dir/config.ini"
+          "$emulator" -list-avds | tee build/device-tests/avd-list.txt
+          if ! grep -Fxq "$name" build/device-tests/avd-list.txt; then
+            echo "::error::Emulator cannot find $name in $ANDROID_AVD_HOME"
+            exit 1
+          fi
+
+      - name: Boot emulator and verify Android is ready
+        shell: bash
+        run: |
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          adb="$sdk_root/platform-tools/adb"
           "$adb" start-server
           "$sdk_root/emulator/emulator" -avd hadrobyte-ci -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 -cores 2 -gpu swiftshader -accel on -feature -Vulkan -no-metrics > build/device-tests/emulator.log 2>&1 &
           emulator_pid=$!
           printf '%s\n' "$emulator_pid" > build/device-tests/emulator.pid
-          deadline=$((SECONDS + 600))
+          deadline=$((SECONDS + 1200))
           until [ "$(timeout 5s "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
             if ! kill -0 "$emulator_pid" 2>/dev/null || [ "$SECONDS" -ge "$deadline" ]; then
               tail -100 build/device-tests/emulator.log
@@ -163,6 +209,11 @@ jobs:
             fi
             sleep 2
           done
+          actual_api="$("$adb" shell getprop ro.build.version.sdk | tr -d '\r')"
+          if [ "$actual_api" != "${{ matrix.api }}" ]; then
+            echo "::error::Expected API ${{ matrix.api }}, got $actual_api"
+            exit 1
+          fi
           "$adb" shell wm size 720x1280
           "$adb" shell wm density 320
           "$adb" shell settings put global window_animation_scale 0
@@ -193,12 +244,17 @@ jobs:
           ./gradlew --no-daemon --no-configuration-cache --console=plain assembleDebug assembleDebugAndroidTest
           adb install -r app/build/outputs/apk/debug/app-debug.apk
           adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          # A cold install or Gradle build can outlast the default display timeout.
+          adb shell settings put system screen_off_timeout 1800000
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell input keyevent KEYCODE_HOME
 
       - name: Run and verify instrumentation
         shell: bash
         run: |
           report="build/device-tests/instrumentation-api-${{ matrix.api }}.txt"
-          timeout 300s adb shell am instrument -w -r cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation | tee "$report"
+          timeout 540s adb shell am instrument -w -r cz.belohoubek.hadrobyte.test/cz.belohoubek.hadrobyte.SmokeInstrumentation | tee "$report"
           python - "$report" <<'PYREPORT'
           from pathlib import Path
           import re, sys
@@ -220,6 +276,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p build/device-tests
+          if [ ! -f build/device-tests/emulator.pid ]; then exit 0; fi
+          timeout 15s adb shell dumpsys window windows > build/device-tests/windows.txt 2>&1 || true
           timeout 15s adb logcat -d > build/device-tests/logcat.txt 2>&1 || true
           timeout 15s adb exec-out screencap -p > build/device-tests/final-screen.png 2>/dev/null || true
 
