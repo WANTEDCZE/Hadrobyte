@@ -20,7 +20,7 @@ Skripty spouštějí čtyři samostatné JVM sady, které nevyžadují emulátor
 
 | Sada | Ověřené případy | Ověření |
 | --- | --- | --- |
-| `EngineTests` | 23 | 65 277 |
+| `EngineTests` | 26 | 68 138 |
 | `HistoryTests` | 15 | 3 087 |
 | `PaletteTests` | 4 motivy | 63 |
 | `ArcadeTests` | 5 sad | 16 804 |
@@ -62,6 +62,19 @@ Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledko
 Debug podpis se liší od distribučního. Pro debug testy použít prostředí bez oficiální release instalace nebo zařízení určené k vývoji.
 
 Při instrumentaci se také otevře výběr map, ověří se jeho zrušení, skutečný start Sprintu, zastavení hodin při pauze a obnova hry. Připravená pozice s 59 odehranými sekundami prochází přes sebrání diamantu k vypršení limitu s kontrolou výsledku, úspěchu a oddělených rekordů.
+
+## Směrový ovladač
+
+1. Za pohybu doprava přejet z horní šipky na levou přes střed. Zkontrolovat postupné zatočení bez pauzy a otevření nabídky.
+2. Vyzkoušet přímý dotyk středu. Při pohybu i v pauze se stav hry musí zachovat.
+3. Přiložit druhý palec na další směr, zvednout ho a nechat první přiložený. První se nesmí znovu aktivovat.
+4. Klepnout na Nabídku, Nastavení a v náhledu vyzkoušet souvislý tah po ovladači. Po zavření zkontrolovat původní pozici, čas i skóre.
+
+## Ovládání po návratu
+
+1. Zapnout celou obrazovku a největší ovladač. Na telefonu s třítlačítkovou navigací vysunout lištu. Spodní část ovladače musí zůstat celá nad lištou. Vyzkoušet také otočení a navigaci gesty.
+2. Během pohybu doprava přepnout na plochu, chvíli počkat a vrátit se do hry. Had musí zůstat stát. Klepnout na střed ovladače a ověřit, že hra zůstala v pauze. Stisknout ▶ v horní liště a ihned šipku dolů. Had musí zatočit při prvním kroku bez odpočtu.
+3. Zopakovat s klepnutím na hrací plochu a rychlým tahem. V klasickém tempu musí pokyn platit od prvního pravidelného kroku. Při nové hře se musí zobrazit odpočet 3–2–1.
 
 ## Celá obrazovka a výsledky
 

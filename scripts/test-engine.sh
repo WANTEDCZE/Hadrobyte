@@ -14,6 +14,7 @@ fi
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SnakeEngine.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/StepClock.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SwipeTracker.java" \
+    "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/PadTracker.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/GameHistory.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/SessionStats.java" \
     "$project_dir/app/src/main/java/cz/belohoubek/hadrobyte/game/Backup.java" \

@@ -1,28 +1,27 @@
-# Hadrobyte 1.3.1 – Fullscreen & Results Fix
+# Hadrobyte 1.4.0 – One Thumb Update
 
-Zapni v nastavení **Celou obrazovku** a vyzkoušej třeba Labyrint. Hrací plocha využívá víc místa a při startu partie i návratu z pauzy si drží stejnou velikost.
+Teď můžeš projet dvě zatáčky jediným tahem palce. Když had míří doprava, přitiskni palec na horní šipku a přejeď na levou. Had při prvním kroku zamíří nahoru a při dalším doleva.
 
-## Co se změnilo
-
-- **Celá obrazovka** má menší okraje a skrývá spodní nápovědu k ovládání. Když dočasně vysuneš systémové lišty, herní plocha zůstane na místě.
-- **Výsledky bez posouvání** ukazují skóre, srovnání s rekordem, sousta, délku hada, čas i rychlost. Na šířku se údaje a tlačítka rozloží vedle sebe.
-- **Hrát znovu, Historie, Rekordy a Mapy** jsou dostupné přímo po skončení partie.
-- **Více úspěchů najednou** si můžeš prohlédnout klepáním na řádek s hvězdičkou.
-
-Pravidla a bodování všech šesti režimů z Arcade Update 1.3.0 zůstávají stejná.
+- **Čtyři směry a volný střed.** Každá šipka reaguje už při dotyku. Přes střed můžeš přejet bez obav, že hru pozastavíš. Drobné zakolísání na hranici dvou šipek nerozhodí směr.
+- **Více místa pro hru.** Nabídku otevřeš vlevo nahoře, pauzu najdeš vpravo nahoře. Menší ikony mají pořád velkou plochu pro dotyk.
+- **Snazší ovládání gesty.** Při střední a vysoké citlivosti stačí kratší tah po hrací ploše. V nastavení si můžeš vyzkoušet ovládání a zvolit velikost i polohu ovladače.
+- **Pokračování bez odpočtu.** Po návratu do hry klepni na hrací plochu nebo na **▶**. Odpočet 3–2–1 zůstává u nové partie.
 
 ## Aktualizace
 
-V sekci **Assets** stáhni `Hadrobyte-1.3.1-Android11.apk` pro Android 11 a novější. Nainstaluj ho přes předchozí oficiální verzi bez odinstalování, aby ti zůstaly rekordy, historie, nastavení i rozehraná partie.
+V sekci **Assets** stáhni `Hadrobyte-1.4.0-Android11.apk` pro Android 11 a novější. Nainstaluj ho přes oficiální verzi 1.3.2 bez odinstalování. Zůstanou ti rekordy, historie, nastavení i rozehraná partie.
 
 ---
 
 ## English
 
-**Full screen** now makes more room for the board. The board keeps its size when a round starts, when you resume, and when you briefly reveal the system bars.
+Take two turns with one thumb. When the snake is heading right, press the up arrow and slide left without lifting your finger. The snake goes up on the next step and left on the following one.
 
-The **game result** fits on one screen. Review your score, best, bites, length, time and speed, then choose **Play again**, **History**, **High scores** or **Maps**. Turn your phone sideways for a two-column layout. If you earned several achievements, tap the star row to cycle through them.
+- **Four directions and a neutral center.** Arrows respond on touch. Sliding across the center never pauses the game. Small movements along the edge between arrows are filtered out.
+- **More room for the board.** Open the menu at the top left and pause at the top right. Smaller icons keep generous touch targets.
+- **Shorter swipes** at medium and high sensitivity. Try the controls in Settings and adjust the size and position of the pad.
+- **Tap the board or ▶ to resume** after switching apps. Only new rounds count down from three.
 
-All six modes keep their rules and scoring. Install the APK from **Assets** over the previous official version to keep your progress. Android 11 or later.
+Install the APK from **Assets** over the official 1.3.2 release to keep your progress. Requires Android 11 or later.
 
 Martin Bělohoubek · MIT

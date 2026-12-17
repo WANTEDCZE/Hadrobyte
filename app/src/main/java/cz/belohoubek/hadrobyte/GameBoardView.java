@@ -65,7 +65,7 @@ public final class GameBoardView extends View {
         this.engine = engine;
         this.controls = controls;
         density = getResources().getDisplayMetrics().density;
-        swipe = new SwipeTracker(12 * density);
+        swipe = new SwipeTracker(thresholdDp(swipeSensitivity) * density);
         setFocusable(true);
         setClickable(true);
         setSoundEffectsEnabled(false);
@@ -101,7 +101,7 @@ public final class GameBoardView extends View {
     public int getSwipeSensitivity() { return swipeSensitivity; }
 
     static float thresholdDp(int sensitivity) {
-        return sensitivity == 0 ? 20 : sensitivity == 2 ? 7 : 12;
+        return sensitivity == 0 ? 20 : sensitivity == 2 ? 6 : 10;
     }
 
     public void update(boolean czech, int best, int countdown, boolean newRecord) {
@@ -152,7 +152,7 @@ public final class GameBoardView extends View {
         float w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
         float unit = Math.min(w / 330f, h / 386f);
-        float rim = 10 * unit;
+        float rim = 7 * unit;
 
         paint.setShader(null);
         paint.setColor(theme.lcdRim);
@@ -164,9 +164,9 @@ public final class GameBoardView extends View {
         canvas.drawRoundRect(rect, 15 * unit, 15 * unit, paint);
         paint.setShader(null);
 
-        float left = rim + 12 * unit;
+        float left = rim + 11 * unit;
         float right = w - left;
-        float top = rim + 45 * unit;
+        float top = rim + 46 * unit;
         float boardSize = Math.min(right - left, h - top - rim - 32 * unit);
         float x0 = (w - boardSize) / 2f;
         float cell = boardSize / engine.getColumns();
@@ -188,6 +188,10 @@ public final class GameBoardView extends View {
         text(canvas, sprint ? (seconds == 60 ? "1:00" : (seconds < 10 ? "0:0" : "0:") + seconds) : Integer.toString(engine.getLevel()), w / 2f, rim + 33 * unit,
                 21 * unit, theme.lcdInk, Paint.Align.CENTER, true);
 
+        paint.setColor(theme.lcdGrid);
+        paint.setStrokeWidth(Math.max(1f, 1.1f*unit));
+        canvas.drawLine(w*.329f,rim+8*unit,w*.329f,rim+35*unit,paint);
+        canvas.drawLine(w*.671f,rim+8*unit,w*.671f,rim+35*unit,paint);
         if (pattern != 0) {
             paint.setColor(theme.lcdGrid);
             for (int j=0; j<24; j++) for (int i=0; i<24; i++) {
@@ -294,11 +298,11 @@ public final class GameBoardView extends View {
             paint.setColor(theme.lcdOverlay);
             rect.set(x0 + 5 * unit, midY - overlayHeight / 2,
                     x0 + boardSize - 5 * unit, midY + overlayHeight / 2);
-            canvas.drawRect(rect, paint);
+            canvas.drawRoundRect(rect, 9*unit, 9*unit, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setColor(theme.lcdInk);
             paint.setStrokeWidth(Math.max(1f, unit));
-            canvas.drawRect(rect, paint);
+            canvas.drawRoundRect(rect, 9*unit, 9*unit, paint);
             paint.setStyle(Paint.Style.FILL);
 
             if (countdown > 0) {
@@ -308,17 +312,15 @@ public final class GameBoardView extends View {
                         midY + 43 * unit, 10 * unit, theme.lcdInk, Paint.Align.CENTER, true);
             } else if (state == SnakeEngine.State.READY) {
                 drawPixelTitle(canvas, w / 2, midY - 38 * unit, unit);
-                text(canvas, engine.getMode().arcade() ? modeName : tr("Ještě jeden pokus.", "One more try."), w / 2,
-                        midY + 17 * unit, 12 * unit, theme.lcdInk, Paint.Align.CENTER, false);
-                text(canvas, tr("STISKNI START", "PRESS START"), w / 2,
-                        midY + 43 * unit, 10 * unit, theme.lcdInk, Paint.Align.CENTER, true);
+                text(canvas, tr("Klepni na plochu nebo zvol směr", "Tap the board or pick a direction"), w/2,
+                        midY + 10*unit, 11*unit, theme.lcdInk, Paint.Align.CENTER, false);
+                drawPlayLabel(canvas, w/2f, midY+35*unit, unit, "START");
             } else if (state == SnakeEngine.State.PAUSED) {
-                text(canvas, tr("PAUZA", "PAUSED"), w / 2, midY - 12 * unit,
+                text(canvas, tr("PAUZA", "PAUSED"), w / 2, midY - 17 * unit,
                         25 * unit, theme.lcdInk, Paint.Align.CENTER, true);
-                text(canvas, tr("Had na tebe počká.", "Your snake can wait."), w / 2,
-                        midY + 14 * unit, 11 * unit, theme.lcdInk, Paint.Align.CENTER, false);
-                text(canvas, tr("STISKNI POKRAČOVAT", "PRESS RESUME"), w / 2,
-                        midY + 41 * unit, 9 * unit, theme.lcdInk, Paint.Align.CENTER, true);
+                text(canvas, tr("Klepni na hrací plochu", "Tap the board"), w / 2, midY + 8 * unit,
+                        12 * unit, theme.lcdInk, Paint.Align.CENTER, false);
+                drawPlayLabel(canvas,w/2f,midY+34*unit,unit,tr("POKRAČOVAT","RESUME"));
             } else {
                 text(canvas, state == SnakeEngine.State.WON ? tr("VÝHRA!", "YOU WIN!")
                                 : engine.timeUp() ? tr("ČAS VYPRŠEL", "TIME UP") : tr("KONEC HRY", "GAME OVER"), w / 2, midY - 16 * unit,
@@ -330,6 +332,14 @@ public final class GameBoardView extends View {
                         midY + 40 * unit, 9 * unit, theme.lcdInk, Paint.Align.CENTER, true);
             }
         }
+    }
+
+    private void drawPlayLabel(Canvas canvas, float x, float y, float unit, String label) {
+        float half = (label.length() > 5 ? 63 : 44)*unit;
+        paint.setColor(theme.lcdInk);
+        rect.set(x-half, y-13*unit, x+half, y+13*unit);
+        canvas.drawRoundRect(rect, 5*unit, 5*unit, paint);
+        text(canvas, "▶  " + label, x, y+4*unit, 12*unit, theme.lcdTop, Paint.Align.CENTER, true);
     }
 
     private void drawEyes(Canvas canvas, float x, float y, float c) {
@@ -383,11 +393,20 @@ public final class GameBoardView extends View {
         canvas.drawText(text, x, y, paint);
     }
 
+    /** An interrupted swipe must never finish as a tap or turn after HOME. */
+    void cancelGesture() {
+        pointerId = -1;
+        gestureTurned = true;
+        swipe.end();
+        disallowParentIntercept(false);
+    }
+
     @Override public boolean onTouchEvent(MotionEvent event) {
         Trace.beginSection("Hadrobyte.input");
         try {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                requestUnbufferedDispatch(event);
                 pointerId = event.getPointerId(0);
                 swipe.begin(event.getX(), event.getY());
                 gestureTurned = false;
@@ -418,16 +437,13 @@ public final class GameBoardView extends View {
                 int lastIndex = event.findPointerIndex(pointerId);
                 if (lastIndex >= 0) processSamples(event, lastIndex);
                 // Quick DOWN->UP strokes can have no MOVE event at all.
-                if (!gestureTurned) performClick();
+                if (lastIndex >= 0 && !gestureTurned) performClick();
                 pointerId = -1;
                 swipe.end();
                 disallowParentIntercept(false);
                 return true;
             case MotionEvent.ACTION_CANCEL:
-                pointerId = -1;
-                gestureTurned = true;
-                swipe.end();
-                disallowParentIntercept(false);
+                cancelGesture();
                 return true;
             default: return true;
         }

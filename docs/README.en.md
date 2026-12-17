@@ -1,4 +1,4 @@
-# Hadrobyte 1.3.1 – Fullscreen & Results Fix
+# Hadrobyte 1.4.0 – One Thumb Update
 
 <img src="../branding/hadrobyte-icon-512.png" width="144" height="144" alt="Hadrobyte: a green pixel snake with golden food">
 
@@ -6,6 +6,18 @@
 [Česky](../README.md)
 
 Hadrobyte brings classic Snake to Android with a green pixel display, retro sounds and touch controls. Collect food, grow your snake and beat your own high score. Play at your own pace with open edges, or turn on solid walls for an extra challenge.
+
+## Play with one thumb
+
+Tap an arrow or slide between arrows. When heading right, slide from up to left to take two turns in sequence. The center is a neutral thumb rest. You can also swipe on the board.
+
+<img src="screenshots/hadrobyte-portrait.png" width="212" alt="Direction pad in Solid Walls mode"> <img src="screenshots/hadrobyte-pause.png" width="212" alt="Tap the board to resume"> <img src="screenshots/hadrobyte-fullscreen.png" width="212" alt="Maze with the large direction pad">
+
+Open the menu on the left of the toolbar. Pause on the right. Tap the board or the play icon to start or resume. After switching apps, the game waits for you. Only a new round counts down from three.
+
+Try the same pad in [Settings](screenshots/hadrobyte-settings.png) without affecting your score. On narrow screens some shortcuts move into the menu.
+
+[Landscape controls](screenshots/hadrobyte-controls-wide.png) · [Controls with navigation visible](screenshots/hadrobyte-navigation-1.4.png)
 
 ## Full screen and results
 
@@ -17,7 +29,7 @@ Enable **Full screen** in Settings to use more space for the board. The board ke
 
 Tap **HADROBYTE** above the board or choose **Menu → New game & maps**. Select a layout and starting speed. You can browse the maps without losing your current game.
 
-<img src="screenshots/hadrobyte-maps.png" width="181" alt="Game picker"> <img src="screenshots/hadrobyte-islands.png" width="181" alt="Islands"> <img src="screenshots/hadrobyte-maze.png" width="181" alt="Maze"> <img src="screenshots/hadrobyte-sprint.png" width="181" alt="Sprint">
+[Game picker](screenshots/hadrobyte-maps.png) · [Maze](screenshots/hadrobyte-fullscreen.png)
 
 **Sprint** gives you 60 seconds with open edges. Your run ends early if you hit your own body. **Islands**, **Gates** and **Maze** each have different obstacles and solid edges. In these four modes, every three regular bites spawn a diamond worth triple points. Pick it up within eight seconds. Pauses and countdowns freeze both timers.
 
@@ -29,7 +41,7 @@ Open **Menu → Stats & achievements** to track eight goals, time played and dia
 
 ## Pause and exit
 
-Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit** to save the game, close it and remove its card from Recents. Open Hadrobyte again and tap **RESUME** to continue playing.
+Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit** to save the game, close it and remove its card from Recents. Open Hadrobyte again and tap the board to continue playing.
 
 ## Features
 
@@ -37,7 +49,7 @@ Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit*
 - Nine starting speeds, with gradual acceleration as you eat.
 - 54 local high scores, tracked separately for each mode and starting speed.
 - Direction buttons, continuous swipe controls and keyboard support.
-- Three swipe sensitivity levels, three button sizes, left/center/right control placement and a raised-controls option.
+- Three swipe sensitivity levels, three pad sizes, left/center/right control placement and a raised-controls option.
 - An isolated control preview to try gestures without affecting your saved game.
 - Three snake styles and three board patterns with a live preview.
 - Four themes: green LCD, amber, dark high-contrast and ice blue.
@@ -47,7 +59,7 @@ Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit*
 - Nine retro sound effects, a separate turn-sound toggle, adjustable volume and optional haptic feedback.
 - A result screen with score, food, snake length, active play time and one-tap replay.
 - Your latest 20 results, score chart, mode/speed filters and lifetime statistics.
-- Saved games, a resume countdown and automatic pause when you leave the app.
+- Saved games, instant resume and automatic pause when you leave the app.
 - Portrait and landscape layouts, with Czech and English text.
 - Offline play without ads or accounts.
 
@@ -63,7 +75,7 @@ Installation and update details are in [INSTALL.md](INSTALL.md).
 
 ## How to play
 
-Press **START** and wait for the countdown. Eat food to grow and earn points. Avoid your own body; in solid-wall mode, avoid the edges too. Filling the entire board wins the game.
+Tap **START** on the board and wait for the countdown. Eat food to grow and earn points. Avoid your own body; in solid-wall mode, avoid the edges too. Filling the entire board wins the game.
 
 | Action | Touch | Keyboard |
 | --- | --- | --- |
@@ -71,7 +83,8 @@ Press **START** and wait for the countdown. Eat food to grow and earn points. Av
 | Left | ◀ or swipe left | ←, A, 4 |
 | Right | ▶ or swipe right | →, D, 6 |
 | Down | ▼ or swipe down | ↓, S, 8 |
-| Start, pause, resume | START/PAUSE button or control-pad centre | Space, Enter, 5 |
+| Start or resume | Tap the board or the play icon in the toolbar | Space, Enter, 5 |
+| Pause | Tap the pause icon in the toolbar or use Android Back | Space, Enter, 5 |
 | Settings, scores, help | Menu | Select the menu button |
 
 Swipe on the game display. You can make successive turns without lifting your finger. Turning directly backwards is not allowed. Mode and starting-speed changes apply to the next game.

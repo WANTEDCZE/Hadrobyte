@@ -1,11 +1,14 @@
 # Architektura
 
-Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.3.1 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
+Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.4.0 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
 
 | Součást | Odpovědnost |
 | --- | --- |
 | `MainActivity.java` | Ovládání, nastavení, výsledek partie, historie, životní cyklus a ukládání. |
 | `GameBoardView.java` | Vykreslení hrací plochy a příjem dotykových událostí. |
+| `GameToolbar.java` | Horní lišta, velikost dotykových ploch a skrytí doplňkových zkratek v úzkém okně. |
+| `DirectionPad.java` | Kruhový ovladač, čtyři přístupné směrové akce, zvýraznění stisku a průběžné zpracování pohybu. |
+| `game/PadTracker.java` | Rozpoznání směru, neutrálního středu a změny aktivního prstu. |
 | `RetroLayout.java` | Rozložení plochy a ovladače podle dostupného prostoru, režimu celé obrazovky a nastavení ovladače. Výřez displeje a záhlaví okna zůstávají vyhrazené i při skrytých lištách. |
 | `ResultPanel.java` | Výsledky bez posouvání. Panel nejdřív vyhradí prostor pro ovládání, poté rozloží souhrn, statistiky a řádek úspěchů podle rozměrů okna. |
 | `GameTheme.java` | Čtyři palety: zelený LCD, jantarový, tmavý a ledově modrý motiv. |
@@ -26,7 +29,13 @@ Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie 
 
 Java zdroje jsou v `app/src/main/java/cz/belohoubek/hadrobyte/`.
 
+## Bezpečný prostor ovládání
+
+Aplikace počítá na každé straně s větší hodnotou z viditelných a trvalých okrajů systémových lišt a výřezu. Dole navíc respektuje povinnou oblast pro gesta. Při návratu do popředí si vyžádá aktuální rozměry. V režimu celé obrazovky na výšku se při nedostatku místa nejdřív zmenší mezery a velikost ovladače s ohledem na zvolenou velikost a minimální dotykové plochy.
+
 ## Herní smyčka a vstup
+
+Novou hru spouští odpočet. Obnovení začíná až výslovným pokynem hráče a nepouští další odpočet. Metoda `StepClock.resume` nastaví nový termín běžného pohybu a zachová čas posledního kroku. První platný pokyn v režimu rychlé odezvy tedy může po delší pauze vyvolat krok hned. Krátká pauza neobejde minimální odstup mezi dvěma skutečnými kroky. Rozpracované gesto se při pauze ruší.
 
 Herní stav se mění na hlavním vlákně; vykreslení ho pouze čte. Základní interval pohybu určuje rychlost a počet snědených soust. `StepClock` používá monotónní čas, takže změna hodin telefonu neovlivní průběh hry.
 
@@ -34,9 +43,11 @@ Při zapnuté rychlé odezvě může přijatá změna směru zkrátit čekání 
 
 Dotyková vrstva zpracovává průběžný pohyb, historii sloučených událostí i poslední polohu při zvednutí prstu. Při změně aktivního prstu znovu nastaví počátek tahu; zrušené gesto nevyvolá klepnutí. Tah odmítnutý plnou frontou se může přijmout při pokračování gesta po jejím uvolnění.
 
-Engine blokuje otočení přímo zpět a uchovává nejvýše dvě platné zatáčky.
+Herní jádro blokuje otočení přímo zpět a uchovává nejvýše dvě platné zatáčky. Hrací plocha žádá Android o průběžné doručování pohybu bez čekání na další vykreslení. Při šikmém tahu má probíhající směr mírnou přednost, aby drobná odchylka nepřidala další zatáčku.
 
-Tři citlivosti tahu používají práh 20, 12 nebo 7 dp. Zkušební plocha sdílí stejné rozpoznávání gest, ale má vlastní stav; nemění rozehranou hru ani rekordy. Velikost ovladače, jeho poloha a vyvýšení se ukládají do nastavení. Barevný motiv používá společnou paletu pro hrací plochu, tlačítka i dialogy.
+Ovladač vyhodnocuje polohu vůči svému středu. Na hranici sousedních směrů používá hysterezi. Přechod do jiné výseče vyšle nový směr ještě před zvednutím prstu. Poslední přiložený prst přebírá řízení. Po jeho zvednutí se předchozí dotyk sám neobnoví. Tlačítka pro nabídku a pauzu jsou samostatnými prvky horní lišty. V náhledu posílá stejný ovladač vstupy jen zkušebnímu hadovi.
+
+Tři citlivosti tahu používají práh 20, 10 nebo 6 dp. Zkušební plocha sdílí stejné rozpoznávání gest, ale má vlastní stav; nemění rozehranou hru ani rekordy. Velikost ovladače, jeho poloha a vyvýšení se ukládají do nastavení. Barevný motiv používá společnou paletu pro hrací plochu, tlačítka i dialogy.
 
 Sekce `Hadrobyte.input`, `Hadrobyte.direction`, `Hadrobyte.step` a `Hadrobyte.draw` umožňují sledovat průchod vstupu při systémovém trasování. Samotné časování herních kroků není měřením celkové latence telefonu.
 

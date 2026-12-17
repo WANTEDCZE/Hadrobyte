@@ -18,6 +18,16 @@ public final class StepClock {
         nextStep = now + interval;
     }
 
+    /** Keep the last actual step for the 50 ms safety gap, discard the stale deadline.
+     * With no input the player gets one full interval. A turn after a normal
+     * pause can be scheduled right away without waiting for a synthetic step.
+     */
+    public void resume(long now, int interval) {
+        requireInterval(interval);
+        running = true;
+        nextStep = now + interval;
+    }
+
     public void stop() { running = false; }
     public boolean isRunning() { return running; }
     public boolean isDue(long now) { return running && now >= nextStep; }

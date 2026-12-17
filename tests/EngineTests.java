@@ -37,6 +37,9 @@ public final class EngineTests {
         run("late frames never cause burst catch-up", EngineTests::clockOverrun);
         run("responsive turns respect spacing and real snake moves", EngineTests::responsiveClock);
         run("pause and restart discard stale clock deadlines", EngineTests::clockRestart);
+        run("four pad sectors and a neutral center", EngineTests::padSectors);
+        run("alternating thumbs, cancellation and ownership", EngineTests::padOwnership);
+        run("pad double turns in 54 mode and speed combinations", EngineTests::padGameplay);
         run("terminal swipe samples and continuous corners", EngineTests::swipeSamples);
         run("pointer re-anchoring and cancellation prevent phantom turns", EngineTests::swipeLifecycle);
         run("a rejected swipe can retry after the turn queue drains", EngineTests::swipeQueueRetry);
@@ -410,12 +413,86 @@ public final class EngineTests {
         clock.stop();
         check(!clock.isRunning() && !clock.isDue(10000), "Background time cannot advance a stopped game");
         check(!clock.requestEarlyStep(10000), "Paused input cannot restart the timer");
-        clock.start(20000, 90);
+        clock.resume(20000, 90);
         check(clock.nextStepAt() == 20090 && !clock.isDue(20000), "Resume begins with a fresh deadline");
         boolean rejected = false;
         try { clock.stepCompleted(20000, 90); }
         catch (IllegalStateException expected) { rejected = true; }
         check(rejected, "An accidental early callback cannot consume a move");
+        check(clock.requestEarlyStep(20000) && clock.isDue(20000), "First turn after HOME waits for no synthetic step");
+        clock.stepCompleted(20000, 90);
+        clock.stop(); clock.resume(20005, 90);
+        check(clock.requestEarlyStep(20006) && clock.nextStepAt() == 20050,
+                "Very short pause must not bypass minimum spacing between two real steps");
+        clock.stop(); clock.resume(38000, 240);
+        check(!clock.isDue(38239) && clock.isDue(38240), "Classic resume receives one full interval, never catch-up steps");
+        for (int i = 0; i < 50; i++) {
+            long t = 50000 + 1000L * i;
+            clock.stop(); clock.resume(t, 240);
+            check(clock.requestEarlyStep(t) && clock.nextStepAt() == t, "Consecutive resumes stay responsive");
+            clock.stepCompleted(t, 240);
+            check(clock.nextStepAt() == t + 240, "One input restarts normal cadence");
+        }
+    }
+
+    private static void padSectors() {
+        PadTracker pad = new PadTracker();
+        check(pad.begin(1,0,0)==null,"Center is neutral");
+        check(pad.sample(1,.1f,-.1f)==null,"Jitter on thumb rest");
+        check(pad.sample(1,.02f,-.23f)==Direction.UP,"Small initial slide");
+        for (int n=0;n<100;n++) {
+            check(pad.sample(1,.4f+n%3*.02f,-.4f)==null,"Wobble at seam generated a turn");
+            check(pad.held()==Direction.UP,"Unstable sector");
+        }
+        check(pad.sample(1,.6f,-.38f)==Direction.RIGHT,"Deliberate slide across the seam");
+        check(pad.sample(1,0,0)==null && pad.held()==null,"Center should clear highlight");
+        check(pad.sample(1,0,.7f)==Direction.DOWN,"Down after crossing center");
+        check(pad.sample(1,0,1.3f)==null && pad.held()==null,"Leaving pad clears it");
+        check(pad.begin(9,.5f,-.5f)==null,"Exactly diagonal contact shouldn't guess");
+        check(pad.sample(9,.43f,-.56f)==Direction.UP,"Disambiguated diagonal");
+        for (int angle=0; angle<360; angle++) {
+            double t = Math.toRadians(angle);
+            Direction expected = Direction.values()[((angle+45)/90)%4];
+            for (float r : new float[]{.35f,.7f,.95f}) {
+                float x=(float)Math.sin(t)*r,y=-(float)Math.cos(t)*r;
+                Direction d=pad.begin(2,x,y);
+                check(d==(Math.abs(Math.abs(x)-Math.abs(y))<.035f ? null : expected),"Wrong sector");
+                check(pad.sample(2,x,y)==null, "Stationary thumb repeated a turn");
+            }
+        }
+    }
+
+    private static void padOwnership() {
+        PadTracker pad = new PadTracker();
+        check(pad.begin(15,-.7f,0)==Direction.LEFT, "First thumb");
+        check(pad.begin(23,0,.63f)==Direction.DOWN, "Second thumb takes control");
+        check(pad.sample(15,0,-.8f)==null, "Older finger steered");
+        pad.end(15);
+        check(pad.held()==Direction.DOWN, "Unrelated release cleared highlight");
+        pad.end(23);
+        check(pad.sample(15,0,-.8f)==null, "An old finger took over");
+        check(pad.begin(7,.5f,0)==Direction.RIGHT, "Fresh finger failed");
+        pad.cancel();
+        check(pad.sample(7,0,-.8f)==null && pad.held()==null, "Tap leaked past pause");
+        check(pad.begin(2,Float.NaN,0)==null, "Invalid touch was accepted");
+    }
+
+    private static void padGameplay() {
+        PadTracker pad = new PadTracker();
+        for (Mode mode : Mode.values()) for (int level=1;level<=9;level++) {
+            SnakeEngine engine = new SnakeEngine(24,24,new Random(44));
+            engine.reset(mode,level); engine.start();
+            check(!engine.queueDirection(pad.begin(0,-.7f,0)), "Reverse must not enter the queue");
+            check(engine.queueDirection(pad.sample(0,0,-.7f)), "Up missed");
+            check(engine.queueDirection(pad.sample(0,-.7f,0)), "Left missed");
+            check(!engine.queueDirection(pad.sample(0,0,.7f)), "Third queued turn");
+            engine.step();check(engine.getDirection()==Direction.UP,"First queued turn");
+            engine.step();check(engine.getDirection()==Direction.LEFT,"Second queued turn");
+            pad.end(0);
+            engine.pause();
+            check(!engine.queueDirection(pad.begin(0,0,.7f)), "Paused game moved");
+            pad.cancel();
+        }
     }
 
     private static void swipeSamples() {
@@ -425,6 +502,10 @@ public final class EngineTests {
         check(swipe.sample(101, 30) == null, "An accepted straight stroke does not flood the game queue");
         check(swipe.sample(70, 30) == Direction.LEFT, "A continuous second corner needs no finger lift");
         check(swipe.sample(70, 60) == Direction.DOWN, "Historical samples can represent another corner");
+        swipe.begin(100,100);
+        check(swipe.sample(100,80)==Direction.UP,"Start vertical stroke");
+        check(swipe.sample(114,67)==null,"Diagonal noise should not add a turn");
+        check(swipe.sample(129,66)==Direction.RIGHT,"Intentional corner should turn");
         swipe.begin(0, 0);
         check(swipe.sample(4, 3) == null && swipe.sample(10, -2) == null, "Small touch jitter is not steering");
         check(swipe.sample(12, 0) == Direction.RIGHT, "Small movements accumulate to the actual threshold");

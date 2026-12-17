@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 – One Thumb Update · 2026-12-16
+
+- Nový kruhový ovladač se čtyřmi směry. Mezi šipkami lze přejíždět bez zvednutí prstu. Střed nevyvolá žádnou akci.
+- Nabídka a pauza jsou v horní liště. Menší ikony mají dotykové plochy alespoň 48 dp. Start a pokračování fungují i klepnutím na hrací plochu.
+- Kratší tah pro střední a vysokou citlivost, stabilnější změny směru na hranici dvou šipek a střídání palců.
+- Více prostoru pro LCD, přehlednější skóre, nový náhled ovládání a testy rychlých změn směru.
+
+## 1.3.2 – Controls & Resume Fix · 2026-12-16
+
+- Spodní šipka zůstává nad navigační lištou Androidu i v režimu celé obrazovky. Hra počítá také s boční navigací a prostorem pro systémová gesta.
+- Tlačítko Pokračovat a střed ovladače reagují při stisku. Po pauze lze hned zatočit, odpočet zůstal u nové hry.
+- Přerušený tah prstem se po návratu z jiné aplikace zruší. Během pauzy neběží čas Sprintu ani diamantu.
+
 ## 1.3.1 – Fullscreen & Results Fix · 2026-12-16
 
 - Při startu a pokračování hry v režimu celé obrazovky zůstávají rozměry hrací plochy stabilní. Dočasné zobrazení systémových lišt už nemění rozložení hry.

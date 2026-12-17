@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import cz.belohoubek.hadrobyte.game.SnakeEngine;
 import cz.belohoubek.hadrobyte.game.GameHistory;
 import cz.belohoubek.hadrobyte.game.SessionStats;
+import cz.belohoubek.hadrobyte.game.StepClock;
 
 /**
  * Dependency-free device smoke test. Run only on a disposable emulator/test
@@ -58,7 +59,7 @@ import cz.belohoubek.hadrobyte.game.SessionStats;
  */
 public final class SmokeInstrumentation extends Instrumentation {
     private static final long UI_TIMEOUT = 15000;
-    private static final int[] CONTROL_IDS = {R.id.menu_button, R.id.action_button, R.id.center_button, R.id.sound_button, R.id.records_button, R.id.settings_button, R.id.up_button, R.id.down_button, R.id.left_button, R.id.right_button};
+    private static final int[] CONTROL_IDS = {R.id.menu_button, R.id.action_button, R.id.sound_button, R.id.records_button, R.id.settings_button, R.id.up_button, R.id.down_button, R.id.left_button, R.id.right_button};
 
     private MainActivity activity;
     private int assertions;
@@ -120,6 +121,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             assertLayout("initial portrait");
         });
         pass("fresh native launch, Czech defaults, visible safe controls");
+        padChecks();
         gestureRegressionChecks();
         await("all original audio samples preloaded", () -> sounds() != null && sounds().isReady());
         ui(() -> {
@@ -178,18 +180,20 @@ public final class SmokeInstrumentation extends Instrumentation {
         final SnakeEngine.Cell beforeResume = onUi(() -> {
             SnakeEngine.Cell head = game().getSnake().get(0);
             click(R.id.action_button);
-            check(countdown() == 3 && game().getState() == SnakeEngine.State.RUNNING, "RESUME must enter its countdown");
+            check(countdown() == 0 && game().getState() == SnakeEngine.State.RUNNING && stats().isRunning(),
+                    "RESUME must be playable immediately, without a second countdown");
             click(R.id.left_button);
             check(game().getDirection() == SnakeEngine.Direction.UP, "Queued turn moved the snake before a tick");
-            check(game().getSnake().get(0).equals(head), "Snake moved immediately during resume countdown");
+            check(game().getSnake().get(0).equals(head), "A stale step moved the head before the first turn");
+            check(field("stepClock", StepClock.class).isDue(SystemClock.uptimeMillis()), "First turn must be due now");
             return head;
         });
-        await("LEFT input buffered during resume countdown", () -> countdown() == 0
+        await("first LEFT input after resume", () -> countdown() == 0
                 && game().getState() == SnakeEngine.State.RUNNING
                 && game().getDirection() == SnakeEngine.Direction.LEFT);
         ui(() -> check(game().getSnake().get(0).y == beforeResume.y,
                 "Resume lost the queued LEFT input and advanced along the old heading"));
-        pass("RESUME countdown retains a buffered LEFT turn");
+        pass("RESUME accepts LEFT immediately without a new countdown");
 
         float[] swipe = onUi(() -> {
             check(game().getState() == SnakeEngine.State.RUNNING
@@ -244,6 +248,28 @@ public final class SmokeInstrumentation extends Instrumentation {
         });
         pass("Android HOME pauses automatically; reopening preserves the paused game");
 
+        final SnakeEngine.Cell beforeHomeTurn = onUi(() -> {
+            SnakeEngine.Cell head = game().getSnake().get(0);
+            View primary = activity.findViewById(R.id.action_button);
+            View down = activity.findViewById(R.id.down_button);
+            touchKey(primary, MotionEvent.ACTION_DOWN);
+            check(game().getState() == SnakeEngine.State.RUNNING && countdown()==0 && stats().isRunning(),
+                    "Top play button delayed resume after HOME");
+            padTouch((View)down.getParent(), MotionEvent.ACTION_DOWN,.5f,.83f);
+            check(game().getPendingTurnCount()==1 && field("stepClock", StepClock.class).isDue(SystemClock.uptimeMillis()),
+                    "First DOWN after HOME was lost or delayed");
+            padTouch((View)down.getParent(), MotionEvent.ACTION_UP,.5f,.83f);
+            touchKey(primary, MotionEvent.ACTION_UP);
+            return head;
+        });
+        await("first step after HOME", () -> game().getDirection() == SnakeEngine.Direction.DOWN);
+        final String resumedSave = onUi(() -> {
+            click(R.id.action_button);
+            check(game().getState()==SnakeEngine.State.PAUSED && game().getSnake().get(0).x==beforeHomeTurn.x,
+                    "The first step after HOME continued along the previous heading");
+            return game().serialize();
+        });
+        pass("HOME → resume on touch-down → first DOWN is scheduled immediately and turns without drifting");
         MainActivity exiting = activity;
         SoundEffects previousAudio = onUi(this::sounds);
         openMenuItem(9, "Ukončit");
@@ -255,7 +281,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         ui(() -> {
             check(game().getState() == SnakeEngine.State.PAUSED && countdown() == 0,
                     "Exit must not auto-resume the game on relaunch");
-            check(backgroundSave.equals(game().serialize()), "Exit lost the paused board");
+            check(resumedSave.equals(game().serialize()), "Exit lost the paused board");
         });
         pass("Menu Exit removes the task and releases audio, then relaunch restores the paused board");
 
@@ -304,8 +330,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                 && dialog().getButton(AlertDialog.BUTTON_POSITIVE) != null
                 && "Done".contentEquals(dialog().getButton(AlertDialog.BUTTON_POSITIVE).getText()));
         ui(() -> {
-            check("MENU".contentEquals(((Button) activity.findViewById(R.id.menu_button)).getText()), "Main menu label did not switch to English");
-            check("RESUME".contentEquals(((Button) activity.findViewById(R.id.action_button)).getText()), "Primary label did not switch to English");
+            check("MENU".contentEquals(activity.findViewById(R.id.menu_button).getContentDescription()), "Main menu label did not switch to English");
+            check("RESUME".contentEquals(activity.findViewById(R.id.action_button).getContentDescription()), "Primary label did not switch to English");
             check(dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick(), "Done button did not close settings");
         });
         await("settings dismissed", () -> dialog() == null && activity.hasWindowFocus());
@@ -383,7 +409,74 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("results dismissed", () -> dialog()==null && activity.hasWindowFocus());
     }
 
+    private void padTouch(View pad, int action, float x, float y) {
+        long time = SystemClock.uptimeMillis();
+        MotionEvent e = MotionEvent.obtain(time,time,action,pad.getWidth()*x,pad.getHeight()*y,0);
+        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        try { check(pad.dispatchTouchEvent(e), "Direction surface lost the touch"); }
+        finally { e.recycle(); }
+    }
+
+    private void padChecks() throws Exception {
+        ui(() -> {
+            RetroLayout root = field("layout", RetroLayout.class);
+            View pad = root.pad;
+            check(((android.view.ViewGroup)pad).getChildCount()==4, "Pad must contain only four directions");
+            check(activity.findViewById(R.id.action_button).getParent()==root.header
+                    && activity.findViewById(R.id.menu_button).getParent()==root.header, "System actions belong in toolbar");
+            String before = game().serialize();
+            padTouch(pad,MotionEvent.ACTION_DOWN,.5f,.5f);
+            padTouch(pad,MotionEvent.ACTION_UP,.5f,.5f);
+            check(game().serialize().equals(before) && countdown()==0 && dialog()==null, "Thumb rest triggered an action");
+            padTouch(pad,MotionEvent.ACTION_DOWN,.5f,.15f);
+            check(countdown()==3 && game().getPendingTurnCount()==1,"First press must steer immediately");
+            padTouch(pad,MotionEvent.ACTION_MOVE,.5f,.5f);
+            padTouch(pad,MotionEvent.ACTION_MOVE,.16f,.5f);
+            padTouch(pad,MotionEvent.ACTION_UP,.16f,.5f);
+            check(game().getPendingTurnCount()==2 && countdown()==3 && dialog()==null, "Slide must not pause or open a menu");
+            game().step();
+            check(game().getDirection()==SnakeEngine.Direction.UP,"First corner lost");
+            game().step();
+            check(game().getDirection()==SnakeEngine.Direction.LEFT,"Second corner lost");
+            invoke("pauseGame");
+            padTouch(pad,MotionEvent.ACTION_DOWN,.5f,.5f);
+            padTouch(pad,MotionEvent.ACTION_UP,.5f,.5f);
+            check(game().getState()==SnakeEngine.State.PAUSED, "Neutral center resumed the game");
+            prepareFreshGame(SnakeEngine.Mode.WRAP,3);
+        });
+        pass("Neutral thumb rest, isolated toolbar, one-finger UP → center → LEFT with two distinct steps");
+    }
+
+    private void touchKey(View key, int action) {
+        long time = SystemClock.uptimeMillis();
+        MotionEvent e = MotionEvent.obtain(time,time,action,key.getWidth()/2f,key.getHeight()/2f,0);
+        try { check(key.dispatchTouchEvent(e), "Button did not handle touch"); }
+        finally { e.recycle(); }
+    }
+
+    private void navigationChecks() throws Exception {
+        ui(() -> {
+            int nav = WindowInsets.Type.navigationBars();
+            int gestures = WindowInsets.Type.mandatorySystemGestures();
+            Insets bottom = Insets.of(0,0,0,112);
+            WindowInsets hidden = new WindowInsets.Builder().setInsetsIgnoringVisibility(nav, bottom)
+                    .setVisible(nav,false).build();
+            WindowInsets visible = new WindowInsets.Builder(hidden).setInsets(nav,bottom).setVisible(nav,true).build();
+            check(MainActivity.controlInsets(hidden).bottom==112 && MainActivity.controlInsets(visible).bottom==112,
+                    "Transient three-button navigation changes the safe area");
+            WindowInsets side = new WindowInsets.Builder().setInsetsIgnoringVisibility(nav,Insets.of(0,0,96,0)).build();
+            check(MainActivity.controlInsets(side).right==96, "Side navigation area lost after rotation");
+            WindowInsets gesture = new WindowInsets.Builder().setInsetsIgnoringVisibility(gestures,Insets.of(0,0,0,44)).build();
+            check(MainActivity.controlInsets(gesture).bottom==44, "Mandatory gesture region ignored");
+            WindowInsets vendor = new WindowInsets.Builder().setInsetsIgnoringVisibility(nav,Insets.of(0,0,0,44))
+                    .setInsets(nav,bottom).setVisible(nav,true).build();
+            check(MainActivity.controlInsets(vendor).bottom==112, "Visible OEM bar was larger than the stable inset");
+        });
+        pass("Three-button navigation, transient bars, side navigation and mandatory gestures reserve safe space");
+    }
+
     private void fullscreenChecks() throws Exception {
+        navigationChecks();
         ui(() -> {
             setField("raisedControls", false); setField("controlSize", 1); setField("controlHand", 0);
             setField("gestureOnly", false); invoke("applyControlSettings");
@@ -401,6 +494,13 @@ public final class SmokeInstrumentation extends Instrumentation {
             assertLayout("fullscreen maze");
             int w = activity.findViewById(R.id.game_board).getWidth();
             check(w >= normal, "Enabling fullscreen shrank the maze");
+            View decor = activity.getWindow().getDecorView();
+            int safeBottom = decor.getRootWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom;
+            View down = activity.findViewById(R.id.down_button);
+            int[] p = new int[2]; down.getLocationInWindow(p);
+            check(p[1] + down.getHeight() <= decor.getHeight() - safeBottom, "Down button overlaps hidden navigation area");
+            report.append("  DOWN bottom ").append(p[1]+down.getHeight()).append("px, navigation starts at ")
+                    .append(decor.getHeight()-safeBottom).append("px\n");
             report.append("  Maze width ").append(normal).append(" → ").append(w).append("px\n");
             click(R.id.action_button);
             check(countdown() > 0, "Fullscreen countdown missing");
@@ -627,6 +727,19 @@ public final class SmokeInstrumentation extends Instrumentation {
                     "Preview swipe did not move its demo snake");
             check(beforeGesture.equals(game().serialize()), "Preview swipe leaked into the real game");
         });
+        revealDialogView(R.id.preview_pad);
+        ui(() -> {
+            ControlPreviewView preview = (ControlPreviewView) dialogView(R.id.control_preview);
+            preview.reset();
+            SnakeEngine demo = objectField(preview, "engine", SnakeEngine.class);
+            View pad = dialogView(R.id.preview_pad);
+            padTouch(pad, MotionEvent.ACTION_DOWN, .5f, .18f);
+            padTouch(pad, MotionEvent.ACTION_MOVE, .18f, .5f);
+            padTouch(pad, MotionEvent.ACTION_UP, .18f, .5f);
+            check(demo.getDirection()==SnakeEngine.Direction.LEFT, "Practice pad did not turn twice");
+            check(beforeGesture.equals(game().serialize()), "Practice pad moved the real snake");
+        });
+        pass("Practice uses the same sliding pad without altering the real game");
         pass("native DOWN→UP gesture moves only the isolated control preview");
 
         tapDialog(R.id.turn_sound_switch); // Mute TURN only.
@@ -793,21 +906,23 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(stats().elapsedMillis(SystemClock.uptimeMillis()) == elapsed, "Paused time was counted");
             click(R.id.action_button);
         });
-        SystemClock.sleep(300);
-        ui(() -> {
-            check(countdown() > 0 && !stats().isRunning(), "Resume countdown started the timer too early");
-            check(stats().elapsedMillis(SystemClock.uptimeMillis()) == elapsed, "Resume countdown was counted as play time");
-            click(R.id.action_button); // Cancel the countdown through the real pause action.
+        SystemClock.sleep(150);
+        long resumedElapsed = onUi(() -> {
+            check(countdown() == 0 && stats().isRunning(), "Continued game did not start tracking active time");
+            click(R.id.action_button);
+            long nowElapsed = stats().elapsedMillis(SystemClock.uptimeMillis());
+            check(nowElapsed >= elapsed + 100, "Active time after resume was not counted");
+            return nowElapsed;
         });
         long session = onUi(() -> stats().getSessionId());
         restartActivity();
         ui(() -> {
-            check(stats().getSessionId() == session && stats().elapsedMillis(SystemClock.uptimeMillis()) == elapsed,
+            check(stats().getSessionId() == session && stats().elapsedMillis(SystemClock.uptimeMillis()) == resumedElapsed,
                     "Relaunch lost or extended the recorded active time");
             check(!stats().isRunning() && game().getState() == SnakeEngine.State.PAUSED,
                     "Relaunch resumed the timer or game without player input");
         });
-        pass("active duration counts running play only; pause, initial/resume countdowns and relaunch are excluded");
+        pass("active duration counts running play only; pause, initial countdown and relaunch are excluded");
     }
 
     private void resultAndHistoryChecks() throws Exception {
@@ -1043,6 +1158,17 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(tap.accepted.isEmpty() && tap.clicks == 1, "A small real tap no longer invokes the primary action");
         });
         pass("gesture regression: cancellation is inert and a small tap remains accessible");
+        ui(() -> {
+            GestureFixture f = new GestureFixture();
+            f.simple(MotionEvent.ACTION_DOWN, 120, 120);
+            f.view.cancelGesture();
+            f.simple(MotionEvent.ACTION_UP, 120, 40);
+            check(f.clicks==0 && f.accepted.isEmpty(), "An interrupted gesture leaked across HOME");
+            f.simple(MotionEvent.ACTION_DOWN, 120, 120);
+            f.simple(MotionEvent.ACTION_UP, 120, 40);
+            check(f.accepted.size()==1 && f.accepted.get(0)==SnakeEngine.Direction.UP, "Fresh swipe after HOME was lost");
+        });
+        pass("Interrupted swipes cannot resume a paused game or swallow the next swipe");
     }
 
     private final class GestureFixture implements GameBoardView.Controls {
@@ -1404,7 +1530,7 @@ public final class SmokeInstrumentation extends Instrumentation {
     private void assertLayout(String description) {
         View decor = activity.getWindow().getDecorView();
         check(decor.getRootWindowInsets() != null, description + ": window insets unavailable");
-        Insets insets = decor.getRootWindowInsets().getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        Insets insets = decor.getRootWindowInsets().getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
         int[] origin = new int[2];
         decor.getLocationOnScreen(origin);
         Rect safe = new Rect(origin[0] + insets.left, origin[1] + insets.top,
@@ -1417,8 +1543,22 @@ public final class SmokeInstrumentation extends Instrumentation {
         for (int id : CONTROL_IDS) {
             View control = activity.findViewById(id);
             RetroLayout root = (RetroLayout) board.getParent();
-            if (root.pad.getVisibility() == View.GONE && (id == R.id.center_button || id == R.id.up_button || id == R.id.down_button || id == R.id.left_button || id == R.id.right_button)) continue;
-            if (root.header.getVisibility() == View.GONE && (id == R.id.sound_button || id == R.id.settings_button || id == R.id.records_button)) continue;
+            if (root.pad.getVisibility() == View.GONE && (id == R.id.up_button || id == R.id.down_button || id == R.id.left_button || id == R.id.right_button)) continue;
+            if (id == R.id.menu_button || id == R.id.action_button) {
+                check(control.getParent()==root.header, "System action outside toolbar");
+                check(((Button) control).getText().length()==0, "Toolbar isn’t icon only");
+                if (root.pad.getVisibility()==View.VISIBLE) {
+                    int[] xy=new int[2]; root.pad.getLocationOnScreen(xy);
+                    int[] bar=new int[2]; control.getLocationOnScreen(bar);
+                    check(bar[1]+control.getHeight()+minimum/3 <= xy[1],"Action too close to the pad");
+                }
+            }
+            if (id == R.id.records_button || id == R.id.settings_button || id == R.id.sound_button) {
+                if (control.getVisibility() == View.GONE) {
+                    check(root.header.getWidth() < minimum*7, "Unexpected hidden shortcut");
+                    continue;
+                }
+            }
             Rect bounds = assertVisibleWithin(control, safe, description + " button " + id);
             check(control.isEnabled() && control.isClickable(), description + ": button " + id + " is not interactive");
             check(bounds.width() >= minimum - 1 && bounds.height() >= minimum - 1,
@@ -1475,8 +1615,8 @@ public final class SmokeInstrumentation extends Instrumentation {
         ui(() -> {
             check(field("czech", Boolean.class) && game().getMode() == SnakeEngine.Mode.WRAP
                     && game().getLevel() == 3 && game().getScore() == 0, "Final screenshot defaults are incorrect");
-            check("NABÍDKA".contentEquals(((Button) activity.findViewById(R.id.menu_button)).getText()), "Final screenshot is not Czech");
-            check("START".contentEquals(((Button) activity.findViewById(R.id.action_button)).getText()), "Final screenshot is not ready to start");
+            check("NABÍDKA".contentEquals(activity.findViewById(R.id.menu_button).getContentDescription()), "Final screenshot is not Czech");
+            check("START".contentEquals(activity.findViewById(R.id.action_button).getContentDescription()), "Final screenshot is not ready to start");
             check(fullyVisible(activity.findViewById(R.id.game_board)), "Final screenshot board is not fully visible");
         });
     }

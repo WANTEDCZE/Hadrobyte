@@ -60,10 +60,10 @@ Hadrobyte works offline without ads or an account. Transfer settings and high sc
 
 Created by Martin Bělohoubek with AI assistance for programming and artwork. Open source under the MIT license.
 
-## Novinky verze 1.3.1
+## Novinky verze 1.4.0
 
-V režimu celé obrazovky máš víc místa pro hru. Hrací plocha při startu drží stejnou velikost. Po dohrání vidíš skóre, statistiky a tlačítka na jedné obrazovce. Mezi získanými úspěchy přepínáš klepnutím na hvězdičku.
+Směr změň klepnutím nebo přejetím mezi šipkami. Střed ovladače je neutrální. Nabídku a pauzu najdeš v horní liště. Klepnutím na hrací plochu hru spustíš nebo v ní pokračuješ.
 
-## What's new in 1.3.1
+## What's new in 1.4.0
 
-Full screen gives you more room to play and keeps the board steady when a round starts. View your score, stats and actions without scrolling. Tap the star row to cycle through new achievements.
+Tap or slide between arrows to change direction. The center is a neutral thumb rest. The menu and pause button are in the toolbar. Tap the board to start or resume.

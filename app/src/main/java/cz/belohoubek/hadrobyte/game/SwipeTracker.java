@@ -25,7 +25,15 @@ public final class SwipeTracker {
                 || Float.isInfinite(x) || Float.isInfinite(y)) return null;
         float dx = x - anchorX, dy = y - anchorY;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return null;
-        SnakeEngine.Direction direction = Math.abs(dx) >= Math.abs(dy)
+        // When an ongoing stroke brushes a diagonal, keep its axis until
+        // the other component is dominant. A short perpendicular flick still turns.
+        float ax = Math.abs(dx), ay = Math.abs(dy);
+        if (lastDirection != null && ((lastDirection.dx * dx > 0 && ay < ax * 1.16f)
+                || (lastDirection.dy * dy > 0 && ax < ay * 1.16f))) {
+            anchorX = x; anchorY = y;
+            return null;
+        }
+        SnakeEngine.Direction direction = ax >= ay
                 ? (dx > 0 ? SnakeEngine.Direction.RIGHT : SnakeEngine.Direction.LEFT)
                 : (dy > 0 ? SnakeEngine.Direction.DOWN : SnakeEngine.Direction.UP);
         anchorX = x; anchorY = y;

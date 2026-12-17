@@ -3,7 +3,6 @@
     <item name="game_board" type="id" />
     <item name="menu_button" type="id" />
     <item name="action_button" type="id" />
-    <item name="center_button" type="id" />
     <item name="sound_button" type="id" />
     <item name="up_button" type="id" />
     <item name="down_button" type="id" />
@@ -21,6 +20,7 @@
     <item name="control_hand_button" type="id" />
     <item name="raised_controls_switch" type="id" />
     <item name="theme_button" type="id" />
+    <item name="preview_pad" type="id" />
     <item name="control_preview" type="id" />
     <item name="turn_sound_switch" type="id" />
     <item name="mode_button" type="id" />

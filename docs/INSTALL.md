@@ -7,7 +7,7 @@ Hadrobyte podporuje telefony a tablety s **Androidem 11 a novějším**.
 1. V sekci **Releases** tohoto repozitáře stáhni podepsané APK aktuální verze.
 2. Otevři stažený soubor v telefonu.
 3. Pokud Android požádá o povolení instalace, povol ji pro prohlížeč nebo správce souborů, ve kterém APK otevíráš.
-4. Dokonči instalaci, spusť Hadrobyte a stiskni **START**.
+4. Dokonči instalaci, spusť Hadrobyte a klepni na hrací plochu.
 
 ## Aktualizace a uložené hry
 
@@ -15,7 +15,7 @@ Novější oficiální APK instaluj přes stávající aplikaci. Aktualizace pou
 
 Verze 1.2.0 zachová data z Hadrobyte 1.1.0. Nová historie se začne plnit dokončenými partiemi po aktualizaci. U hry rozehrané ve starší verzi nebude uveden úplný čas, protože jej tehdy aplikace neměřila.
 
-Verzi 1.3.1 lze nainstalovat přímo přes oficiální 1.3.0. Načte i pozice z původních režimů, jejich 18 rekordů a historii verze 1.2.2. Nové režimy mají vlastní rekordy.
+Verzi 1.4.0 lze nainstalovat přímo přes oficiální 1.3.2. Načte i pozice z původních režimů, jejich 18 rekordů a historii verze 1.2.2. Nové režimy mají vlastní rekordy.
 
 ## Přenos rekordů na jiný telefon
 
@@ -34,7 +34,7 @@ Hadrobyte a původní Snake Retro jsou samostatné aplikace a mohou být nainsta
 | Android hlásí jiný podpis | Vývojové a oficiální sestavení mohou mít odlišný podpis. Použij aktualizaci ze stejného zdroje jako stávající instalaci. |
 | Soubor obsahuje v názvu `unsigned` | Jde o vývojový výstup. Pro hraní stáhni podepsané APK z Releases. |
 | Není slyšet zvuk | Klepni na ikonu reproduktoru a zapni zvuk ve hře a zkontroluj herní hlasitost, hlasitost médií telefonu a aktivní audio výstup. |
-| Had po návratu stojí | Hra se při přerušení pozastaví. Stiskni **POKRAČOVAT**. |
+| Had po návratu stojí | Hra se při přerušení pozastaví. Stiskni **POKRAČOVAT** a rovnou zatoč. Odpočet se zobrazí jen u nové hry. |
 | Zatáčky mají jiné tempo | V Nastavení zvol **Rychlou odezvu**, nebo ji vypni pro klasické pravidelné kroky. |
 | Krátké tahy se hůře rozpoznávají | V Nastavení zvyš citlivost tahu a vyzkoušej náhled ovládání. |
 | Vibrace nejsou cítit | Zkontroluj hmatovou odezvu ve hře a systémové nastavení vibrací. |

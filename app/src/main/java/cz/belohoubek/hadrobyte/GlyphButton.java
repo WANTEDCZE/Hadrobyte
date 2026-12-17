@@ -5,11 +5,13 @@ import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.widget.Button;
 
-/** An icon-only button, with the full native touch target and accessibility action. */
-public final class GlyphButton extends Button {
+/** A button with an optional centered icon, with the full native touch target and accessibility action. */
+public class GlyphButton extends Button {
     private Drawable glyph;
     private int iconId;
     private int tint;
+    private int iconDp = 24;
+    void setIconDp(int value) { iconDp = value; invalidate(); }
     public GlyphButton(Context context) { super(context); }
 
     public void setGlyph(int resource, int color) {
@@ -26,7 +28,7 @@ public final class GlyphButton extends Button {
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (glyph == null) return;
-        int target = Math.round(24 * getResources().getDisplayMetrics().density);
+        int target = Math.round(iconDp * getResources().getDisplayMetrics().density);
         int side = Math.max(0, Math.min(target, Math.min(getWidth(), getHeight()) - 8));
         int left = (getWidth() - side) / 2, top = (getHeight() - side) / 2;
         glyph.setBounds(left, top, left + side, top + side);

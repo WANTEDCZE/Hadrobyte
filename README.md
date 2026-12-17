@@ -3,17 +3,29 @@
 <img src="branding/hadrobyte-icon-512.png" width="144" height="144" alt="Ikona Hadrobyte: zelený pixelový had se zlatým soustem">
 
 **Retro had pro Android 11 a novější. Offline, bez reklam a bez účtu.**  
-Verze **1.3.1 – Fullscreen & Results Fix**
+Verze **1.4.0 – One Thumb Update**
 
 Sbírej sousta, prodlužuj hada a překonej svůj rekord. Hadrobyte spojuje zelený pixelový displej s dotykovým ovládáním, retro zvuky a možností pokračovat v rozehrané hře.
 
 **Autor: Martin Bělohoubek** · [English](docs/README.en.md) · [Instalace](docs/INSTALL.md) · [Novinky](CHANGELOG.md)
 
+## Hraj jedním palcem
+
+Klepni na šipku nebo plynule přejeď z jedné na druhou. Když had míří doprava, zkus přejet z horní šipky na levou. Had při prvním kroku zamíří nahoru a při dalším doleva. Střed ovladače je neutrální, můžeš přes něj přejet i na něm nechat palec.
+
+<img src="docs/screenshots/hadrobyte-portrait.png" width="212" alt="Směrový ovladač v režimu Pevné okraje"> <img src="docs/screenshots/hadrobyte-pause.png" width="212" alt="Pokračování klepnutím na hrací plochu"> <img src="docs/screenshots/hadrobyte-fullscreen.png" width="212" alt="Labyrint s velkým ovladačem">
+
+**Nabídka ≡** je vlevo v horní liště a **pauza Ⅱ** vpravo. Klepnutím na hrací plochu nebo na **▶** spustíš novou hru nebo obnovíš pozastavenou. Po návratu z jiné aplikace had počká. Odpočet 3–2–1 patří jen k nové partii.
+
+V nabídce **Nastavení → Ovládání** si zvol velikost ovladače, polohu pro pravý či levý palec a citlivost tahů po displeji. V [náhledu](docs/screenshots/hadrobyte-settings.png) si můžeš vyzkoušet stejný ovladač bez zásahu do hry. Na úzkém displeji najdeš některé zkratky v nabídce.
+
+[Hra na šířku](docs/screenshots/hadrobyte-controls-wide.png) · [Ovládání s vysunutou navigační lištou](docs/screenshots/hadrobyte-navigation-1.4.png)
+
 ## Celá obrazovka a výsledky
 
 V nastavení zapni **Celou obrazovku**. Zmizí spodní nápověda a hrací plocha využije uvolněné místo. Při startu a pokračování hry zůstane stejně velká.
 
-Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání. Když získáš několik úspěchů najednou, klepnutím na řádek s hvězdičkou zobrazíš další.
+Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání. K posledním dvaceti partiím se vrátíš v [historii](docs/screenshots/hadrobyte-history.png). Když získáš několik úspěchů najednou, klepnutím na řádek s hvězdičkou zobrazíš další.
 
 [Labyrint na celou obrazovku](docs/screenshots/hadrobyte-fullscreen.png) · [Výsledky na výšku](docs/screenshots/hadrobyte-result.png) · [Výsledky na šířku](docs/screenshots/hadrobyte-result-wide.png)
 
@@ -21,7 +33,7 @@ Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání
 
 Klepni na **HADROBYTE** nad hrací plochou nebo otevři **Nabídka → Nová hra a mapy**. Vyber mapu a rychlost. Pokud už máš rozehranou hru, můžeš si mapy prohlédnout a vrátit se k ní bez ztráty postupu.
 
-<img src="docs/screenshots/hadrobyte-maps.png" width="181" alt="Výběr šesti režimů"> <img src="docs/screenshots/hadrobyte-islands.png" width="181" alt="Ostrovy"> <img src="docs/screenshots/hadrobyte-maze.png" width="181" alt="Ledový Labyrint"> <img src="docs/screenshots/hadrobyte-sprint.png" width="181" alt="Minutový Sprint">
+[Výběr režimu](docs/screenshots/hadrobyte-maps.png) · [Labyrint](docs/screenshots/hadrobyte-fullscreen.png)
 
 | Režim | Okraje | Jak hrát |
 | --- | --- | --- |
@@ -34,14 +46,14 @@ Klepni na **HADROBYTE** nad hrací plochou nebo otevři **Nabídka → Nová hra
 
 **Diamant za trojnásobek bodů** se objevuje jen ve Sprintu a na mapách s překážkami. Po každých třech běžných soustech máš na jeho sebrání 8 sekund. Proužek dole na displeji ukazuje zbývající čas. Pauza a úvodní odpočet zastaví oba časovače.
 
-[Zelený LCD](docs/screenshots/hadrobyte-portrait.png) · [Jantarový](docs/screenshots/hadrobyte-amber.png) · [Tmavý](docs/screenshots/hadrobyte-dark.png) · [Ledově modrý](docs/screenshots/hadrobyte-ice.png) · [Výsledek](docs/screenshots/hadrobyte-result.png) · [Historie](docs/screenshots/hadrobyte-history.png)
+[Zelený LCD](docs/screenshots/hadrobyte-portrait.png) · [Jantarový motiv s ovladačem vlevo](docs/screenshots/hadrobyte-amber.png) · [Tmavý motiv s ovladačem vpravo](docs/screenshots/hadrobyte-dark.png) · [Ledově modrý motiv](docs/screenshots/hadrobyte-ice.png)
 
 ## Co hra nabízí
 
 - **Šest režimů** včetně minutového Sprintu a tří map s překážkami.
 - **Devět rychlostí** a postupné zrychlování během hry.
 - **Tlačítka i tahy prstem**, tři citlivosti tahu a volitelná rychlá odezva zatáčení.
-- **Přizpůsobitelné ovládání:** tři velikosti tlačítek, poloha uprostřed nebo pro levou či pravou ruku a vyšší umístění.
+- **Přizpůsobitelné ovládání:** tři velikosti ovladače, poloha uprostřed nebo pro levou či pravou ruku a vyšší umístění.
 - **Náhled ovládání** v nastavení pro vyzkoušení gest bez změny rozehrané partie.
 - **Čtyři motivy:** zelený LCD, jantarový displej, tmavý kontrastní vzhled a ledově modrý.
 - **Tři vzhledy hada a tři vzory plochy** s okamžitým náhledem v nastavení.
@@ -67,15 +79,16 @@ Podrobnosti k instalaci a aktualizacím jsou v [návodu](docs/INSTALL.md).
 
 ## Jak hrát
 
-Stiskni **START** a po odpočtu začni sbírat potravu. Každé sousto hada prodlouží. Náraz do vlastního těla ukončí hru; v režimu pevných okrajů se vyhýbej také stěnám.
+Klepni na [**START** na hrací ploše](docs/screenshots/hadrobyte-ready.png) a po odpočtu začni sbírat potravu. Každé sousto hada prodlouží. Náraz do vlastního těla ukončí hru; v režimu pevných okrajů se vyhýbej také stěnám.
 
 | Akce | Dotykové ovládání | Klávesnice |
 | --- | --- | --- |
-| Změna směru | Směrové tlačítko nebo tah na hrací ploše | Šipky, WASD nebo 2/4/6/8 |
-| Start, pauza, pokračování | Tlačítko START/PAUZA nebo střed ovladače | Mezerník, Enter nebo 5 |
-| Nastavení, rekordy, nápověda | NABÍDKA | Výběr tlačítka nabídky |
+| Změna směru | Klepnutí na šipku, přejetí mezi šipkami nebo tah na hrací ploše | Šipky, WASD nebo 2/4/6/8 |
+| Start a pokračování | Klepnutí na hrací plochu nebo na ▶ v horní liště | Mezerník, Enter nebo 5 |
+| Pauza | Ⅱ v horní liště nebo systémové tlačítko Zpět | Mezerník, Enter nebo 5 |
+| Nastavení, rekordy, nápověda | ≡ v horní liště | Výběr tlačítka nabídky |
 
-Směr lze měnit i souvislým tahem bez zvednutí prstu. Otočit se přímo zpět není možné. V nastavení můžeš přepnout mezi rychlou odezvou zatáčení a klasickým pravidelným tempem.
+Směr lze měnit i souvislým tahem bez zvednutí prstu. Přímo zpět se had neotočí. V nastavení můžeš přepnout mezi rychlou odezvou zatáčení a klasickým pravidelným tempem.
 
 Za každé běžné sousto získáš **10 × počáteční rychlost bodů**. Po každých pěti soustech se hra mírně zrychlí. Zvuk používá hlasitost médií telefonu a úroveň nastavenou ve hře.
 
@@ -83,11 +96,11 @@ Za každé běžné sousto získáš **10 × počáteční rychlost bodů**. Po 
 
 Tlačítko **Domů** hru pozastaví. K rozehrané partii se můžeš vrátit přes přehled posledních aplikací.
 
-Volba **Nabídka → Ukončit** uloží partii, zavře hru a odstraní její kartu z přehledu. Až Hadrobyte znovu otevřeš, klepni na **POKRAČOVAT**.
+Volba **Nabídka → Ukončit** uloží partii, zavře hru a odstraní její kartu z přehledu. Až Hadrobyte znovu otevřeš, klepni na hrací plochu.
 
 ## Nastavení a výsledky
 
-Ikona reproduktoru zapíná a vypíná zvuk. Ikona ozubeného kola otevře nastavení; pohár otevře rekordy. V nastavení najdeš rychlé odkazy na jednotlivé kategorie, náhled ovládání, volbu režimu pouze gesty a celou obrazovku. Motiv se změní ihned. Režim a počáteční rychlost platí pro novou partii; současná hra si ponechá svá pravidla.
+Ikona reproduktoru zapíná a vypíná zvuk. Ozubené kolo otevře nastavení a pohár ukáže rekordy. V nastavení najdeš rychlé odkazy na jednotlivé kategorie, náhled ovládání, volbu režimu pouze gesty a celou obrazovku. Motiv se změní ihned. Režim a počáteční rychlost platí pro novou partii; současná hra si ponechá svá pravidla.
 
 Po dohrání můžeš přes **HRÁT ZNOVU** spustit stejný režim a rychlost. Čas hry nezahrnuje odpočet ani pauzu. Výsledky najdeš také v **Nabídka → Historie her**. Při aktualizaci používej oficiální APK se stejným podpisem a neodinstalovávej původní hru.
 
