@@ -60,10 +60,10 @@ Hadrobyte works offline without ads or an account. Transfer settings and high sc
 
 Created by Martin Bělohoubek with AI assistance for programming and artwork. Open source under the MIT license.
 
-## Novinky verze 1.4.0
+## Novinky verze 1.4.1
 
-Směr změň klepnutím nebo přejetím mezi šipkami. Střed ovladače je neutrální. Nabídku a pauzu najdeš v horní liště. Klepnutím na hrací plochu hru spustíš nebo v ní pokračuješ.
+Mapu a rychlost si vybereš klepnutím na ikonu složené mapy v horní liště. Stejnou ikonu najdeš po dohrání hry. Pod názvem HADROBYTE je zpátky „Pixel arcade“.
 
-## What's new in 1.4.0
+## What's new in 1.4.1
 
-Tap or slide between arrows to change direction. The center is a neutral thumb rest. The menu and pause button are in the toolbar. Tap the board to start or resume.
+Tap the folded map icon in the toolbar to choose a map and speed. Look for the same icon on the results screen. “Pixel arcade” is back below the HADROBYTE title.

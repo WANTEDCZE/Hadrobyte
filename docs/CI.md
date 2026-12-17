@@ -22,6 +22,8 @@ Prostředí: Ubuntu 24.04, JDK 17, Android SDK Platform 36 a Build Tools 36.0.0.
 
 Po úspěšném sestavení běží samostatná matice emulátorů **Android 11 / API 30** a **Android 16 / API 36**. Každý job používá čerstvé testovací zařízení s hardwarovou akcelerací KVM a rozlišením 720 × 1280 px při 320 dpi. Před instalací ověřuje dokončení startu systému i stav uživatele `RUNNING_UNLOCKED`, aby byly dostupné soukromé soubory aplikace. Čekání má časový limit; při selhání se uloží diagnostika a job skončí chybou.
 
+Na emulátoru s API 36 workflow před testem potvrdí systémovou nápovědu k režimu celé obrazovky. Zkontroluje uloženou hodnotu, aby systémové okno nepřerušilo odpočet při prvním spuštění Labyrintu. Toto nastavení platí pouze pro testovací emulátor.
+
 Workflow sestaví a nainstaluje debug aplikaci a testovací APK se shodným podpisem. Poté přímo spustí `SmokeInstrumentation` přes `adb shell am instrument`. Úspěch vyžaduje současně `passed=true`, výpis `PASS`, nenulový počet dokončených případů i ověření a závěrečný `INSTRUMENTATION_CODE: -1`. Samotný návratový kód `adb` nestačí.
 
 Runner používá testovací data a na začátku maže místní data Hadrobyte. Ruční spuštění proto patří jen na vyhrazený emulátor nebo testovací telefon. Další postupy jsou v [TESTING.md](TESTING.md).

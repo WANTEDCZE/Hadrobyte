@@ -241,26 +241,33 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         menu.setOnClickListener(v -> showMenu());
         addHeaderButton(header, menu);
         LinearLayout wordmark = new LinearLayout(this);
+        wordmark.setId(R.id.game_brand);
         wordmark.setOrientation(LinearLayout.VERTICAL);
+        wordmark.setScreenReaderFocusable(true);
         TextView title = label("HADROBYTE", 18, theme.paper, true);
-        title.setLetterSpacing(.055f);
+        title.setGravity(Gravity.START | Gravity.BOTTOM);
+        title.setLetterSpacing(.045f);
+        title.setTextScaleX(.9f);
         title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         title.setMaxLines(1);
-        title.setAutoSizeTextTypeUniformWithConfiguration(7, 18, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        wordmark.addView(title);
-        TextView edition = label(tr("MAPY  ▾", "MAPS  ▾"), 9, theme.accent, true);
+        // Align both lines toward the same seam. Autosizing can otherwise leave
+        // a blank line between the two labels on compact screens.
+        title.setAutoSizeTextTypeUniformWithConfiguration(8, 18, 1, android.util.TypedValue.COMPLEX_UNIT_DIP);
+        wordmark.addView(title, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(27)));
+        TextView edition = label("Pixel arcade", 9, theme.accent, true);
         edition.setPadding(0, dp(1), 0, 0);
-        edition.setLetterSpacing(.12f);
+        edition.setGravity(Gravity.START | Gravity.TOP);
+        edition.setLetterSpacing(.07f);
         edition.setMaxLines(1);
-        edition.setAutoSizeTextTypeUniformWithConfiguration(7, 9, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        wordmark.addView(edition);
-        wordmark.setContentDescription(tr("Hadrobyte, výběr hry", "Hadrobyte, choose a game"));
-        wordmark.setClickable(true);
-        wordmark.setFocusable(true);
-        wordmark.setId(R.id.choose_game);
-        wordmark.setGravity(Gravity.CENTER_VERTICAL);
-        wordmark.setOnClickListener(v -> { pauseGame(); showModes(); });
+        edition.setAutoSizeTextTypeUniformWithConfiguration(7, 9, 1, android.util.TypedValue.COMPLEX_UNIT_DIP);
+        wordmark.addView(edition, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(20)));
         header.addView(wordmark, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+
+        GlyphButton maps = glyphButton(R.drawable.ic_gui_home, tr("Výběr mapy", "Choose a map"));
+        maps.setId(R.id.choose_game);
+        maps.setTooltipText(maps.getContentDescription());
+        maps.setOnClickListener(v -> { pauseGame(); showModes(); });
+        addHeaderButton(header, maps);
         soundButton = glyphButton(R.drawable.ic_gui_volume_on, tr("Vypnout zvuk", "Turn sound off"));
         soundButton.setId(R.id.sound_button);
         soundButton.setOnClickListener(v -> {
@@ -1485,8 +1492,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                 + "Open edges: cross to the opposite side. Solid walls: hitting an edge ends the game. Hitting your own body ends the game in both modes.\n\n"
                 + "Switching apps pauses the game. Tap the board or play icon to resume without a countdown. Completed results appear in your latest 20 games. Play time excludes pauses and countdowns. Your saved game, history and records stay on this device. Sounds follow media volume.\n\n"
                 + "HADROBYTE · Android 11+\nAn independent game inspired by classic mobile Snake. No ads, account or internet required.");
-        body += tr("\n\nARKÁDA\nV nabídce Nová hra a mapy vyber Ostrovy, Brány nebo Labyrint. Vyhni se překážkám i okrajům. Ve Sprintu máš 60 sekund a průchozí okraje. Po každých třech běžných soustech se na 8 sekund objeví diamant za trojnásobek bodů. Pauza a odpočet nezkracují čas. Úspěchy získáš po dohrání partie.",
-                "\n\nARCADE\nChoose Islands, Gates or Maze under New game & maps. Avoid the obstacles and edges. Sprint gives you 60 seconds with open edges. Every three regular bites spawn a triple-score diamond for 8 seconds. Pauses and countdowns freeze both timers. Achievements unlock when the game ends.");
+        body += tr("\n\nARKÁDA\nKlepni na ikonu mapy v horní liště a vyber Ostrovy, Brány nebo Labyrint. Vyhni se překážkám i okrajům. Ve Sprintu máš 60 sekund a průchozí okraje. Po každých třech běžných soustech se na 8 sekund objeví diamant za trojnásobek bodů. Pauza a odpočet nezkracují čas. Úspěchy získáš po dohrání partie.",
+                "\n\nARCADE\nTap the map icon in the toolbar and choose Islands, Gates or Maze. Avoid the obstacles and edges. Sprint gives you 60 seconds with open edges. Every three regular bites spawn a triple-score diamond for 8 seconds. Pauses and countdowns freeze both timers. Achievements unlock when the game ends.");
         showDialog(new AlertDialog.Builder(this).setTitle(tr("Jak hrát", "How to play"))
                 .setMessage(body).setPositiveButton(tr("Rozumím", "Got it"), null).create());
     }

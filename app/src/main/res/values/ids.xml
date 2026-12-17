@@ -41,6 +41,7 @@
     <item name="grid_switch" type="id" />
     <item name="history_chart" type="id" />
     <item name="result_records" type="id" />
+    <item name="game_brand" type="id" />
     <item name="choose_game" type="id" />
     <item name="snake_style" type="id" />
     <item name="board_style" type="id" />

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 – Map Shortcut · 2026-12-17
+
+- Výběr mapy a rychlosti otevřeš ikonou složené mapy v horní liště. Stejnou ikonu najdeš na obrazovce výsledků.
+- Pod názvem HADROBYTE je opět nápis „Pixel arcade“. Klepnutí na název už hru nepozastaví.
+- Na užších displejích má výběr mapy přednost před zkratkami k rekordům a nastavení.
+
 ## 1.4.0 – One Thumb Update · 2026-12-16
 
 - Nový kruhový ovladač se čtyřmi směry. Mezi šipkami lze přejíždět bez zvednutí prstu. Střed nevyvolá žádnou akci.

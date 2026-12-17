@@ -61,7 +61,7 @@ Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledko
 
 Debug podpis se liší od distribučního. Pro debug testy použít prostředí bez oficiální release instalace nebo zařízení určené k vývoji.
 
-Při instrumentaci se také otevře výběr map, ověří se jeho zrušení, skutečný start Sprintu, zastavení hodin při pauze a obnova hry. Připravená pozice s 59 odehranými sekundami prochází přes sebrání diamantu k vypršení limitu s kontrolou výsledku, úspěchu a oddělených rekordů.
+Test klepne na ikonu mapy přes systémový vstup Androidu a zavře výběr bez změny hry. V obou orientacích ověří texty HADROBYTE a Pixel arcade i polohu tlačítek. Kontroluje také český a anglický popisek ikony, spuštění Sprintu, zastavení hodin při pauze a obnovu hry. Připravená pozice s 59 odehranými sekundami prochází přes sebrání diamantu k vypršení limitu s kontrolou výsledku, úspěchu a oddělených rekordů.
 
 ## Směrový ovladač
 

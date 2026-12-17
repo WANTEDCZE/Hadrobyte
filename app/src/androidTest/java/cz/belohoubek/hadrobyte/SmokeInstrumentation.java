@@ -59,7 +59,7 @@ import cz.belohoubek.hadrobyte.game.StepClock;
  */
 public final class SmokeInstrumentation extends Instrumentation {
     private static final long UI_TIMEOUT = 15000;
-    private static final int[] CONTROL_IDS = {R.id.menu_button, R.id.action_button, R.id.sound_button, R.id.records_button, R.id.settings_button, R.id.up_button, R.id.down_button, R.id.left_button, R.id.right_button};
+    private static final int[] CONTROL_IDS = {R.id.menu_button, R.id.choose_game, R.id.action_button, R.id.sound_button, R.id.records_button, R.id.settings_button, R.id.up_button, R.id.down_button, R.id.left_button, R.id.right_button};
 
     private MainActivity activity;
     private int assertions;
@@ -121,6 +121,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             assertLayout("initial portrait");
         });
         pass("fresh native launch, Czech defaults, visible safe controls");
+        mapShortcutChecks();
         padChecks();
         gestureRegressionChecks();
         await("all original audio samples preloaded", () -> sounds() != null && sounds().isReady());
@@ -417,6 +418,26 @@ public final class SmokeInstrumentation extends Instrumentation {
         finally { e.recycle(); }
     }
 
+    private void mapShortcutChecks() throws Exception {
+        Rect target = onUi(() -> {
+            GlyphButton map = activity.findViewById(R.id.choose_game);
+            check(map.getGlyphResource() == R.drawable.ic_gui_home, "Wrong map icon");
+            check("Výběr mapy".contentEquals(map.getContentDescription()), "Missing Czech map label");
+            check(map.getContentDescription().equals(map.getTooltipText()), "Missing map tooltip");
+            Rect bounds = new Rect();
+            check(map.getGlobalVisibleRect(bounds), "Missing map button");
+            return bounds;
+        });
+        long down = SystemClock.uptimeMillis();
+        pointer(MotionEvent.ACTION_DOWN, down, target.centerX(), target.centerY());
+        pointer(MotionEvent.ACTION_UP, down, target.centerX(), target.centerY());
+        await("map icon opened the picker", () -> dialogView(R.id.map_wrap) != null);
+        closeNegativeDialog();
+        ui(() -> check(game().getState() == SnakeEngine.State.READY && game().getMode() == SnakeEngine.Mode.WRAP,
+                "Closing the picker changed the initial game"));
+        pass("map icon opens the picker by touch and cancel leaves the initial game ready");
+    }
+
     private void padChecks() throws Exception {
         ui(() -> {
             RetroLayout root = field("layout", RetroLayout.class);
@@ -567,7 +588,9 @@ public final class SmokeInstrumentation extends Instrumentation {
         ui(() -> check(game().serialize().equals(paused),"Cancelling the picker lost the saved game"));
         pass("map picker selects each arcade map and cancel preserves the paused game");
         ui(() -> {
-            check(activity.findViewById(R.id.choose_game).performClick(), "Header shortcut failed");
+            check("Choose a map".contentEquals(activity.findViewById(R.id.choose_game).getContentDescription()),
+                    "Missing English map label");
+            click(R.id.choose_game);
         });
         tapDialog(R.id.map_sprint);
         ui(() -> dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick());
@@ -1540,11 +1563,25 @@ public final class SmokeInstrumentation extends Instrumentation {
         Rect boardBounds = assertVisibleWithin(board, safe, description + " board");
         int minimum = Math.round(48 * activity.getResources().getDisplayMetrics().density);
         List<Rect> previous = new ArrayList<Rect>();
+        LinearLayout brand = activity.findViewById(R.id.game_brand);
+        check(!brand.isClickable(), "The logo should not open the picker");
+        if (safe.width() >= minimum * 5) {
+            check(fullyVisible(brand), "Missing brand");
+            String[] lines = {"HADROBYTE", "Pixel arcade"};
+            for (int line = 0; line < lines.length; line++) {
+                TextView text = (TextView) brand.getChildAt(line);
+                check(lines[line].contentEquals(text.getText()), "Wrong brand text");
+                check(fullyVisible(text) && text.getLineCount() == 1
+                        && text.getLayout().getLineEnd(0) == lines[line].length()
+                        && text.getLayout().getLineWidth(0) <= text.getWidth() + 1,
+                        description + ": clipped " + lines[line]);
+            }
+        }
         for (int id : CONTROL_IDS) {
             View control = activity.findViewById(id);
             RetroLayout root = (RetroLayout) board.getParent();
             if (root.pad.getVisibility() == View.GONE && (id == R.id.up_button || id == R.id.down_button || id == R.id.left_button || id == R.id.right_button)) continue;
-            if (id == R.id.menu_button || id == R.id.action_button) {
+            if (id == R.id.menu_button || id == R.id.choose_game || id == R.id.action_button) {
                 check(control.getParent()==root.header, "System action outside toolbar");
                 check(((Button) control).getText().length()==0, "Toolbar isn’t icon only");
                 if (root.pad.getVisibility()==View.VISIBLE) {
@@ -1555,7 +1592,9 @@ public final class SmokeInstrumentation extends Instrumentation {
             }
             if (id == R.id.records_button || id == R.id.settings_button || id == R.id.sound_button) {
                 if (control.getVisibility() == View.GONE) {
-                    check(root.header.getWidth() < minimum*7, "Unexpected hidden shortcut");
+                    int slots = id == R.id.records_button ? 6 : id == R.id.settings_button ? 5 : 4;
+                    int space = Math.round(58 * activity.getResources().getDisplayMetrics().density);
+                    check(root.header.getWidth() < minimum * slots + space, "Unexpected hidden shortcut");
                     continue;
                 }
             }

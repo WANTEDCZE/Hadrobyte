@@ -1,4 +1,4 @@
-# Hadrobyte 1.4.0 – One Thumb Update
+# Hadrobyte 1.4.1 – Map Shortcut
 
 <img src="../branding/hadrobyte-icon-512.png" width="144" height="144" alt="Hadrobyte: a green pixel snake with golden food">
 
@@ -25,9 +25,9 @@ Enable **Full screen** in Settings to use more space for the board. The board ke
 
 [Full-screen Maze](screenshots/hadrobyte-fullscreen.png) · [Portrait results](screenshots/hadrobyte-result.png) · [Landscape results](screenshots/hadrobyte-result-wide.png)
 
-## Arcade Update
+## Choose a map
 
-Tap **HADROBYTE** above the board or choose **Menu → New game & maps**. Select a layout and starting speed. You can browse the maps without losing your current game.
+Tap the **folded map icon** beside the game title or choose **Menu → New game & maps**. Select a layout and starting speed. You can browse the maps without losing your current game.
 
 [Game picker](screenshots/hadrobyte-maps.png) · [Maze](screenshots/hadrobyte-fullscreen.png)
 

@@ -3,7 +3,7 @@
 <img src="branding/hadrobyte-icon-512.png" width="144" height="144" alt="Ikona Hadrobyte: zelený pixelový had se zlatým soustem">
 
 **Retro had pro Android 11 a novější. Offline, bez reklam a bez účtu.**  
-Verze **1.4.0 – One Thumb Update**
+Verze **1.4.1 – Map Shortcut**
 
 Sbírej sousta, prodlužuj hada a překonej svůj rekord. Hadrobyte spojuje zelený pixelový displej s dotykovým ovládáním, retro zvuky a možností pokračovat v rozehrané hře.
 
@@ -29,9 +29,9 @@ Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání
 
 [Labyrint na celou obrazovku](docs/screenshots/hadrobyte-fullscreen.png) · [Výsledky na výšku](docs/screenshots/hadrobyte-result.png) · [Výsledky na šířku](docs/screenshots/hadrobyte-result-wide.png)
 
-## Arcade Update
+## Výběr mapy
 
-Klepni na **HADROBYTE** nad hrací plochou nebo otevři **Nabídka → Nová hra a mapy**. Vyber mapu a rychlost. Pokud už máš rozehranou hru, můžeš si mapy prohlédnout a vrátit se k ní bez ztráty postupu.
+Klepni na **ikonu složené mapy** vedle názvu hry nebo otevři **Nabídka → Nová hra a mapy**. Vyber mapu a rychlost. Pokud už máš rozehranou hru, můžeš si mapy prohlédnout a vrátit se k ní bez ztráty postupu.
 
 [Výběr režimu](docs/screenshots/hadrobyte-maps.png) · [Labyrint](docs/screenshots/hadrobyte-fullscreen.png)
 
@@ -59,7 +59,7 @@ Klepni na **HADROBYTE** nad hrací plochou nebo otevři **Nabídka → Nová hra
 - **Tři vzhledy hada a tři vzory plochy** s okamžitým náhledem v nastavení.
 - **Osm úspěchů** a statistiky celkového času, průměrné délky partie, diamantů a Sprintů.
 - **Přenos nastavení a rekordů** pomocí souboru.
-- **Rozhraní:** ikonový přepínač zvuku, rychlé zkratky k nastavení a rekordům, přehlednější skóre a rychlost.
+- **Rozhraní:** ikony pro výběr mapy, zvuk, rekordy a nastavení, přehlednější skóre a rychlost.
 - **Volitelná celá obrazovka, LCD mřížka a režim pouze gesty** bez směrového ovladače.
 - **Devět retro zvuků**, samostatná volba zvuku zatáčení, hlasitost a hmatová odezva.
 - **54 místních rekordů**, zvlášť pro každý režim a počáteční rychlost.
