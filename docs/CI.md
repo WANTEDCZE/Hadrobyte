@@ -6,7 +6,7 @@ Workflow [Android CI](../.github/workflows/android.yml) běží při změnách v
 
 Prostředí: Ubuntu 24.04, JDK 17, Android SDK Platform 36 a Build Tools 36.0.0. Sestavení používá Gradle Wrapper z projektu.
 
-1. Spustí JVM testy herních pravidel, vstupu, časování a uložených výsledků.
+1. Spustí JVM testy herních pravidel, vstupu, časování, uložených výsledků i úspěchů.
 2. Provede Android `lintDebug`.
 3. Sestaví debug APK, testovací APK, nepodepsané release APK.
 4. Uloží výsledky a protokoly na 14 dní.

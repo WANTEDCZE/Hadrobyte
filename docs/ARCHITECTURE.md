@@ -1,6 +1,6 @@
 # Architektura
 
-Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.4.1 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
+Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie a časování jsou oddělené od rozhraní a lze je testovat bez Androidu. Aplikace nemá externí běhové knihovny. Verze 1.5.0 podporuje Android 11+ (`minSdk 30`) a používá `compileSdk` i `targetSdk 36`.
 
 | Součást | Odpovědnost |
 | --- | --- |
@@ -17,14 +17,17 @@ Hadrobyte používá nativní Android Views a Canvas. Herní pravidla, historie 
 | `ControlPreviewView.java` | Samostatná zkušební plocha pro gesta a tlačítka. |
 | `game/SnakeEngine.java` | Pohyb, potrava, kolize, skóre, fronta zatáček a validace uloženého stavu. |
 | `ModeCard.java` | Výběr režimu a kreslení překážek podle pravidel herního jádra. |
-| `game/ArcadeStats.java` | Postup k úspěchům, souhrnné statistiky a ochrana před dvojím započtením. |
+| `game/Achievements.java` | Pravidla 32 úspěchů, postup, migrace a samostatný reset. |
+| `MedalDrawable.java` | Původní pixelové motivy a palety medailí. |
+| `MedalPanel.java` | Filtrovatelná sbírka medailí a záložka statistik. |
+| `game/ArcadeStats.java` | Souhrnné statistiky a ochrana před dvojím započtením. |
 | `game/Backup.java` | Výběr povolených nastavení, validace rekordů a kontrolního součtu. |
 | `game/SwipeTracker.java` | Zpracování směrových gest. |
 | `game/StepClock.java` | Plánování herních kroků. |
 | `game/SessionStats.java` | Doba aktivního hraní, identita partie a vazba na uloženou pozici. |
 | `game/GameHistory.java` | Posledních 20 výsledků, filtrování, souhrnné statistiky a ochrana před dvojím započítáním. |
 | `SoundEffects.java` | Načítání a přehrávání zvuků, hlasitost a uvolnění prostředků. |
-| `app/src/main/res/raw/` | Devět krátkých zvukových efektů včetně oslavy osobního rekordu. |
+| `app/src/main/res/raw/` | Třináct krátkých zvukových efektů včetně oslavy osobního rekordu. |
 | `app/src/androidTest/` | Instrumentační testy pro Android. |
 
 Java zdroje jsou v `app/src/main/java/cz/belohoubek/hadrobyte/`.
@@ -57,9 +60,15 @@ Sekce `Hadrobyte.input`, `Hadrobyte.direction`, `Hadrobyte.step` a `Hadrobyte.dr
 
 Krok zohledňuje aktivní čas z `SessionStats`. Ve Sprintu má časový limit 60 000 ms přednost před dalším pohybem. Diamant je dostupný do okamžiku vypršení 8 000 ms. Jeho sebrání prodlouží hada o jeden článek a přidá trojnásobek běžných bodů. Počet diamantů lze přesně odvodit z počtu soust, skóre a rychlosti. Záznam do historie proto nevyžaduje nový sloupec.
 
+## Úspěchy
+
+Po přijetí výsledku metodou `GameHistory.add` se aktualizuje sbírka pro dané ID partie. Formát `MEDALS1` ukládá poslední zpracované ID a 31 omezených hodnot v pořadí definovaném výčtem `Badge`. Pro cíle s více mapami slouží bitové masky. Poslední medaile se odvozuje ze splnění všech ostatních. Její bit v 32bitové masce je znaménkový, proto se testuje nenulovost.
+
+Při prvním spuštění po aktualizaci se postup sestaví z dostupných výsledků a souhrnů. Reset uloží prázdnou sbírku s ID poslední dokončené hry. Historie se poté znovu nezapočítá. Přejezdy a poslední sekunda diamantu z rozehrané partie se načtou pouze pro odpovídající uloženou pozici a ID. Stávající formáty pozic, historie a exportu zůstaly zachované.
+
 ## Zvuk
 
-Efekty vytváří [generátor zvuků](../tools/generate_audio.py) ve standardním Pythonu 3. WAV soubory mají 44,1 kHz, 16 bitů, jeden kanál a délku 28–483 ms.
+Efekty vytváří [generátor zvuků](../tools/generate_audio.py) ve standardním Pythonu 3. WAV soubory mají 44,1 kHz, 16 bitů, jeden kanál a délku 28–485 ms.
 
 `SoundEffects` používá `SoundPool` na samostatném vlákně. Událost s dosud nenačteným vzorkem nebo starší než 200 ms přeskočí. Hlasitost ve hře se kombinuje s hlasitostí médií telefonu; výchozí úroveň je 70 %. Zvuk zatáčení má samostatný přepínač. Nový rekord má vlastní efekt `RECORD`. Vypnutí zvuku a přechod na pozadí zastaví přehrávání.
 
@@ -73,6 +82,7 @@ Identifikátor aplikace i namespace jsou `cz.belohoubek.hadrobyte`. Nastavení a
 | `SESSIONSTATS1` | Identita partie, předchozí rekord, aktivní čas, příznak úplnosti času a otisk uložené pozice. |
 | `ARCADE1` | Herní pozice nových režimů včetně aktivního času, pozice diamantu a jeho expirace. |
 | `STATS1` | Souhrnné počty, poslední započtená partie, překonané mapy a čas přerušených partií. |
+| `MEDALS1` | Postup k medailím a ID poslední zpracované partie pro samostatnou obnovu nebo reset. |
 | `HADROBYTE-BACKUP-1` | Uživatelský textový export 18 nastavení a 54 rekordů se SHA-256 pro kontrolu poškození. |
 | `HISTORY1` | Posledních 20 výsledků, souhrnné statistiky a čítače identit partií. |
 

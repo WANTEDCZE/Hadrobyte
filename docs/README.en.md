@@ -1,4 +1,4 @@
-# Hadrobyte 1.4.1 – Map Shortcut
+# Hadrobyte 1.5.0 – Achievements Update
 
 <img src="../branding/hadrobyte-icon-512.png" width="144" height="144" alt="Hadrobyte: a green pixel snake with golden food">
 
@@ -21,7 +21,7 @@ Try the same pad in [Settings](screenshots/hadrobyte-settings.png) without affec
 
 ## Full screen and results
 
-Enable **Full screen** in Settings to use more space for the board. The board keeps its size as you start and resume. The result card now shows the score, stats and all actions without scrolling. Tap the star row to cycle through multiple achievements.
+Enable **Full screen** in Settings to use more space for the board. The board keeps its size as you start and resume. The result card now shows the score, stats and all actions without scrolling. Tap the medal row to cycle through multiple achievements.
 
 [Full-screen Maze](screenshots/hadrobyte-fullscreen.png) · [Portrait results](screenshots/hadrobyte-result.png) · [Landscape results](screenshots/hadrobyte-result-wide.png)
 
@@ -33,7 +33,13 @@ Tap the **folded map icon** beside the game title or choose **Menu → New game 
 
 **Sprint** gives you 60 seconds with open edges. Your run ends early if you hit your own body. **Islands**, **Gates** and **Maze** each have different obstacles and solid edges. In these four modes, every three regular bites spawn a diamond worth triple points. Pick it up within eight seconds. Pauses and countdowns freeze both timers.
 
-Open **Menu → Stats & achievements** to track eight goals, time played and diamonds collected. Achievements unlock at the end of each run. Total play time includes the current session and time spent in abandoned runs since version 1.3.0. Average duration uses completed games with known durations only.
+Open **Menu → Stats & achievements** to browse 32 pixel medals across four tiers. Filter by **All**, **Earned** or **Locked**. Cross an edge 20 times in one game or grab a diamond in its final second. Unlock the other 31 medals to earn **Hadrobyte Master**. [See all goals](ACHIEVEMENTS.md).
+
+<img src="screenshots/hadrobyte-medals.png" width="212" alt="Medals and earned counts"> <img src="screenshots/hadrobyte-locked.png" width="212" alt="Progress towards locked medals"> <img src="screenshots/hadrobyte-result.png" width="212" alt="New medal on the result screen">
+
+Achievements unlock at the end of each run. Upgrading from 1.4.1 keeps your eight original goals and credits additional progress when supported by local totals or the last 20 results. Edge crossings and last-second diamonds start counting in 1.5.0. Select **Statistics → Reset achievements** and confirm to start a new collection while keeping your history, scores, statistics and current game.
+
+Total play time includes the current session and time spent in abandoned runs since version 1.3.0. Average duration uses completed games with known durations only.
 
 **Menu → Backup & restore** lets you transfer settings and high scores. Confirming a restore replaces all settings and records, including any higher scores. Saved games, achievements and history are excluded.
 
@@ -56,7 +62,7 @@ Press **Home** to pause the game and keep it in Recents. Choose **Menu → Exit*
 - Speaker mute/unmute icon, direct settings and high-score shortcuts, and a redesigned score/speed display.
 - Optional full screen, LCD grid and swipe-only mode without the direction pad.
 - Optional responsive turns for quicker changes of direction.
-- Nine retro sound effects, a separate turn-sound toggle, adjustable volume and optional haptic feedback.
+- Thirteen retro sound effects, a separate turn-sound toggle, adjustable volume and optional haptic feedback.
 - A result screen with score, food, snake length, active play time and one-tap replay.
 - Your latest 20 results, score chart, mode/speed filters and lifetime statistics.
 - Saved games, instant resume and automatic pause when you leave the app.

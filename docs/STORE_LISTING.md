@@ -16,10 +16,11 @@ Hadrobyte vrací klasického hada na telefon. Sbírej sousta, vyhýbej se vlastn
 
 Přizpůsob si hru své ruce. Používej směrová tlačítka nebo tahy prstem, nastav citlivost a velikost ovladače a přesuň jej vlevo, vpravo či výš. Ovládání si vyzkoušej přímo v nastavení. Na výběr máš zelený LCD motiv, jantarový displej, tmavý kontrastní vzhled a ledově modrý motiv.
 
+- 32 pixelových medailí ve čtyřech úrovních.
 - Šest herních režimů a devět počátečních rychlostí.
 - Postupné zrychlování a 54 místních rekordů.
 - Nastavitelná tlačítka i souvislá dotyková gesta.
-- Devět retro zvuků, vlastní hlasitost a volitelná hmatová odezva.
+- Třináct retro zvuků, vlastní hlasitost a volitelná hmatová odezva.
 - Výsledek se skóre, sousty, délkou hada a aktivním časem hry.
 - Rychlé opakování se stejnými pravidly.
 - Historie posledních 20 her s filtrováním a souhrnnými statistikami.
@@ -46,10 +47,11 @@ Hadrobyte brings classic Snake to your phone. Collect food, avoid your own body 
 
 Make the controls fit your hand. Use direction buttons or continuous swipes, adjust sensitivity and button size, and move the controls left, right or higher. Try them directly in settings. Choose a green LCD, amber, dark contrast or ice-blue theme.
 
+- 32 pixel medals in four tiers.
 - Six game modes and nine starting speeds.
 - Gradual acceleration and 54 local high scores.
 - Adjustable direction buttons and continuous swipe controls.
-- Nine retro sounds, adjustable volume and optional haptic feedback.
+- Thirteen retro sounds, adjustable volume and optional haptic feedback.
 - A result screen with score, food, snake length and active play time.
 - One-tap replay with the same rules.
 - Your latest 20 results, filters and aggregate statistics.
@@ -60,10 +62,10 @@ Hadrobyte works offline without ads or an account. Transfer settings and high sc
 
 Created by Martin Bělohoubek with AI assistance for programming and artwork. Open source under the MIT license.
 
-## Novinky verze 1.4.1
+## Novinky verze 1.5.0
 
-Mapu a rychlost si vybereš klepnutím na ikonu složené mapy v horní liště. Stejnou ikonu najdeš po dohrání hry. Pod názvem HADROBYTE je zpátky „Pixel arcade“.
+Získej 24 nových úspěchů. Projdi si všech 32 medailí, vyfiltruj zbývající výzvy a sleduj svůj postup. Po dohrání tě čekají nové zvuky a v horní liště najdeš upravenou ikonu nastavení.
 
-## What's new in 1.4.1
+## What's new in 1.5.0
 
-Tap the folded map icon in the toolbar to choose a map and speed. Look for the same icon on the results screen. “Pixel arcade” is back below the HADROBYTE title.
+Unlock 24 new achievements. Browse all 32 medals, filter remaining challenges and track progress. Enjoy four new award sounds and a redesigned settings icon.

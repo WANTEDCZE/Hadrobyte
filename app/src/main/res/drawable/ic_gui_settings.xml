@@ -3,6 +3,6 @@
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M10,3 L14,3 L15,6 L18,7 L21,6 L22,10 L20,12 L22,14 L21,18 L18,17 L15,18 L14,21 L10,21 L9,18 L6,17 L3,18 L2,14 L4,12 L2,10 L3,6 L6,7 L9,6 Z M12,9 A3,3 0,1 0,12,15 A3,3 0,1 0,12,9" />
+        android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M19.45,10.28 L22.25,10.56 L22.25,13.44 L19.45,13.72 A7.65,7.65 0,0 1,18.49,16.05 L20.27,18.23 L18.23,20.27 L16.05,18.49 A7.65,7.65 0,0 1,13.72,19.45 L13.44,22.25 L10.56,22.25 L10.28,19.45 A7.65,7.65 0,0 1,7.95,18.49 L5.77,20.27 L3.73,18.23 L5.51,16.05 A7.65,7.65 0,0 1,4.55,13.72 L1.75,13.44 L1.75,10.56 L4.55,10.28 A7.65,7.65 0,0 1,5.51,7.95 L3.73,5.77 L5.77,3.73 L7.95,5.51 A7.65,7.65 0,0 1,10.28,4.55 L10.56,1.75 L13.44,1.75 L13.72,4.55 A7.65,7.65 0,0 1,16.05,5.51 L18.23,3.73 L20.27,5.77 L18.49,7.95 A7.65,7.65 0,0 1,19.45,10.28 Z M12,8.8 A3.2,3.2 0,1 0,12,15.2 A3.2,3.2 0,1 0,12,8.8 Z" />
 </vector>

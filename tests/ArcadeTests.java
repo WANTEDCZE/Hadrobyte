@@ -113,7 +113,11 @@ public final class ArcadeTests {
             history.add(e);stats.add(e);stats.add(e);
         }
         stats.abandon(400);
-        check(stats.sprints()==1 && stats.bonuses()==1 && stats.earned(history)==255,"8 achievements retained");
+        check(stats.sprints()==1 && stats.bonuses()==1, "Sprint and diamond totals retained");
+        Achievements a = Achievements.restore(null, history, stats);
+        for (String id : new String[]{"BITE","GEM","TAIL","GAMES","FIVE_HUNDRED","SPRINT","EXPLORER","HUNGRY"}) {
+            check((a.earned() & Achievements.Badge.valueOf(id).bit()) != 0, "Original award lost: " + id);
+        }
         check(stats.totalTime(history,600)==181000,"Active time plus abandoned and unfinished");
         check(stats.serialize().equals(ArcadeStats.restore(stats.serialize(),history).serialize()),"Stats persisted");
         history.add(new GameHistory.Entry(26,5555,Mode.MAZE,3,180,4,7,3200,0,false,true,true));

@@ -148,6 +148,7 @@ public final class SnakeEngine {
         elapsed = bonusUntil = 0;
         capacity = columns * rows - mode.obstacles();
         this.mode = mode;
+        roundFlags = 0;
         this.level = level;
         state = State.READY;
         direction = Direction.RIGHT;
@@ -208,6 +209,19 @@ public final class SnakeEngine {
         return StepResult.NONE;
     }
 
+    // Separate from the stable board format. The activity binds these to a session.
+    private static final int LATE = 32;
+    private int roundFlags;
+    public int roundFlags() { return roundFlags; }
+    public int crossings() { return roundFlags & (LATE - 1); }
+    public boolean lateDiamond() { return (roundFlags & LATE) != 0; }
+    public void restoreRoundFlags(int flags) {
+        int count = flags & (LATE - 1);
+        if (flags < 0 || flags >= 2 * LATE || count > 20 || (count > 0 && !mode.wraps())
+                || ((flags & LATE) != 0 && getBonuses() == 0)) return;
+        roundFlags = flags;
+    }
+
     private void clearBonus() { bonus = null; bonusUntil = 0; }
     public Cell getBonus() { return bonus; }
     public int getBonuses() { return (score / (10 * level) - foodsEaten) / 2; }
@@ -241,6 +255,8 @@ public final class SnakeEngine {
             if (next.equals(snake.get(i))) return crash();
         }
 
+        if (mode.wraps() && crossings() < 20 &&
+                (Math.abs(head.x - nextX) > 1 || Math.abs(head.y - nextY) > 1)) roundFlags++;
         if (!grows) snake.remove(snake.size() - 1);
         snake.add(0, next);
         if (!grows) return StepResult.MOVED;
@@ -248,6 +264,7 @@ public final class SnakeEngine {
         foodsEaten++;
         score += level * (special ? 30 : 10);
         if (special) {
+            if (bonusLeft() <= 1000) roundFlags |= LATE;
             clearBonus();
             return StepResult.BONUS;
         }
@@ -398,6 +415,7 @@ public final class SnakeEngine {
 
             // Commit only after every field and geometric invariant is valid.
             mode = savedMode;
+            roundFlags = 0;
             bonus = extra;
             capacity = savedCapacity;
             elapsed = active;

@@ -13,15 +13,20 @@ public final class ArcadeStats {
         highest = Math.max(highest, e.score);
         bonuses = plus(bonuses, e.bonuses());
         if (e.timedOut()) sprints = plus(sprints, 1);
-        if (e.foods > 0) {
-            switch (e.mode) {
-                case ISLANDS: maps |= 1; break;
-                case GATES: maps |= 2; break;
-                case MAZE: maps |= 4; break;
-                default: break;
-            }
+        if (e.foods > 0) maps |= obstacleBit(e.mode);
+    }
+
+    static int obstacleBit(SnakeEngine.Mode mode) {
+        switch (mode) {
+            case ISLANDS: return 1;
+            case GATES: return 2;
+            case MAZE: return 4;
+            default: return 0;
         }
     }
+
+    int obstacleMask() { return maps; }
+    int highest() { return highest; }
 
     private static long plus(long a, long b) {
         return b > Long.MAX_VALUE - a ? Long.MAX_VALUE : a + b;
@@ -34,20 +39,6 @@ public final class ArcadeStats {
     public long bonuses() { return bonuses; }
     public long sprints() { return sprints; }
 
-    /** Order matches the badge list in the profile screen. */
-    public long[] progress(GameHistory history) {
-        return new long[]{history.totalFoods(), bonuses, history.longestSnake(), history.totalGames(),
-                highest, sprints, Integer.bitCount(maps), history.totalFoods()};
-    }
-    public static long target(int index) {
-        return new long[]{1, 1, 15, 10, 500, 1, 3, 100}[index];
-    }
-    public int earned(GameHistory history) {
-        int mask = 0;
-        long[] values = progress(history);
-        for (int i = 0; i < values.length; i++) if (values[i] >= target(i)) mask |= 1 << i;
-        return mask;
-    }
     public String serialize() {
         return "STATS1|" + lastCounted + "|" + maps + "|" + bonuses + "|" + sprints + "|" + highest + "|" + discardedTime;
     }

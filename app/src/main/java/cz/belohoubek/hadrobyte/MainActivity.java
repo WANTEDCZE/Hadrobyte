@@ -53,6 +53,8 @@ import java.text.DateFormat;
 import cz.belohoubek.hadrobyte.game.SnakeEngine;
 import cz.belohoubek.hadrobyte.game.StepClock;
 import cz.belohoubek.hadrobyte.game.GameHistory;
+import cz.belohoubek.hadrobyte.game.Achievements;
+import cz.belohoubek.hadrobyte.game.Achievements.Badge;
 import cz.belohoubek.hadrobyte.game.SessionStats;
 
 /** Native Android game. Game state and every timer are owned by the UI thread. */
@@ -87,7 +89,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     private boolean foreground;
     private boolean newRecord;
     private ArcadeStats arcadeStats;
-    private int skin, pattern, newBadges;
+    private Achievements medals;
+    private int skin, pattern, newBadges, freshBadges;
     private int nextLevel;
     private SnakeEngine.Mode nextMode;
     private int countdown;
@@ -122,9 +125,16 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             if (finished) {
                 sessionStats.pause(now);
                 recordFinishedGame(now);
-                playSound(newRecord ? SoundEffects.Cue.RECORD
-                        : result == SnakeEngine.StepResult.WON || engine.timeUp() ? SoundEffects.Cue.WIN : SoundEffects.Cue.GAME_OVER);
-                haptic(board, HapticFeedbackConstants.LONG_PRESS);
+                if (newBadges != 0) {
+                    int tier = (31 - Integer.numberOfLeadingZeros(newBadges)) / 8;
+                    playSound(new SoundEffects.Cue[]{SoundEffects.Cue.BRONZE, SoundEffects.Cue.SILVER,
+                            SoundEffects.Cue.GOLD, SoundEffects.Cue.LEGEND}[tier]);
+                    haptic(board, HapticFeedbackConstants.CONFIRM);
+                } else {
+                    playSound(newRecord ? SoundEffects.Cue.RECORD
+                            : result == SnakeEngine.StepResult.WON || engine.timeUp() ? SoundEffects.Cue.WIN : SoundEffects.Cue.GAME_OVER);
+                    haptic(board, HapticFeedbackConstants.LONG_PRESS);
+                }
             }
             if (finished || bonus || result == SnakeEngine.StepResult.ATE) saveSession();
             refresh();
@@ -192,6 +202,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         boolean historyRestored = history.restore(prefs.getString(HISTORY, ""));
         if (!historyRestored) resultShownSession = 0;
         arcadeStats = ArcadeStats.restore(prefs.getString("arcade_stats", ""), history);
+        medals = Achievements.restore(prefs.getString("medals_v1", null), history, arcadeStats);
+        freshBadges = prefs.getInt("medals_fresh", 0) & medals.earned();
         sessionStats = SessionStats.restore(metadata);
         boolean activeSave = engine.getState() == SnakeEngine.State.READY || engine.getState() == SnakeEngine.State.PAUSED;
         boolean metadataMatchesHistory = sessionStats != null
@@ -203,6 +215,11 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
             if (engine.getMode().arcade() && engine.activeMillis() > 0) {
                 sessionStats.start(0);
                 sessionStats.pause(engine.activeMillis());
+            }
+        } else if (prefs.getLong("medals_session", 0) == sessionStats.getSessionId()) {
+            engine.restoreRoundFlags(prefs.getInt("medals_round", 0));
+            if (!activeSave && resultShownSession != sessionStats.getSessionId()) {
+                newBadges = prefs.getInt("medals_pending", 0) & medals.earned();
             }
         }
         startBest = sessionStats.getPriorBest();
@@ -589,6 +606,11 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         String engineSave = engine.serialize();
         sessionStats.bindTo(engineSave);
         prefs.edit().putString("arcade_stats",arcadeStats.serialize()).putString(SESSION, engineSave)
+                .putString("medals_v1", medals.serialize())
+                .putInt("medals_fresh", freshBadges)
+                .putLong("medals_session", sessionStats.getSessionId())
+                .putInt("medals_round", engine.roundFlags())
+                .putInt("medals_pending", resultShownSession == sessionStats.getSessionId() ? 0 : newBadges)
                 .putString(SESSION_STATS, sessionStats.serialize(SystemClock.uptimeMillis()))
                 .putString(HISTORY, history.serialize()).putLong(RESULT_SHOWN, resultShownSession).apply();
     }
@@ -1033,18 +1055,24 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                 }).create());
     }
 
-    private String badgeName(int index) {
-        String[] titles = czech ? new String[]{"První sousto", "Lovec diamantů", "Dlouhán", "Desáté kolo",
-                "Pětistovka", "Do poslední sekundy", "Průzkumník", "Velký hlad"}
-                : new String[]{"First bite", "Diamond hunter", "Long tail", "Round ten",
-                "High roller", "To the last second", "Explorer", "Big appetite"};
-        return titles[index];
+    private void showStats() {
+        GlyphButton close = glyphButton(R.drawable.ic_gui_close, tr("Zavřít", "Close"));
+        close.setId(R.id.medal_close);
+        close.setIconDp(19);
+        close.setBackground(new RippleDrawable(ColorStateList.valueOf(theme.buttonStroke), null, roundBackground()));
+        close.setOnClickListener(v -> { if (activeDialog != null) activeDialog.dismiss(); });
+        MedalPanel panel = new MedalPanel(this, theme, czech, medals, freshBadges, statsContent(), close);
+        showDialog(new AlertDialog.Builder(this).setView(panel).create());
+        resizeGameDialog();
+        if (freshBadges != 0) {
+            freshBadges = 0;
+            saveSession();
+        }
     }
 
-    private void showStats() {
+    private LinearLayout statsContent() {
         LinearLayout content = dialogColumn();
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(content);
+        content.setPadding(dp(6), dp(6), dp(6), dp(10));
         long open = engine.getState() == SnakeEngine.State.PAUSED ? sessionStats.elapsedMillis(SystemClock.uptimeMillis()) : 0;
         TextView play = label(formatDuration(arcadeStats.totalTime(history,open)),32,theme.accent,true);
         play.setId(R.id.total_play_time);
@@ -1059,33 +1087,29 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         addStatRow(content,tr("PRŮMĚRNÝ ČAS","AVG. TIME"),history.knownDurationGames() == 0 ? "—"
                 : formatDuration(history.totalKnownDurationMillis()/history.knownDurationGames()),
                 tr("CELÉ SPRINTY","FULL SPRINTS"),Long.toString(arcadeStats.sprints()));
-        long[] counts = arcadeStats.progress(history);
-        int earned = arcadeStats.earned(history);
-        TextView status=section(content,tr("ÚSPĚCHY   ","ACHIEVEMENTS   ")+Integer.bitCount(earned)+" / "+counts.length);
-        status.setId(R.id.badge_summary);
-        paragraph(content,tr("Úspěchy se připíšou po dohrání partie.", "Achievements unlock at the end of each game."));
-        String[] goals = czech ? new String[]{"Sněz první sousto.", "Získej diamant.", "Dosáhni délky 15.",
-                "Dokonči 10 her.", "Získej 500 bodů v jedné hře.", "Vydrž celý minutový Sprint.",
-                "Sněz sousto na každé ze tří map s překážkami.", "Sněz celkem 100 soust."}
-                : new String[]{"Eat your first bite.", "Collect a diamond.", "Reach a length of 15.",
-                "Finish 10 games.", "Score 500 points in one game.", "Survive a full 60-second Sprint.",
-                "Eat on each of the three obstacle maps.", "Eat 100 bites in total."};
-        for (int i=0;i<counts.length;i++) {
-            boolean done=(earned & 1<<i)!=0;
-            long target=ArcadeStats.target(i);
-            String suffix = done ? "" : "    "+ counts[i] + "/" + target;
-            TextView title=label((done?"★  ":"☆  ")+badgeName(i)+suffix,15,done?theme.accent:theme.paper,true);
-            title.setPadding(0,dp(9),0,0);
-            content.addView(title);
-            paragraph(content,goals[i]);
-            android.widget.ProgressBar bar=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-            bar.setMax((int)target); bar.setProgress((int)Math.min(counts[i],target));
-            bar.setProgressTintList(ColorStateList.valueOf(theme.accent));
-            bar.setProgressBackgroundTintList(ColorStateList.valueOf(theme.buttonStroke));
-            content.addView(bar,new LinearLayout.LayoutParams(-1,dp(6)));
-        }
-        showDialog(new AlertDialog.Builder(this).setTitle(tr("Statistiky a úspěchy","Stats & achievements"))
-                .setView(scroll).setPositiveButton(tr("Zavřít","Close"), null).create());
+        Button reset = button(tr("Vynulovat úspěchy", "Reset achievements"), false);
+        reset.setId(R.id.medal_reset);
+        reset.setOnClickListener(v -> confirmMedalReset());
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, dp(48));
+        size.topMargin = dp(18);
+        content.addView(reset, size);
+        return content;
+    }
+
+    private void confirmMedalReset() {
+        AlertDialog confirm = new AlertDialog.Builder(this)
+                .setTitle(tr("Vynulovat úspěchy?", "Reset achievements?"))
+                .setMessage(tr("Přijdeš o všech 32 medailí a postup k nim. Rekordy, statistiky, historie i rozehraná hra zůstanou. Další dohraná hra už se započítá do nové sbírky.",
+                        "This clears all medals and progress. Scores, statistics, history and your current game stay intact. The next game you finish counts towards the new collection."))
+                .setNegativeButton(tr("Zrušit", "Cancel"), (d, which) -> showStats())
+                .setPositiveButton(tr("Vynulovat", "Reset"), (d, which) -> {
+                    medals = Achievements.cleared(history);
+                    freshBadges = newBadges = 0;
+                    saveSession();
+                    showStats();
+                }).create();
+        confirm.setOnCancelListener(d -> showStats());
+        showDialog(confirm);
     }
 
     private static final int EXPORT_BACKUP = 1301, IMPORT_BACKUP = 1302;
@@ -1203,14 +1227,14 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
     }
 
     private void recordFinishedGame(long now) {
-        int earned = arcadeStats.earned(history);
         GameHistory.Entry result = new GameHistory.Entry(sessionStats.getSessionId(), System.currentTimeMillis(),
                 engine.getMode(), engine.getLevel(), engine.getScore(), engine.getFoodsEaten(),
                 engine.getSnake().size(), engine.timeUp() ? SnakeEngine.SPRINT_MS : sessionStats.elapsedMillis(now), sessionStats.getPriorBest(),
                 engine.getState() == SnakeEngine.State.WON, responsiveTurns, sessionStats.isDurationKnown());
         if (history.add(result)) {
             arcadeStats.add(result);
-            newBadges = arcadeStats.earned(history) & ~earned;
+            newBadges = medals.finish(result, engine.crossings(), engine.lateDiamond());
+            freshBadges |= newBadges;
         }
     }
 
@@ -1273,8 +1297,8 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
 
     private Button resultAwards() {
         if (newBadges == 0) return null;
-        java.util.ArrayList<String> names = new java.util.ArrayList<>();
-        for (int i = 0; i < 8; i++) if ((newBadges & (1 << i)) != 0) names.add(badgeName(i));
+        java.util.ArrayList<Badge> names = new java.util.ArrayList<>();
+        for (Badge badge : Badge.values()) if ((newBadges & badge.bit()) != 0) names.add(badge);
         Button awards = button("", false);
         awards.setId(R.id.result_awards);
         awards.setTextColor(theme.accent);
@@ -1283,9 +1307,19 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         // Keep all newly earned badges accessible in a single fixed-height slot.
         int[] index = {0};
         Runnable update = () -> {
-            String name = names.get(index[0]);
+            Badge badge = names.get(index[0]);
+            String name = badge.title(czech);
+            Drawable icon = new MedalDrawable(badge, true);
+            icon.setBounds(0, 0, dp(32), dp(32));
+            awards.setCompoundDrawablesRelative(icon, null, null, null);
+            awards.setCompoundDrawablePadding(dp(3));
+            awards.setTextColor(MedalDrawable.tint(badge.tier()));
             String counter = names.size() > 1 ? "    " + (index[0] + 1) + "/" + names.size() + "  ›" : "";
-            awards.setText(String.format(Locale.ROOT, "★  %s%s", name, counter));
+            awards.setText(name.concat(counter));
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                awards.setAlpha(.68f);
+                awards.animate().alpha(1f).setDuration(280).start();
+            }
             awards.setContentDescription(tr("Nový úspěch: ", "Achievement unlocked: ") + name
                     + (names.size() > 1 ? tr(". Klepnutím zobrazíš další.", ". Tap for the next one.") : ""));
         };
@@ -1356,12 +1390,13 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                 resultShortcut(tr("Mapy", "Maps"), R.drawable.ic_gui_home, R.id.result_modes, v -> showModes()));
         panel.setId(R.id.result_panel);
         showDialog(new AlertDialog.Builder(this).setView(panel).create());
-        resizeResult();
+        resizeGameDialog();
     }
 
-    private void resizeResult() {
-        if (activeDialog == null || activeDialog.findViewById(R.id.result_panel) == null
-                || activeDialog.getWindow() == null) return;
+    private void resizeGameDialog() {
+        if (activeDialog == null || activeDialog.getWindow() == null) return;
+        boolean collection = activeDialog.findViewById(R.id.medal_panel) != null;
+        if (!collection && activeDialog.findViewById(R.id.result_panel) == null) return;
         android.view.WindowMetrics metrics = getWindowManager().getCurrentWindowMetrics();
         Insets safe = metrics.getWindowInsets().getInsetsIgnoringVisibility(
                 WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -1369,6 +1404,10 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         int h = metrics.getBounds().height() - safe.top - safe.bottom;
         int width = Math.min(w - dp(20), dp(w >= dp(420) && h < dp(500) ? 616 : 394));
         int height = Math.min(h - dp(12), dp(width >= dp(400) ? 310 : 464));
+        if (collection) {
+            width = Math.min(w - dp(16), dp(476));
+            height = Math.min(h - dp(16), dp(720));
+        }
         android.view.Window window = activeDialog.getWindow();
         window.setLayout(Math.max(1, width), Math.max(1, height));
         // The result is a separate window. Keep transient bars from covering
@@ -1492,14 +1531,14 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
                 + "Open edges: cross to the opposite side. Solid walls: hitting an edge ends the game. Hitting your own body ends the game in both modes.\n\n"
                 + "Switching apps pauses the game. Tap the board or play icon to resume without a countdown. Completed results appear in your latest 20 games. Play time excludes pauses and countdowns. Your saved game, history and records stay on this device. Sounds follow media volume.\n\n"
                 + "HADROBYTE · Android 11+\nAn independent game inspired by classic mobile Snake. No ads, account or internet required.");
-        body += tr("\n\nARKÁDA\nKlepni na ikonu mapy v horní liště a vyber Ostrovy, Brány nebo Labyrint. Vyhni se překážkám i okrajům. Ve Sprintu máš 60 sekund a průchozí okraje. Po každých třech běžných soustech se na 8 sekund objeví diamant za trojnásobek bodů. Pauza a odpočet nezkracují čas. Úspěchy získáš po dohrání partie.",
-                "\n\nARCADE\nTap the map icon in the toolbar and choose Islands, Gates or Maze. Avoid the obstacles and edges. Sprint gives you 60 seconds with open edges. Every three regular bites spawn a triple-score diamond for 8 seconds. Pauses and countdowns freeze both timers. Achievements unlock when the game ends.");
+        body += tr("\n\nARKÁDA\nKlepni na ikonu mapy v horní liště a vyber Ostrovy, Brány nebo Labyrint. Vyhni se překážkám i okrajům. Ve Sprintu máš 60 sekund a průchozí okraje. Po každých třech běžných soustech se na 8 sekund objeví diamant za trojnásobek bodů. Pauza a odpočet nezkracují čas. Úspěchy získáš po dohrání partie. Klepnutím na medaili ve výsledcích projdeš další ocenění. V nabídce Statistiky a úspěchy najdeš všech 32 cílů.",
+                "\n\nARCADE\nTap the map icon in the toolbar and choose Islands, Gates or Maze. Avoid the obstacles and edges. Sprint gives you 60 seconds with open edges. Every three regular bites spawn a triple-score diamond for 8 seconds. Pauses and countdowns freeze both timers. Achievements unlock when the game ends. Tap the medal in the results to see other awards. Find all 32 goals under Stats & achievements.");
         showDialog(new AlertDialog.Builder(this).setTitle(tr("Jak hrát", "How to play"))
                 .setMessage(body).setPositiveButton(tr("Rozumím", "Got it"), null).create());
     }
 
     private void showAbout() {
-        String version = "1.4.0";
+        String version = "1.5.0";
         try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
         catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
         String message = "HADROBYTE " + version + " · Android 11+\n\n"
@@ -1603,7 +1642,7 @@ public final class MainActivity extends Activity implements GameBoardView.Contro
         pauseGame(false);
         layout.requestApplyInsets();
         layout.requestLayout();
-        layout.post(this::resizeResult);
+        layout.post(this::resizeGameDialog);
         layout.post(this::applySystemBars);
     }
 

@@ -43,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 
 import cz.belohoubek.hadrobyte.game.SnakeEngine;
 import cz.belohoubek.hadrobyte.game.GameHistory;
+import cz.belohoubek.hadrobyte.game.Achievements;
 import cz.belohoubek.hadrobyte.game.SessionStats;
 import cz.belohoubek.hadrobyte.game.StepClock;
 
@@ -380,6 +381,48 @@ public final class SmokeInstrumentation extends Instrumentation {
         legacySessionChecks();
         arcadeChecks();
         fullscreenChecks();
+        collectionChecks();
+    }
+
+    private void collectionChecks() throws Exception {
+        String saved = onUi(() -> history().serialize());
+        String current = onUi(() -> game().serialize());
+        String stats = onUi(() -> field("arcadeStats", cz.belohoubek.hadrobyte.game.ArcadeStats.class).serialize());
+        int before = onUi(() -> field("medals", Achievements.class).earned());
+        check(before != 0, "No medals to reset");
+        openMenuItem(5, "Stats & achievements");
+        tapDialog(R.id.medal_locked);
+        ui(() -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+        await("landscape collection", () -> orientationReady(Configuration.ORIENTATION_LANDSCAPE)
+                && fullyVisible(dialogView(R.id.medal_locked)) && dialogView(R.id.medal_locked).isSelected());
+        tapDialog(R.id.medal_stats);
+        tapDialog(R.id.medal_reset);
+        await("reset prompt", () -> dialogText().contains("Reset achievements?"));
+        ui(() -> dialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick());
+        await("cancelled reset", () -> dialogView(R.id.medal_panel)!=null);
+        ui(() -> {
+            check(field("medals", Achievements.class).earned() == before, "Cancel erased medals");
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        });
+        await("portrait collection", () -> orientationReady(Configuration.ORIENTATION_PORTRAIT)
+                && fullyVisible(dialogView(R.id.medal_stats)));
+        tapDialog(R.id.medal_stats);
+        tapDialog(R.id.medal_reset);
+        await("second prompt", () -> dialogText().contains("Reset achievements?"));
+        ui(() -> dialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+        await("empty collection", () -> dialogView(R.id.badge_summary)!=null && dialogText().contains("0 / 32"));
+        tapDialog(R.id.medal_earned);
+        ui(() -> check(dialogText().contains("Eat your first bite and finish a game."), "Earned empty state"));
+        tapDialog(R.id.medal_close);
+        await("collection closed", () -> dialog()==null && activity.hasWindowFocus());
+        restartActivity();
+        ui(() -> {
+            check(field("medals", Achievements.class).earned()==0, "Reset undone on relaunch");
+            check(history().serialize().equals(saved) && game().serialize().equals(current), "History or game changed");
+            check(field("arcadeStats", cz.belohoubek.hadrobyte.game.ArcadeStats.class).serialize().equals(stats), "Statistics changed");
+            check(preferences().getInt("best_SPRINT_3", 0)==180, "Sprint best changed");
+        });
+        pass("collection rotates, reset requires confirmation, preserves scores, stats, history and game across relaunch");
     }
 
     private void checkResultPanel() throws Exception {
@@ -549,7 +592,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         pass("fullscreen Maze does not shrink at countdown, during play, on relaunch or rotation");
 
         ui(() -> {
-            setField("newBadges", 255);
+            setField("newBadges", -1);
             Method show = MainActivity.class.getDeclaredMethod("showResult", GameHistory.Entry.class);
             show.setAccessible(true);
             show.invoke(activity, new GameHistory.Entry(30, 0, SnakeEngine.Mode.MAZE, 4, 560, 12, 15, 45200, 360, false, true, true));
@@ -558,9 +601,12 @@ public final class SmokeInstrumentation extends Instrumentation {
         ui(() -> {
             checkResultPanel();
             int y = dialogView(R.id.result_play_again).getTop();
-            for (int i = 1; i <= 8; i++) {
-                check(dialogText().contains(i + "/8"), "Missing award " + i);
-                dialogView(R.id.result_awards).performClick();
+            for (int i = 1; i <= 32; i++) {
+                check(dialogText().contains(i + "/32"), "Missing award " + i);
+                TextView award = (TextView) dialogView(R.id.result_awards);
+                check(award.getCompoundDrawablesRelative()[0] != null, "Medal icon missing");
+                check(award.getText().toString().contains(Achievements.Badge.values()[i - 1].title(false)), "Wrong medal name");
+                award.performClick();
                 check(dialogView(R.id.result_play_again).getTop() == y, "Award displaced the replay button");
             }
             activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
@@ -622,17 +668,40 @@ public final class SmokeInstrumentation extends Instrumentation {
             check(timed.score==180 && timed.bonuses()==1,"Diamond points are incorrect");
             check(preferences().getInt("best_SPRINT_3",0)==180,"Sprint high score not stored");
             check(preferences().getInt("best_CLASSIC_4",0)==80,"Sprint overwrote original score");
-            check(dialogText().contains("Diamond hunter"),"Diamond award not displayed");
+            int total = Integer.bitCount(field("newBadges", Integer.class));
+            boolean diamond = false;
+            for (int i = 0; i < total; i++) {
+                diamond |= dialogText().contains("Diamond hunter");
+                if (total > 1) dialogView(R.id.result_awards).performClick();
+            }
+            check(diamond, "Diamond award not displayed");
         });
         closeResults();
         pass("live Sprint collects a triple-score diamond, times out and awards a badge without touching classic records");
         openMenuItem(5, "Stats & achievements");
         await("badges", () -> dialogView(R.id.badge_summary)!=null);
         ui(() -> {
-            check(dialogText().contains("To the last second"), "Sprint badge missing");
-            check(dialogView(R.id.total_play_time)!=null,"Play time is missing");
+            String shown = textTree(dialogView(R.id.medal_list));
+            for (Achievements.Badge b : Achievements.Badge.values())
+                check(shown.contains(b.title(false)), "Missing badge " + b);
+            check(shown.contains("NEW"), "New medals have no marker");
         });
-        closePositiveDialog();
+        tapDialog(R.id.medal_earned);
+        ui(() -> {
+            String shown = textTree(dialogView(R.id.medal_list));
+            check(shown.contains("To the last second") && !shown.contains("Hadrobyte Master"), "Earned filter");
+        });
+        tapDialog(R.id.medal_locked);
+        ui(() -> {
+            String shown = textTree(dialogView(R.id.medal_list));
+            check(!shown.contains("To the last second") && shown.contains("Hadrobyte Master"), "Locked filter");
+        });
+        tapDialog(R.id.medal_all);
+        tapDialog(R.id.medal_stats);
+        await("statistics tab", () -> fullyVisible(dialogView(R.id.total_play_time)));
+        tapDialog(R.id.medal_close);
+        await("collection closed", () -> dialog()==null && activity.hasWindowFocus());
+        pass("32 named badges, first-view markers and all three filters reflect the live Sprint");
         openMenuItem(6, "Backup & restore");
         await("file actions", () -> dialogView(R.id.backup_save)!=null && dialogView(R.id.backup_read)!=null);
         closeNegativeDialog();
@@ -1633,6 +1702,8 @@ public final class SmokeInstrumentation extends Instrumentation {
                     "Could not persist final defaults");
             setField("skin",0); setField("pattern",0);
             setField("arcadeStats",new cz.belohoubek.hadrobyte.game.ArcadeStats());
+            setField("medals",new Achievements());
+            setField("freshBadges",0);
             setField("czech", true);
             setField("sound", true);
             setField("haptics", true);

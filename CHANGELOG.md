@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 – Achievements Update · 2026-12-19
+
+- Ke stávajícím osmi úspěchům přibylo 24 nových. Sbírka má čtyři úrovně, vlastní pixelové medaile a ukazatele postupu.
+- V přehledu si můžeš zobrazit všechny, získané nebo nezískané medaile. Nově odemčené poznáš při prvním otevření podle označení „NOVÉ“.
+- Po dohrání klepnutím projdeš všechny nové medaile. Podle nejtěžší získané medaile zazní jedna ze čtyř melodií. Zvuk i hmatovou odezvu lze vypnout.
+- Na záložce Statistiky můžeš samostatně vynulovat úspěchy. Hra si před smazáním vyžádá potvrzení.
+- Ikona nastavení má pravidelných osm zubů a zachovává původní dotykovou plochu.
+
 ## 1.4.1 – Map Shortcut · 2026-12-17
 
 - Výběr mapy a rychlosti otevřeš ikonou složené mapy v horní liště. Stejnou ikonu najdeš na obrazovce výsledků.

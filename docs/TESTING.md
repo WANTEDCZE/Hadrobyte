@@ -16,14 +16,15 @@ Windows:
 scripts\test-engine.cmd
 ```
 
-Skripty spouštějí čtyři samostatné JVM sady, které nevyžadují emulátor:
+Skripty spouštějí pět samostatných sad pro JVM bez emulátoru.
 
 | Sada | Ověřené případy | Ověření |
 | --- | --- | --- |
 | `EngineTests` | 26 | 68 138 |
 | `HistoryTests` | 15 | 3 087 |
 | `PaletteTests` | 4 motivy | 63 |
-| `ArcadeTests` | 5 sad | 16 804 |
+| `ArcadeTests` | 5 sad | 16 812 |
+| `AchievementTests` | postup, migrace, reset a herní události | 498 |
 
 `EngineTests` pokrývá pravidla hry, validaci pozice, vstupní frontu, gesta a plánování kroků. `HistoryTests` ověřuje omezení na 20 řádků, filtrování, souhrnné statistiky, opakované dokončení stejné partie, verzované formáty, poškozené vstupy a časování přes pauzu a obnovení. Zahrnuje také návaznost na skutečný uložený engine a 1 000 střídavě dokončených nebo opuštěných partií.
 
@@ -57,11 +58,15 @@ Nové kontroly ověřují tři citlivosti tahu, všechny motivy a zachování po
 
 Další scénáře ověřují ikonový přepínač reproduktoru, přímé zkratky, čtyři motivy, graf historie, uložení režimu pouze gesty a mřížky, celou obrazovku i návrat k tlačítkům.
 
-Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledkové obrazovce. Testy ověřují jediný zápis výsledku, opakování se stejnými pravidly, historii a její filtry, čas bez odpočtu a pauzy i převzetí starší uložené partie. Zvuková část kontroluje načtení všech devíti vzorků, samostatné vypnutí zvuku zatáčení a životní cyklus přehrávače.
+Skutečná herní smyčka prochází přes sebrání sousta a náraz k výsledkové obrazovce. Testy ověřují jediný zápis výsledku, opakování se stejnými pravidly, historii a její filtry, čas bez odpočtu a pauzy i převzetí starší uložené partie. Zvuková část kontroluje načtení všech třinácti vzorků, samostatné vypnutí zvuku zatáčení a životní cyklus přehrávače.
 
 Debug podpis se liší od distribučního. Pro debug testy použít prostředí bez oficiální release instalace nebo zařízení určené k vývoji.
 
 Test klepne na ikonu mapy přes systémový vstup Androidu a zavře výběr bez změny hry. V obou orientacích ověří texty HADROBYTE a Pixel arcade i polohu tlačítek. Kontroluje také český a anglický popisek ikony, spuštění Sprintu, zastavení hodin při pauze a obnovu hry. Připravená pozice s 59 odehranými sekundami prochází přes sebrání diamantu k vypršení limitu s kontrolou výsledku, úspěchu a oddělených rekordů.
+
+## Sbírka úspěchů
+
+Testy JVM ověřují původních osm cílů po více než 20 hrách, dosažitelnost všech 32 medailí, mezní časy, uložení a samostatný reset. Instrumentace kontroluje filtrování, označení nových medailí, změnu orientace, potvrzení i zrušení resetu a zachování ostatních dat při opětovném spuštění. Test výsledků projde všech 32 názvů v jednom řádku.
 
 ## Směrový ovladač
 

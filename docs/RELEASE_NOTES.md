@@ -1,18 +1,28 @@
-# Hadrobyte 1.4.1 – Map Shortcut
+# Hadrobyte 1.5.0 – Achievements Update
 
-Klepnutím na **ikonu složené mapy** vedle názvu hry otevřeš všech šest režimů a výběr rychlosti. Pokud si chceš mapy jen prohlédnout, výběr zavři a pokračuj v rozehrané partii.
+Dokážeš sebrat diamant v poslední sekundě nebo projet dvacetkrát přes okraj v jedné hře? K původním osmi úspěchům přibylo 24 nových. Za získání všech ostatních medailí tě čeká **Hadrobyte Master**.
 
-- Stejnou ikonu najdeš u volby **Mapy** po dohrání hry.
-- Pod názvem **HADROBYTE** je zpátky **Pixel arcade**. Klepnutí na název už hru nepozastaví.
+- V **Nabídce → Statistiky a úspěchy** najdeš 32 pixelových medailí ve čtyřech úrovních. U každé vidíš podmínku i svůj postup.
+- Přepni na **Nezískané** a vyber si další výzvu. Nové medaile si po dohrání prohlédneš klepnutím na řádek ve výsledcích.
+- Každá úroveň má vlastní krátkou melodii. Hra respektuje nastavení zvuku a hmatové odezvy.
+- Úspěchy můžeš po potvrzení vynulovat samostatně. Rekordy, historie, statistiky i rozehraná hra zůstanou.
+- Ozubené kolečko nastavení má pravidelný tvar.
 
-V sekci **Assets** stáhni `Hadrobyte-1.4.1-Android11.apk` pro Android 11 a novější. Instalací přes původní verzi 1.4.0 zachováš rekordy, historii, nastavení i rozehranou hru.
+**Android 11 a novější. Plně offline, bez reklam, účtu a analytiky.**
+
+V části **Assets** stáhni `Hadrobyte-1.5.0-Android11.apk` a nainstaluj ho přes verzi 1.4.1. Původní úspěchy ti zůstanou. U nových se započítají dostupné statistiky a posledních 20 výsledků. Přejezdy přes okraj a sběr diamantu v poslední sekundě se počítají od verze 1.5.0.
+
+---
 
 ## English
 
-Tap the **folded map icon** next to the game title to choose from six modes and set your speed. Close the picker to return to your current game. The same icon appears next to **Maps** on the results screen.
+Collect **32 pixel medals** across four tiers, including 24 new challenges. Complete the other 31 goals to unlock **Hadrobyte Master**.
 
-**Pixel arcade** is back beneath **HADROBYTE**. Tapping the title no longer pauses the game.
+- Open **Menu → Stats & achievements** to see progress and filter earned or locked medals.
+- Tap the medal row after a game to cycle through new awards. Each tier has its own sound. Sound and haptic settings apply.
+- Reset the collection independently after confirmation. Your scores, history, stats and current game stay intact.
+- The settings gear has a new symmetrical shape.
 
-Install the APK from **Assets** over version 1.4.0 to keep your progress. Requires Android 11 or later.
+Install `Hadrobyte-1.5.0-Android11.apk` from **Assets** over 1.4.1 to keep your progress. New goals use existing local totals and the latest 20 results where available. Edge crossings and last-second diamonds count from 1.5.0 onwards.
 
-Martin Bělohoubek · MIT
+**Android 11+. Fully offline, with no ads, account or analytics.**

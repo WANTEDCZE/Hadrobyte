@@ -3,11 +3,19 @@
 <img src="branding/hadrobyte-icon-512.png" width="144" height="144" alt="Ikona Hadrobyte: zelený pixelový had se zlatým soustem">
 
 **Retro had pro Android 11 a novější. Offline, bez reklam a bez účtu.**  
-Verze **1.4.1 – Map Shortcut**
+Verze **1.5.0 – Achievements Update**
 
 Sbírej sousta, prodlužuj hada a překonej svůj rekord. Hadrobyte spojuje zelený pixelový displej s dotykovým ovládáním, retro zvuky a možností pokračovat v rozehrané hře.
 
 **Autor: Martin Bělohoubek** · [English](docs/README.en.md) · [Instalace](docs/INSTALL.md) · [Novinky](CHANGELOG.md)
+
+## Získej všech 32 medailí
+
+Přejeď dvacetkrát přes okraj v jedné partii, seber diamant těsně před zmizením nebo dosáhni délky 150 políček. Za splnění všech ostatních cílů získáš medaili **Hadrobyte Master**.
+
+<img src="docs/screenshots/hadrobyte-medals.png" width="212" alt="Sbírka úspěchů a nově získané medaile"> <img src="docs/screenshots/hadrobyte-locked.png" width="212" alt="Nesplněné výzvy s ukazateli postupu"> <img src="docs/screenshots/hadrobyte-result.png" width="212" alt="Nová medaile ve výsledcích hry">
+
+V **Nabídce → Statistiky a úspěchy** najdeš bronzové, stříbrné, zlaté a legendární medaile. Přepni na **Nezískané** a vyber si další výzvu. Každá skupina má osm cílů. [Přehled všech podmínek](docs/ACHIEVEMENTS.md)
 
 ## Hraj jedním palcem
 
@@ -25,7 +33,7 @@ V nabídce **Nastavení → Ovládání** si zvol velikost ovladače, polohu pro
 
 V nastavení zapni **Celou obrazovku**. Zmizí spodní nápověda a hrací plocha využije uvolněné místo. Při startu a pokračování hry zůstane stejně velká.
 
-Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání. K posledním dvaceti partiím se vrátíš v [historii](docs/screenshots/hadrobyte-history.png). Když získáš několik úspěchů najednou, klepnutím na řádek s hvězdičkou zobrazíš další.
+Po dohrání vidíš skóre, statistiky a všechny čtyři volby bez posouvání. K posledním dvaceti partiím se vrátíš v [historii](docs/screenshots/hadrobyte-history.png). Když získáš několik úspěchů najednou, klepnutím na řádek s medailí zobrazíš další.
 
 [Labyrint na celou obrazovku](docs/screenshots/hadrobyte-fullscreen.png) · [Výsledky na výšku](docs/screenshots/hadrobyte-result.png) · [Výsledky na šířku](docs/screenshots/hadrobyte-result-wide.png)
 
@@ -57,11 +65,11 @@ Klepni na **ikonu složené mapy** vedle názvu hry nebo otevři **Nabídka → 
 - **Náhled ovládání** v nastavení pro vyzkoušení gest bez změny rozehrané partie.
 - **Čtyři motivy:** zelený LCD, jantarový displej, tmavý kontrastní vzhled a ledově modrý.
 - **Tři vzhledy hada a tři vzory plochy** s okamžitým náhledem v nastavení.
-- **Osm úspěchů** a statistiky celkového času, průměrné délky partie, diamantů a Sprintů.
+- **32 úspěchů** a statistiky celkového času, průměrné délky partie, diamantů a Sprintů.
 - **Přenos nastavení a rekordů** pomocí souboru.
 - **Rozhraní:** ikony pro výběr mapy, zvuk, rekordy a nastavení, přehlednější skóre a rychlost.
 - **Volitelná celá obrazovka, LCD mřížka a režim pouze gesty** bez směrového ovladače.
-- **Devět retro zvuků**, samostatná volba zvuku zatáčení, hlasitost a hmatová odezva.
+- **Třináct retro zvuků**, samostatná volba zvuku zatáčení, hlasitost a hmatová odezva.
 - **54 místních rekordů**, zvlášť pro každý režim a počáteční rychlost.
 - **Výsledková obrazovka:** skóre, sousta, délka hada, čas a opakování se stejnými pravidly.
 - **Historie posledních 20 her**, graf skóre, filtrování podle režimu a rychlosti a celkové statistiky.
@@ -106,7 +114,13 @@ Po dohrání můžeš přes **HRÁT ZNOVU** spustit stejný režim a rychlost. �
 
 ## Úspěchy a záloha
 
-V **Nabídka → Statistiky a úspěchy** uvidíš, kolik ti chybí k dalšímu úspěchu. Úspěchy získáváš po dohrání partie. Celkový čas zahrnuje i rozehranou hru a od verze 1.3.0 také čas v opuštěných partiích. Průměr počítá pouze dokončené hry se známou dobou hraní.
+Po dohrání partie hra ukáže nové medaile ve výsledcích. Sbírka zůstává v telefonu. Aktualizace z verze 1.4.1 zachová původních osm úspěchů a u dalších započítá to, co lze zjistit z uložených statistik a posledních 20 výsledků.
+
+Na záložce **Statistiky** můžeš po potvrzení vynulovat jen medaile a postup k nim. Rekordy, historie, statistiky a rozehraná partie zůstanou zachované.
+
+[Statistiky](docs/screenshots/hadrobyte-stats.png) · [Medaile na šířku](docs/screenshots/hadrobyte-medals-wide.png)
+
+Celkový čas zahrnuje i rozehranou hru a od verze 1.3.0 také čas v opuštěných partiích. Průměr počítá pouze dokončené hry se známou dobou hraní.
 
 V **Nabídka → Záloha a obnova** vyber **Uložit zálohu**. Na druhém telefonu zvol **Obnovit ze souboru**. Po potvrzení se nahradí všechna nastavení a rekordy včetně případných vyšších hodnot. Před obnovou si můžeš uložit další kopii. [Ukázka statistik](docs/screenshots/hadrobyte-stats.png) · [Záloha](docs/screenshots/hadrobyte-backup.png)
 

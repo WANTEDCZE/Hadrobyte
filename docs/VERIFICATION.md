@@ -1,30 +1,34 @@
-# Ověření Hadrobyte 1.4.1
+# Ověření Hadrobyte 1.5.0
 
-17. 12. 2026 · podepsané APK · emulátor AOSP s Androidem 11 (API 30) · 320 dpi
+19. 12. 2026 · podepsané APK · testování na emulátoru
 
-## Výběr mapy a horní lišta
+## Aktualizace a místní data
 
-Klepnutí na ikonu složené mapy otevřelo výběr režimu a rychlosti. Po zavření výběru zůstala připravená hra beze změny. U rozehrané hry šlo procházet mapy, vrátit se k původní pozici nebo po potvrzení spustit Sprint. Zkratka na obrazovce výsledků otevřela stejnou nabídku.
+Přes oficiální APK 1.4.1 byla na Androidu 11 nainstalována verze 1.5.0. Testovací profil obsahoval 25 dohraných partií, původních osm odemčených úspěchů, rozehraný Labyrint, rekordy a vlastní nastavení. Po instalaci se shodovalo všech 16 původních kontrolovaných hodnot. Sbírka převzala také původní úspěchy, jejichž jednotlivé výsledky už nebyly v posledních dvaceti hrách.
 
-Na výšku i na šířku prošla kontrola čitelnosti nápisů **HADROBYTE** a **Pixel arcade**, oddělení tlačítek a minimální dotykové plochy 48 × 48 dp. Test ověřil i český a anglický popisek ikony a všech 36 kombinací velikosti, polohy a zvýšení ovladače v obou orientacích.
+## Herní rozhraní
 
-Doplňková kontrola na displeji 640 × 1280 px se systémovým písmem na 150 % ověřila otevření map dotykem. Při měření lišty v šířkách od 144 do 520 dp zůstala v testovaných rozměrech dostupná nabídka, mapa i hlavní tlačítko.
+Při dohrání připravené pozice v Labyrintu na Androidu 11 hra udělila za 560 bodů a délku 15 políček medaile Dlouhán a Pětistovka. Výsledky zachycují snímky [na výšku](screenshots/hadrobyte-result.png) a [na šířku](screenshots/hadrobyte-result-wide.png).
 
-[Snímek hry](screenshots/hadrobyte-portrait.png) · [Výběr mapy](screenshots/hadrobyte-maps.png) · [Na šířku](screenshots/hadrobyte-controls-wide.png) · [Výsledky](screenshots/hadrobyte-result.png)
+Instrumentace zkontrolovala všechny názvy medailí, přepínání filtrů, označení nových úspěchů a přístup ke statistikám. Ověřila zrušení i potvrzení resetu, opětovné spuštění a zachování historie, statistik, rekordů a rozehrané hry. Prošla všech 32 medailí ve výsledcích a při otočení telefonu kontrolovala dostupnost ovládacích prvků bez posouvání.
 
-## Sestavení a aktualizace
+[Úspěchy](screenshots/hadrobyte-medals.png) · [Nezískané](screenshots/hadrobyte-locked.png) · [Statistiky](screenshots/hadrobyte-stats.png) · [Výsledky](screenshots/hadrobyte-result.png)
 
 | Kontrola | Výsledek |
 | --- | --- |
-| [Instrumentační testy Androidu](android-1.4.1.txt) | Prošlo 48 scénářů a 5 739 kontrol. |
-| [Herní logika, historie, palety a režimy Arcade](jvm-1.4.1.txt) | Prošlo 88 092 kontrol na JVM. |
-| Instalace přes 1.4.0 | Všech 16 ověřených hodnot se shodovalo včetně rozehraného Labyrintu, rekordů a nastavení. |
-| Gradle a Android Lint | Sestavení s Gradle 8.11.1 a JDK 17 prošlo. Lint bez chyb a upozornění. |
-| Identita | Balíček `cz.belohoubek.hadrobyte`, verze 1.4.1, kód verze 10, minimum API 30, cílové API 36. |
-| Podpis APK | Stejný certifikát jako u 1.4.0. Kontroly `apksigner verify` a `zipalign -c 4` prošly. |
+| [Android 11, API 30](android-1.5.0.txt) | Prošlo 50 scénářů a 5 920 kontrol. |
+| [Android 16, API 36](android-1.5.0-api36.txt) | Prošlo 50 scénářů a 5 920 kontrol. |
+| [Herní logika a další testy JVM](jvm-1.5.0.txt) | Prošlo 88 598 kontrol v pěti sadách včetně 498 kontrol nového systému úspěchů. |
+| Sestavení | Gradle 8.11.1, JDK 17, debug i release. Android Lint bez chyb a upozornění. |
+| Identita | Balíček `cz.belohoubek.hadrobyte`, verze 1.5.0, kód verze 11, minimum API 30 a cíl API 36. |
+| Podpis APK | Stejný certifikát jako u 1.4.1. Kontroly `apksigner verify` a `zipalign -c 4` prošly. |
+| Oprávnění | Výpis `aapt dump permissions` neobsahuje žádná požadovaná oprávnění. |
+| Grafika a zvuk | 32 různých pixelových motivů a 13 různých zvukových souborů. Zvuky v APK se shodují s výstupem generátoru. |
 
-SHA-256 distribučního APK `3c2a351aa2b80c150f27015f5950d014f1dd30d5812c9e9d2c07f40e219b1719`.
+SHA-256 distribučního APK je `e64b134997a83ee1207c196df776ffae57f8c20e5d3d46e812f3903f4b13cba1`.
 
-Ukázkové snímky pocházejí z připravených herních pozic na emulátoru s Androidem 11. Výsledky vzdálených běhů Android CI pro API 30 a 36 jsou samostatně v GitHub Actions.
+První pokusy na čistě softwarovém emulátoru Androidu 16 překročily výchozí časový limit 15 sekund při načítání zvuků, přepnutí do popředí nebo přechodu na plochu. Při dokončeném místním běhu čekal testovací program na odezvu nejvýše 60 sekund a průběžně vypisoval dokončené scénáře. Kontrolní podmínky, podepsané APK i limity v repozitáři zůstaly stejné.
 
-[Předchozí ověření verze 1.4.0](VERIFICATION-1.4.0.md)
+Snímky pocházejí z připravených herních pozic na Androidu 11. Testy emulátoru nehodnotí subjektivní hlasitost, sílu hmatové odezvy ani latenci fyzického displeje. Výsledky vzdálených běhů Android CI pro API 30 a 36 jsou samostatně v GitHub Actions.
+
+[Předchozí ověření verze 1.4.1](VERIFICATION-1.4.1.md)

@@ -57,4 +57,14 @@
     <item name="backup_save" type="id" />
     <item name="backup_read" type="id" />
     <item name="result_modes" type="id" />
+    <item name="medal_panel" type="id" />
+    <item name="medal_close" type="id" />
+    <item name="medal_collection" type="id" />
+    <item name="medal_stats" type="id" />
+    <item name="medal_reset" type="id" />
+    <item name="medal_all" type="id" />
+    <item name="medal_earned" type="id" />
+    <item name="medal_locked" type="id" />
+    <item name="medal_list" type="id" />
+    <item name="medal_summary" type="id" />
 </resources>
